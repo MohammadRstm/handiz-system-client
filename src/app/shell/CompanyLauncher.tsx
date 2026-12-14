@@ -10,8 +10,6 @@ import { AREAS, hasSeveralAreas } from "@/app/routing/areas";
 import { domainHome, homePath, leadsHome, socialHome, talentHome, websiteHome } from "@/app/routing/home";
 import { companyNav } from "@/app/routing/routeTable";
 import { fullName, useCurrentUser, useSession } from "@/app/session/useSession";
-import { startersFor } from "@/domains/shared/proton/greeting";
-import { useProtonChats } from "@/domains/shared/proton/protonApi";
 import { assistantPath, useProtonShared } from "@/domains/shared/proton/protonContext";
 import { useAppName } from "@/shared/brand";
 import ThemeToggle from "@/shared/components/Buttons/ThemeToggle";
@@ -40,9 +38,9 @@ function greeting(firstName: string, now: Date) {
 
 /**
  * Where someone who can reach several areas starts, laid out as the Demo System design's home: a menu on the left
- * (the areas, Messages, Notifications and Settings, then the services, then the person), a greeting and Proton's
- * question box in the middle with a card for each place they may open, and their chats with Proton on the right. Each
- * card and menu item shows only to whoever may open it.
+ * (the areas, Messages, Notifications and Settings, then the services, then the person), and a greeting and Proton's
+ * question box in the middle with a card for each place they may open. Each card and menu item shows only to whoever
+ * may open it.
  */
 export default function CompanyLauncher() {
     const navigate = useNavigate();
@@ -165,8 +163,6 @@ export default function CompanyLauncher() {
                 </div>
             </main>
 
-            {canAsk && <ChatHistory onOpen={(id) => navigate(assistantPath("company", id))} onAsk={ask}
-                onNew={() => { proton.conversation.startOver(); navigate(assistantPath("company")); }} />}
         </div>
         <BottomNav area={area} onSearch={() => setSearching(true)} />
         {searching && <SearchPalette area={area} onClose={() => setSearching(false)} />}
@@ -216,43 +212,5 @@ function AskBox({ onAsk, onVoice }: { onAsk: (question: string) => void; onVoice
                 </button>
             </div>
         </form>
-    );
-}
-
-/** The person's chats with Proton, newest first, and a few questions to start with. */
-function ChatHistory({ onOpen, onAsk, onNew }: { onOpen: (id: string) => void; onAsk: (question: string) => void; onNew: () => void }) {
-    const permissions = usePermissions();
-    const [search, setSearch] = useState("");
-    const chats = useProtonChats(search.trim());
-    const list = chats.data?.items ?? [];
-    return (
-        <aside className="home3-chats" aria-label="Chat history">
-            <h2 className="home3-chats-title">Chat history</h2>
-            <label className="home3-search">
-                <Icon name="search" />
-                <input aria-label="Search chats" placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} />
-            </label>
-            {chats.isLoading ? <Skeleton height={56} /> : list.length === 0 ? (
-                <div className="home3-empty">
-                    <span className="home3-empty-title">{search.trim() ? "No chats match" : "No chats yet"}</span>
-                    <span className="home3-empty-sub">Your conversations with Proton will be kept here.</span>
-                </div>
-            ) : (
-                <div className="home3-chat-list">
-                    {list.slice(0, 6).map((c) => (
-                        <button key={c.id} type="button" className="home3-chat" onClick={() => onOpen(c.id)}>
-                            <span className="home3-chat-name trunc">{c.title}</span>
-                        </button>
-                    ))}
-                </div>
-            )}
-            <span className="home3-try">Try asking</span>
-            {startersFor(null, permissions).map((q) => (
-                <button key={q} type="button" className="home3-chat" onClick={() => onAsk(q)}>
-                    <span className="home3-chat-name">{q}</span>
-                </button>
-            ))}
-            <button type="button" className="home3-new" onClick={onNew}>Create new chat</button>
-        </aside>
     );
 }
