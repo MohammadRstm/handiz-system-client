@@ -2081,3 +2081,83 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .pr-table th.num, .pr-table td.num { text-align: right; }
 .pr-table .pr-cell { transition: background-color .2s ease; }
 .pr-title { font-weight: 550; max-width: 240px; }
+
+/* ---------------- the home screen, as the Demo System design's home (CompanyLauncher) ---------------- */
+.home3 { display: flex; min-height: 100vh; background: radial-gradient(ellipse 75% 70% at 0% 60%, var(--surface) 0%, var(--ground) 70%) fixed var(--ground); color: var(--ink); }
+.home3-nav { flex: 0 0 236px; box-sizing: border-box; padding: 24px 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.home3-brand { display: flex; align-items: center; gap: 9px; padding: 0 8px; }
+.home3-brand-name { font-weight: 700; font-size: 13px; line-height: 1.2; }
+.home3-links { display: flex; flex-direction: column; gap: 2px; }
+.home3-links-head { padding: 0 10px 6px; font-weight: 600; font-size: 13px; }
+.home3-link { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--ink-2); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.home3-link .ic { width: 15px; height: 15px; color: var(--ink-3); }
+.home3-link:hover { background: var(--surface-2); color: var(--ink); }
+.home3-link.on { background: var(--surface); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.home3-link.on .ic { color: var(--ink); }
+.home3-me { margin-top: auto; padding: 12px; border-radius: 16px; background: var(--surface); display: flex; flex-direction: column; gap: 12px; }
+.home3-me-row { display: flex; align-items: center; gap: 10px; border: 0; background: none; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+.home3-me-row:disabled { cursor: default; }
+.home3-me-text { display: flex; flex-direction: column; min-width: 0; }
+.home3-me-name { font-weight: 600; font-size: 13px; }
+.home3-me-mail { font-size: 11px; color: var(--ink-3); }
+.home3-signout { min-height: 40px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-3); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+.home3-signout:hover { border-color: var(--line-2); }
+
+.home3-main { flex: 1 1 480px; min-width: 0; box-sizing: border-box; padding: 64px 48px 40px; display: flex; justify-content: center; }
+.home3-col { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 28px; }
+.home3-hello { margin: 0; text-align: center; font-family: "Space Grotesk", var(--sans); font-size: clamp(36px, 5vw, 60px); font-weight: 400; letter-spacing: -.02em; line-height: 1.05; }
+
+.home3-ask { padding: 18px 18px 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 22px; }
+.home3-ask:focus-within { border-color: var(--line-2); }
+.home3-ask input { border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); outline: none; }
+.home3-ask input::placeholder { color: var(--ink-3); }
+.home3-ask-tools { display: flex; align-items: center; gap: 4px; }
+.home3-ask-tool { width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
+.home3-ask-tool:hover { background: var(--surface-3); }
+.home3-ask-tool .ic, .home3-send .ic { width: 16px; height: 16px; }
+.home3-send { width: 38px; height: 38px; border: 0; border-radius: 10px; display: grid; place-items: center; background: var(--line-2); color: var(--surface); }
+.home3-send.ready { background: var(--accent); color: var(--on-accent); cursor: pointer; }
+
+.home3-quick { display: flex; flex-direction: column; gap: 12px; }
+.home3-kicker { font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--ink-3); }
+.home3-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.home3-card { position: relative; display: flex; gap: 14px; padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 55%, transparent); text-align: left; color: inherit; font: inherit; cursor: pointer; transition: border-color .15s, transform .15s; }
+.home3-card:hover { border-color: var(--line-2); transform: translateY(-1px); }
+.home3-card-ic { flex: 0 0 30px; height: 30px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; }
+.home3-card-ic .ic { width: 15px; height: 15px; }
+.home3-card-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.home3-card-name { font-weight: 600; transition: color .2s; }
+.home3-card:hover .home3-card-name { color: var(--ok); }
+.home3-card-sub { font-size: 13px; color: var(--ink-3); line-height: 1.45; }
+.home3-card.svc .home3-card-ic { background: color-mix(in srgb, var(--svc) 14%, transparent); color: var(--svc); }
+.home3-card.svc:hover { border-color: var(--svc); }
+.home3-card.svc:hover .home3-card-name { color: var(--svc); }
+/* the company overview: a green light running round its edge */
+@property --home3-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.home3-card.glow::before { content: ""; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--home3-a), transparent 0deg, #4CC94A 70deg, #A8F5A2 120deg, transparent 180deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: home3-spin 4s linear infinite; }
+@keyframes home3-spin { to { --home3-a: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .home3-card.glow::before { animation: none; } }
+
+.home3-chats { flex: 0 1 300px; min-width: 260px; box-sizing: border-box; margin: 16px; padding: 20px 16px; border-radius: 20px; background: var(--surface); display: flex; flex-direction: column; gap: 12px; align-self: stretch; }
+.home3-chats-title { margin: 0; font-size: 18px; font-weight: 700; }
+.home3-search { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-3); }
+.home3-search .ic { width: 14px; height: 14px; }
+.home3-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline: none; }
+.home3-empty { padding: 16px; border-radius: 14px; background: var(--surface-3); display: flex; flex-direction: column; gap: 4px; text-align: center; }
+.home3-empty-title { font-weight: 600; }
+.home3-empty-sub { font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.home3-chat-list { display: flex; flex-direction: column; }
+.home3-chat { display: flex; padding: 11px 12px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; border-radius: 0; min-width: 0; }
+.home3-chat:hover { background: var(--surface-2); }
+.home3-chat-name { min-width: 0; }
+.home3-try { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-top: 4px; }
+.home3-new { margin-top: auto; min-height: 46px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; box-shadow: 0 6px 16px rgba(0,0,0,.25); cursor: pointer; }
+
+@media (max-width: 1180px) { .home3-chats { display: none; } }
+@media (max-width: 820px) {
+  .home3-nav { display: none; }
+  .home3-main { padding: 36px 18px 96px; }
+}
