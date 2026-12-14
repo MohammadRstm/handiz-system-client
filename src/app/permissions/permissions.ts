@@ -1,5 +1,6 @@
 import type { CurrentUser } from "@/api/types";
 import { P, type PermissionCode } from "./codes";
+import { SHOWN_DOMAINS } from "./shownDomains";
 
 /** The two businesses: they have projects, clients and money. */
 export type Domain = "design" | "execution";
@@ -23,7 +24,7 @@ export type Permissions = {
     role: Role;
     /** Their own domain; null for super admins. */
     homeDomain: Domain | null;
-    /** The businesses they may enter: their own, plus any a domain-limited grant opens. */
+    /** The businesses they may enter: their own, plus any a domain-limited grant opens, of those this demo shows. */
     visibleDomains: Domain[];
     /** They may enter the Website area: website staff, super admins, or anyone given a website permission. */
     hasWebsiteArea: boolean;
@@ -52,7 +53,7 @@ export type Permissions = {
 
 export function permissionsOf(user: Pick<CurrentUser, "role" | "domain" | "visibleDomains" | "permissions">): Permissions {
     const held = new Set(user.permissions);
-    const visible = DOMAINS.filter((d) => user.visibleDomains.includes(d));
+    const visible = DOMAINS.filter((d) => SHOWN_DOMAINS.includes(d) && user.visibleDomains.includes(d));
     const role = (["super_admin", "admin", "employee"].includes(user.role) ? user.role : "employee") as Role;
     const has = (code: PermissionCode) => held.has(code);
 
