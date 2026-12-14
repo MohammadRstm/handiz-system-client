@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { MemoryRouter, Route, Routes } from "react-router";
@@ -16,7 +16,10 @@ import DevAccountPicker from "./DevAccountPicker";
 const accounts = {
     groups: [
         { label: "Super admins", accounts: [{ kind: "staff", id: 1, name: "Rana Haddad", email: "rana@hourline.test", detail: "Managing director" }] },
-        { label: "Design employees", accounts: [{ kind: "staff", id: 4, name: "Sarah Khoury", email: "sarah@hourline.test", detail: null }] },
+        { label: "Design employees", accounts: [
+            { kind: "staff", id: 4, name: "Sarah Khoury", email: "sarah@hourline.test", detail: null },
+            { kind: "staff", id: 5, name: "Nadia Karam", email: "nadia@hourline.test", detail: "Architect" },
+        ] },
         { label: "Clients (portal)", accounts: [{ kind: "client", id: 3, name: "Rita Frem", email: "rita@client.test", detail: null }] },
     ],
 };
@@ -45,7 +48,7 @@ describe("the development account picker", () => {
             HttpResponse.json({ type: "authentication", code: "refresh_token_invalid", message: "No session." }, { status: 401 })));
     });
 
-    it("lists every kind of account and signs in as the one picked, without a password", async () => {
+    it("shows one account for each role in a window and signs in as the one picked, without a password", async () => {
         const sent: unknown[] = [];
         server.use(
             http.get("/api/dev/accounts", () => HttpResponse.json(accounts)),
@@ -56,19 +59,19 @@ describe("the development account picker", () => {
         );
         renderPicker();
 
-        expect(await screen.findByRole("option", { name: "Rana Haddad · Managing director" })).toBeInTheDocument();
+        await userEvent.click(await screen.findByRole("button", { name: "Sign in as…" }));
+        const dialog = await screen.findByRole("dialog", { name: "Sign in as" });
+        // only the first of each role, as a card
+        expect(within(dialog).getByRole("button", { name: /Super admins\s*Rana Haddad · Managing director/ })).toBeInTheDocument();
+        expect(within(dialog).queryByText(/Nadia Karam/)).toBeNull();
         // without a position, the email says who it is
-        expect(screen.getByRole("option", { name: "Sarah Khoury · sarah@hourline.test" })).toBeInTheDocument();
-        expect(screen.getByRole("option", { name: "Rita Frem · rita@client.test" })).toBeInTheDocument();
+        expect(within(dialog).getByRole("button", { name: /Clients \(portal\)\s*Rita Frem · rita@client.test/ })).toBeInTheDocument();
 
-        await userEvent.selectOptions(screen.getByRole("combobox", { name: "Account to sign in as" }), "staff:4");
-        await userEvent.click(screen.getByRole("button", { name: "Sign in as" }));
+        await userEvent.click(within(dialog).getByRole("button", { name: /Design employees/ }));
 
         expect(await screen.findByText("Home")).toBeInTheDocument();
         expect(sent).toEqual([{ userId: 4 }]);
         expect(tokenStore.get()).toBe("dev-token");
-        // picked first next time
-        expect(localStorage.getItem("hourline-dev-sign-in")).toBe("staff:4");
     });
 
     it("says what's needed when the API has no development sign-in", async () => {
@@ -77,6 +80,6 @@ describe("the development account picker", () => {
         renderPicker();
 
         expect(await screen.findByText("The accounts didn't load. The API has to run in its Development environment.")).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Sign in as" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Sign in as…" })).toBeNull();
     });
 });

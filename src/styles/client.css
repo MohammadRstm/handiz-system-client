@@ -386,20 +386,20 @@ table { line-height: normal; font-weight: normal; }
 /* Proton's blob and its speech bubble: on every signed-in screen, above pages and dialogs (z 108: over a dialog's
    scrim at 100-105, under the command palette at 110 and the toasts at 120). The teal brand family, light and dark. */
 :root {
-  --proton-body-1:#7FD9CF; --proton-body-2:#0C6B69; --proton-fur:#3FA79D; --proton-glow:rgba(54,176,166,.55);
+  --proton-body-1:#A8F5A2; --proton-body-2:#1E7A1B; --proton-fur:#4CC94A; --proton-glow:rgba(76,201,74,.55);
   --proton-eye:#04211E; --proton-sheen:rgba(255,255,255,.55);
   /* the orb's glow is drawn as a tint on a light page and as added light on a dark one */
   --proton-orb-light: 1;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --proton-body-1:#8EE6DB; --proton-body-2:#1F8C84; --proton-fur:#4CC3B8; --proton-glow:rgba(76,195,184,.5);
+    --proton-body-1:#BEFABA; --proton-body-2:#2EA52B; --proton-fur:#5CCB57; --proton-glow:rgba(76,201,74,.5);
     --proton-eye:#04211E; --proton-sheen:rgba(255,255,255,.45);
     --proton-orb-light: 0;
   }
 }
 :root[data-theme="dark"] {
-  --proton-body-1:#8EE6DB; --proton-body-2:#1F8C84; --proton-fur:#4CC3B8; --proton-glow:rgba(76,195,184,.5);
+  --proton-body-1:#BEFABA; --proton-body-2:#2EA52B; --proton-fur:#5CCB57; --proton-glow:rgba(76,201,74,.5);
   --proton-eye:#04211E; --proton-sheen:rgba(255,255,255,.45);
   --proton-orb-light: 0;
 }
@@ -1402,9 +1402,26 @@ button.pc-comments { border: 0; cursor: pointer; }
 .launcher-inner { position: relative; z-index: 1; }
 .launch-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; color: var(--accent); }
 .launch-backdrop-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; opacity: .085; }
-.launch-backdrop-mark { height: min(72vh, 640px); width: auto; fill: currentColor; }
+/* the home screen's services: each its own colour, on its icon and when pointed at */
+.svc-website { --svc: #2563EB; }  /* blue: the web */
+.svc-social  { --svc: #DB2777; }  /* pink: posts and likes */
+.svc-leads   { --svc: #D97706; }  /* amber: the hunt */
+.svc-talent  { --svc: #7C3AED; }  /* violet: people */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .svc-website { --svc: #7AA7FF; }
+  :root:not([data-theme="light"]) .svc-social  { --svc: #F472B6; }
+  :root:not([data-theme="light"]) .svc-leads   { --svc: #FBBF24; }
+  :root:not([data-theme="light"]) .svc-talent  { --svc: #A78BFA; }
+}
+:root[data-theme="dark"] .svc-website { --svc: #7AA7FF; }
+:root[data-theme="dark"] .svc-social  { --svc: #F472B6; }
+:root[data-theme="dark"] .svc-leads   { --svc: #FBBF24; }
+:root[data-theme="dark"] .svc-talent  { --svc: #A78BFA; }
+.launch-tile.svc .launch-ic { background: color-mix(in srgb, var(--svc) 14%, transparent); color: var(--svc); }
+.launch-tile.svc:hover { border-color: var(--svc); background: color-mix(in srgb, var(--svc) 8%, var(--surface)); }
+.launch-backdrop-mark { height: min(52vh, 460px); width: auto; fill: currentColor; }
 /* half of the mark on each side, cut by the edge and fading inwards, as on the PDFs */
-.launch-ring { position: absolute; height: min(62vh, 560px); width: auto; fill: currentColor; opacity: .16; }
+.launch-ring { position: absolute; height: min(48vh, 420px); width: auto; fill: currentColor; opacity: .16; }
 .launch-ring.left { left: 0; top: 6vh; transform: translateX(-50%); -webkit-mask-image: linear-gradient(to right, transparent 49%, #000 50%, transparent 96%); mask-image: linear-gradient(to right, transparent 49%, #000 50%, transparent 96%); }
 .launch-ring.right { right: 0; bottom: 6vh; transform: translateX(50%); -webkit-mask-image: linear-gradient(to left, transparent 49%, #000 50%, transparent 96%); mask-image: linear-gradient(to left, transparent 49%, #000 50%, transparent 96%); }
 /* a phone keeps only the centred mark: the side rings crowd its narrow screen */

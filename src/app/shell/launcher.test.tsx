@@ -7,14 +7,14 @@ import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 
 describe("The launcher", () => {
-    it("shows the person's picture, name and email, with Messages, the bell and Settings beside the logo", async () => {
+    it("shows the person's picture, name and email, with the theme switch, Messages, the bell and Settings beside the logo", async () => {
         renderApp("/company", personas.superAdmin);
         expect(await screen.findByRole("heading", { name: "What would you like to manage?" })).toBeInTheDocument();
         expect(screen.getByText("Rana Test")).toBeInTheDocument();
         expect(screen.getByText("rana@hourline.test")).toBeInTheDocument();
         for (const name of ["Messages", "Notifications", "Settings"]) expect(screen.getByRole("button", { name })).toBeInTheDocument();
-        // the theme is in Settings now, not here
-        expect(screen.queryByRole("button", { name: /^Switch to (dark|light) mode$/ })).not.toBeInTheDocument();
+        // the demo puts the light and dark switch here too, as on every other page's top bar
+        expect(screen.getByRole("button", { name: /^Switch to (dark|light) mode$/ })).toBeInTheDocument();
     });
 
     it("opens the person's own profile from their picture", async () => {
