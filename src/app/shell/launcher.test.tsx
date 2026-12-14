@@ -7,9 +7,9 @@ import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 
 describe("The launcher", () => {
-    it("shows the person's picture, name and email, with the theme switch, Messages, the bell and Settings beside the logo", async () => {
+    it("greets the person, with their picture, name and email, the theme switch, and Messages, Notifications and Settings in its menu", async () => {
         renderApp("/company", personas.superAdmin);
-        expect(await screen.findByRole("heading", { name: "What would you like to manage?" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Rana$/ })).toBeInTheDocument();
         expect(screen.getByText("Rana Test")).toBeInTheDocument();
         expect(screen.getByText("rana@hourline.test")).toBeInTheDocument();
         for (const name of ["Messages", "Notifications", "Settings"]) expect(screen.getByRole("button", { name })).toBeInTheDocument();
