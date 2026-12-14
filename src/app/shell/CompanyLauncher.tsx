@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { http } from "@/api/http";
 import { loadFailed } from "@/api/queryState";
@@ -11,6 +11,11 @@ import { domainHome, homePath, leadsHome, socialHome, talentHome, websiteHome } 
 import { companyNav } from "@/app/routing/routeTable";
 import { fullName, useCurrentUser, useSession } from "@/app/session/useSession";
 import { assistantPath, useProtonShared } from "@/domains/shared/proton/protonContext";
+import { ATTENTION_OPENER } from "@/domains/shared/proton/ProtonWelcome";
+import OrbFigure from "@/domains/shared/proton/orb/OrbFigure";
+import BrandBackdrop from "@/shared/components/Identity/BrandBackdrop";
+import { COMPANY_MARK, COMPANY_MARK_BOX } from "@/shared/components/Identity/companyMark";
+import { useBrandPictures } from "@/shared/components/Identity/useBranding";
 import { useAppName } from "@/shared/brand";
 import ThemeToggle from "@/shared/components/Buttons/ThemeToggle";
 import Skeleton from "@/shared/components/Feedback/Skeleton";
@@ -68,12 +73,11 @@ export default function CompanyLauncher() {
     const settings = permissions.has(P.COMPANY_VIEW) ? "/company/settings" : `/${permissions.visibleDomains[0] ?? "design"}/settings`;
     const companyPath = permissions.has(P.COMPANY_VIEW) ? "/company/overview" : companyPages[0] ? `/company/${companyPages[0].path}` : null;
 
-    /** A new chat with this question, read on the Proton page. */
-    function ask(question: string) {
+    /** A new chat on the Proton page, where Proton first asks whether to go through what needs attention. */
+    function openProtonChat() {
         if (!proton) return;
         proton.conversation.startOver();
-        proton.conversation.question(question);
-        navigate(assistantPath("company"));
+        navigate(`${assistantPath("company")}?${ATTENTION_OPENER}`);
     }
 
     const services = [
@@ -86,6 +90,7 @@ export default function CompanyLauncher() {
     return (
         <>
         <div className="home3">
+            <Backdrop />
             <nav className="home3-nav" aria-label="Main">
                 <div className="home3-brand">
                     <Logo size={30} />
@@ -125,12 +130,28 @@ export default function CompanyLauncher() {
 
             <main className="home3-main">
                 <div className="home3-col">
-                    <h1 className="home3-hello">{greeting(user.firstName, new Date())}</h1>
+                    <div className="home3-hello-row">
+                        {canAsk && (
+                            <button type="button" className="home3-orb" onClick={openProtonChat} aria-label="Talk to Proton" title="Talk to Proton">
+                                <OrbFigure mood="idle" signalAt={quiet} voiceAt={silent} still={false} />
+                            </button>
+                        )}
+                        <h1 className="home3-hello">{greeting(user.firstName, new Date())}</h1>
+                    </div>
 
-                    {canAsk && <AskBox onAsk={ask} onVoice={() => { proton.conversation.startOver(); navigate(assistantPath("company")); void proton.conversation.talk(); }} />}
+                    {canAsk && (
+                        <button type="button" className="home3-ask" onClick={openProtonChat} aria-label="Talk to Proton">
+                            <span className="home3-ask-text">What would you like to manage?</span>
+                            <span className="home3-ask-tools">
+                                <span className="home3-ask-tool"><Icon name="mic" /></span>
+                                <span className="grow" />
+                                <span className="home3-send"><Icon name="arrowUp" /></span>
+                            </span>
+                        </button>
+                    )}
 
-                    <div className="home3-quick">
-                        <span className="home3-kicker">QUICK START</span>
+                    <section className="home3-quick" aria-label="Domains">
+                        <span className="home3-kicker">DOMAINS</span>
                         <div className="home3-grid">
                             {permissions.visibleDomains.map((domain) => {
                                 const figures = overview.data?.domains.find((d) => d.domain === domain);
@@ -154,12 +175,20 @@ export default function CompanyLauncher() {
                                         : companyPages.map((c) => c.label).join(" · ")}
                                     onClick={() => navigate(companyPath)} />
                             )}
-                            {services.map((s) => (
-                                <QuickCard key={s.key} className={`svc svc-${s.key}`} icon={s.area.icon} name={s.area.label} sub={s.area.tagline}
-                                    onClick={() => navigate(s.path)} />
-                            ))}
                         </div>
-                    </div>
+                    </section>
+
+                    {services.length > 0 && (
+                        <section className="home3-quick" aria-label="Services">
+                            <span className="home3-kicker">SERVICES</span>
+                            <div className="home3-grid">
+                                {services.map((s) => (
+                                    <QuickCard key={s.key} className={`svc svc-${s.key}`} icon={s.area.icon} name={s.area.label} sub={s.area.tagline}
+                                        onClick={() => navigate(s.path)} />
+                                ))}
+                            </div>
+                        </section>
+                    )}
                 </div>
             </main>
 
@@ -192,25 +221,28 @@ function QuickCard({ icon, name, sub, glow, className, onClick }: {
     );
 }
 
-/** Proton's question box: a question starts a new chat on the Proton page. */
-function AskBox({ onAsk, onVoice }: { onAsk: (question: string) => void; onVoice: () => void }) {
-    const [text, setText] = useState("");
-    const submit = (e: FormEvent) => {
-        e.preventDefault();
-        if (text.trim()) onAsk(text.trim());
-    };
+/** The orb on the home screen only breathes: it never speaks or listens there. */
+const quiet = () => ({ speak: 0, bands: null, hear: 0 });
+const silent = () => 0;
+
+/**
+ * The company's mark and name behind the home screen, as on its logo, tinted with the accent green, and half of the
+ * mark coming in from each side, fading out towards the middle. A company with its own background mark (Settings →
+ * Branding) has only that, faint in the middle. Decoration only.
+ */
+function Backdrop() {
+    const appName = useAppName();
+    const ownMark = useBrandPictures().mark;
+    if (ownMark) return <BrandBackdrop src={ownMark} />;
+    const mark = (className: string) => <svg viewBox={COMPANY_MARK_BOX} className={className}><path d={COMPANY_MARK} /></svg>;
     return (
-        <form className="home3-ask" onSubmit={submit}>
-            <input aria-label="Ask Proton" placeholder="What would you like to manage?" value={text} onChange={(e) => setText(e.target.value)} />
-            <div className="home3-ask-tools">
-                <button type="button" className="home3-ask-tool" aria-label="Talk to Proton" title="Talk to Proton" onClick={onVoice}>
-                    <Icon name="mic" />
-                </button>
-                <span className="grow" />
-                <button type="submit" className={cx("home3-send", text.trim() && "ready")} aria-label="Send" disabled={!text.trim()}>
-                    <Icon name="arrowUp" />
-                </button>
+        <div className="launch-backdrop" aria-hidden="true">
+            <div className="launch-backdrop-center">
+                {mark("launch-backdrop-mark")}
+                <div className="launch-backdrop-name">{appName.toUpperCase()}</div>
             </div>
-        </form>
+            {mark("launch-ring left")}
+            {mark("launch-ring right")}
+        </div>
     );
 }

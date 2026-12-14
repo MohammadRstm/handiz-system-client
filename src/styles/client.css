@@ -2083,8 +2083,9 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .pr-title { font-weight: 550; max-width: 240px; }
 
 /* ---------------- the home screen, as the Demo System design's home (CompanyLauncher) ---------------- */
-.home3 { display: flex; min-height: 100vh; background: radial-gradient(ellipse 75% 70% at 0% 60%, var(--surface) 0%, var(--ground) 70%) fixed var(--ground); color: var(--ink); }
-.home3-nav { flex: 0 0 236px; box-sizing: border-box; padding: 24px 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 22px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.home3 { position: relative; isolation: isolate; overflow: hidden; display: flex; min-height: 100vh; background: radial-gradient(ellipse 75% 70% at 0% 60%, var(--surface) 0%, var(--ground) 70%) fixed var(--ground); color: var(--ink); }
+.home3-nav { position: sticky; z-index: 1; scrollbar-width: none; flex: 0 0 236px; box-sizing: border-box; padding: 24px 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 22px; top: 0; height: 100vh; overflow-y: auto; }
+.home3-nav::-webkit-scrollbar { display: none; }
 .home3-brand { display: flex; align-items: center; gap: 9px; padding: 0 8px; }
 .home3-brand-name { font-weight: 700; font-size: 13px; line-height: 1.2; }
 .home3-links { display: flex; flex-direction: column; gap: 2px; }
@@ -2103,26 +2104,27 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .home3-signout { min-height: 40px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-3); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
 .home3-signout:hover { border-color: var(--line-2); }
 
-.home3-main { flex: 1 1 480px; min-width: 0; box-sizing: border-box; padding: 64px 48px 40px; display: flex; justify-content: center; }
+.home3-main { position: relative; z-index: 1; flex: 1 1 480px; min-width: 0; box-sizing: border-box; padding: 64px 48px 40px; display: flex; justify-content: center; }
 .home3-col { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 28px; }
+.home3-hello-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.home3-orb { position: relative; flex: none; width: 64px; height: 64px; border: 0; padding: 0; border-radius: 50%; background: none; cursor: pointer; }
+.home3-orb:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 .home3-hello { margin: 0; text-align: center; font-family: "Space Grotesk", var(--sans); font-size: clamp(36px, 5vw, 60px); font-weight: 400; letter-spacing: -.02em; line-height: 1.05; }
 
-.home3-ask { padding: 18px 18px 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 22px; }
-.home3-ask:focus-within { border-color: var(--line-2); }
-.home3-ask input { border: 0; background: transparent; font: inherit; font-size: 15px; color: var(--ink); outline: none; }
-.home3-ask input::placeholder { color: var(--ink-3); }
+.home3-ask { width: 100%; text-align: left; font: inherit; color: inherit; cursor: text; padding: 18px 18px 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 22px; }
+.home3-ask:hover, .home3-ask:focus-visible { border-color: var(--line-2); outline: none; }
+.home3-ask-text { font-size: 15px; color: var(--ink-3); }
 .home3-ask-tools { display: flex; align-items: center; gap: 4px; }
-.home3-ask-tool { width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); display: grid; place-items: center; cursor: pointer; }
-.home3-ask-tool:hover { background: var(--surface-3); }
+.home3-ask-tool { width: 36px; height: 36px; border-radius: 8px; color: var(--ink-2); display: grid; place-items: center; }
 .home3-ask-tool .ic, .home3-send .ic { width: 16px; height: 16px; }
-.home3-send { width: 38px; height: 38px; border: 0; border-radius: 10px; display: grid; place-items: center; background: var(--line-2); color: var(--surface); }
-.home3-send.ready { background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.home3-send { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); }
 
 .home3-quick { display: flex; flex-direction: column; gap: 12px; }
 .home3-kicker { font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--ink-3); }
 .home3-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
 .home3-card { position: relative; display: flex; gap: 14px; padding: 18px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 55%, transparent); text-align: left; color: inherit; font: inherit; cursor: pointer; transition: border-color .15s, transform .15s; }
-.home3-card:hover { border-color: var(--line-2); transform: translateY(-1px); }
+/* see-through when pointed at, so the mark behind shows, as the earlier home screen did */
+.home3-card:hover { border-color: var(--accent-ink); background: color-mix(in srgb, var(--accent-soft) 45%, transparent); transform: translateY(-1px); }
 .home3-card-ic { flex: 0 0 30px; height: 30px; border-radius: 8px; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; }
 .home3-card-ic .ic { width: 15px; height: 15px; }
 .home3-card-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -2130,7 +2132,7 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .home3-card:hover .home3-card-name { color: var(--ok); }
 .home3-card-sub { font-size: 13px; color: var(--ink-3); line-height: 1.45; }
 .home3-card.svc .home3-card-ic { background: color-mix(in srgb, var(--svc) 14%, transparent); color: var(--svc); }
-.home3-card.svc:hover { border-color: var(--svc); }
+.home3-card.svc:hover { border-color: var(--svc); background: color-mix(in srgb, var(--svc) 8%, transparent); }
 .home3-card.svc:hover .home3-card-name { color: var(--svc); }
 /* the company overview: a green light running round its edge */
 @property --home3-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
