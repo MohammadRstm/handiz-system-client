@@ -21,6 +21,7 @@ import NotificationBell from "@/domains/shared/notifications/NotificationBell";
 import NotificationChime from "@/domains/shared/notifications/NotificationChime";
 import { companyToday } from "@/shared/format/time";
 import { useIsPhone } from "@/shared/hooks/useIsPhone";
+import ThemeToggle from "@/shared/components/Buttons/ThemeToggle";
 import Icon from "@/shared/icons/Icon";
 import BottomNav from "./BottomNav";
 import MessagesButton from "./MessagesButton";
@@ -75,6 +76,7 @@ export default function CompanyLauncher() {
                         <div className="logo-sub">{company.data?.name ?? ""}</div>
                     </div>
                     <span className="grow" />
+                    <ThemeToggle />
                     {/* a phone has Chat and Alerts in the bottom bar; the bell's sound stays */}
                     {phone ? <NotificationChime /> : (
                         <>
