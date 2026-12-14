@@ -1,5 +1,10 @@
 # CLAUDE.md
 
+> **This is the Handiz system's client** (`handiz-system-client`), the demo app on `https://system.handiz.org`, forked
+> from ID-Indetails-client on 14 Dec 2026 and deployed by handiz-system-api's Deploy workflow. How changes move between
+> it and ID InDetails: handiz-system-api's `docs/upstream.md` (here: `main` and ID-Indetails-client in place of `master`
+> and ID-Indetails-api). Everything below was written for ID and applies here unless that doc says otherwise.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## What this is
