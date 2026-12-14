@@ -27,7 +27,7 @@ export default function Logo({ size = 27 }: { size?: number }) {
         <svg className="logo-mark" viewBox="0 0 28 28" width={size} height={size} aria-hidden="true">
             {/* the mark in white on a black tile in light and dark mode alike, as on the favicon and the app's icon */}
             <rect x="0.6" y="0.6" width="26.8" height="26.8" rx="8" fill="#000000" />
-            <svg x="7.5" y="2.6" width="13" height="22.8" viewBox={COMPANY_MARK_BOX}>
+            <svg x="3.5" y="5" width="21" height="17.1" viewBox={COMPANY_MARK_BOX}>
                 <path fill="#FFFFFF" d={COMPANY_MARK} />
             </svg>
         </svg>

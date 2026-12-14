@@ -1402,9 +1402,9 @@ button.pc-comments { border: 0; cursor: pointer; }
 .launcher-inner { position: relative; z-index: 1; }
 .launch-backdrop { position: absolute; inset: 0; z-index: 0; pointer-events: none; color: var(--accent); }
 .launch-backdrop-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; opacity: .085; }
-.launch-backdrop-mark { height: min(72vh, 640px); width: auto; fill: currentColor; }
+.launch-backdrop-mark { height: min(52vh, 460px); width: auto; fill: currentColor; }
 /* half of the mark on each side, cut by the edge and fading inwards, as on the PDFs */
-.launch-ring { position: absolute; height: min(62vh, 560px); width: auto; fill: currentColor; opacity: .16; }
+.launch-ring { position: absolute; height: min(48vh, 420px); width: auto; fill: currentColor; opacity: .16; }
 .launch-ring.left { left: 0; top: 6vh; transform: translateX(-50%); -webkit-mask-image: linear-gradient(to right, transparent 49%, #000 50%, transparent 96%); mask-image: linear-gradient(to right, transparent 49%, #000 50%, transparent 96%); }
 .launch-ring.right { right: 0; bottom: 6vh; transform: translateX(50%); -webkit-mask-image: linear-gradient(to left, transparent 49%, #000 50%, transparent 96%); mask-image: linear-gradient(to left, transparent 49%, #000 50%, transparent 96%); }
 /* a phone keeps only the centred mark: the side rings crowd its narrow screen */

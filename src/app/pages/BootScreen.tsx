@@ -7,7 +7,7 @@ export default function BootScreen() {
     const appName = useAppName();
     return (
         <div className="boot" aria-busy="true">
-            <svg className="boot-logo" width="30" height="56" viewBox={COMPANY_MARK_BOX} aria-hidden="true">
+            <svg className="boot-logo" width="60" height="49" viewBox={COMPANY_MARK_BOX} aria-hidden="true">
                 <path fill="currentColor" d={COMPANY_MARK} />
             </svg>
             <p className="boot-text">Loading {appName}…</p>
