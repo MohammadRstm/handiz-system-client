@@ -1,12 +1,22 @@
-import { createAvatar } from "@dicebear/core";
-import * as notionists from "@dicebear/notionists";
+import { COMPANY_MARK, COMPANY_MARK_BOX } from "./companyMark";
 
 /*
- * The prototype's avatars: DiceBear "Notionists" (artwork CC0 1.0, code MIT), drawn from the person's name.
- * The same name always gives the same picture, for everyone, so nothing needs storing. An uploaded photo wins.
+ * The default picture of someone without a photo: the company's mark (BAD.'s rooster-horse) on a round tile, its
+ * colours picked from the person's name. The same name always gives the same picture, for everyone, so nothing needs
+ * storing. An uploaded photo wins.
  */
 
-const TINTS = ["d9ece7", "e3e2f4", "f4e6d7", "dde8f5", "f3e1e6", "e5eed9", "eee6f4", "dcecee"];
+/** Tile and mark colours, from the Demo System's palette: soft greens and greys. */
+const TINTS: readonly (readonly [string, string])[] = [
+    ["#E3FBE1", "#17611A"],
+    ["#EEEEEE", "#1A1A1A"],
+    ["#D7F5D4", "#0B5A0A"],
+    ["#DCDCDC", "#2E2E2E"],
+    ["#A8F5A2", "#0B5A0A"],
+    ["#F3F3F3", "#4A4A4A"],
+    ["#1A1A1A", "#FFFFFF"],
+    ["#E6F2E5", "#1E7A1B"],
+];
 const cache = new Map<string, string>();
 
 function hash(text: string): number {
@@ -18,14 +28,13 @@ function hash(text: string): number {
 export function avatarUri(name: string): string {
     const cached = cache.get(name);
     if (cached) return cached;
-    const uri = createAvatar(notionists, {
-        seed: name,
-        backgroundColor: [TINTS[hash(name) % TINTS.length]],
-        radius: 50,
-        scale: 96,
-        beardProbability: 20,
-        glassesProbability: 25,
-    }).toDataUri();
+    const [tile, ink] = TINTS[hash(name) % TINTS.length];
+    // the mark is wide, so it sits in the middle 62% of the circle's width
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">`
+        + `<circle cx="50" cy="50" r="50" fill="${tile}"/>`
+        + `<svg x="19" y="25.6" width="62" height="50.5" viewBox="${COMPANY_MARK_BOX}"><path fill="${ink}" d="${COMPANY_MARK}"/></svg>`
+        + `</svg>`;
+    const uri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     cache.set(name, uri);
     return uri;
 }
