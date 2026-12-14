@@ -2111,10 +2111,11 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 
 .home3-main { position: relative; z-index: 1; flex: 1 1 480px; min-width: 0; box-sizing: border-box; padding: 64px 48px 40px; display: flex; justify-content: center; }
 .home3-col { width: 100%; max-width: 720px; display: flex; flex-direction: column; gap: 28px; }
-.home3-hello-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
-.home3-orb { position: relative; flex: none; width: 64px; height: 64px; border: 0; padding: 0; border-radius: 50%; background: none; cursor: pointer; }
+/* the orb follows the greeting's size: its ring about as tall as the words */
+.home3-hello-row { --hello: clamp(36px, 5vw, 60px); display: flex; align-items: center; justify-content: center; gap: calc(var(--hello) * .2); }
+.home3-orb { position: relative; flex: none; width: calc(var(--hello) * 1.45); height: calc(var(--hello) * 1.45); border: 0; padding: 0; border-radius: 50%; background: none; cursor: pointer; }
 .home3-orb:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
-.home3-hello { margin: 0; text-align: center; font-family: "Space Grotesk", var(--sans); font-size: clamp(36px, 5vw, 60px); font-weight: 400; letter-spacing: -.02em; line-height: 1.05; }
+.home3-hello { margin: 0; text-align: center; font-family: "Space Grotesk", var(--sans); font-size: var(--hello, clamp(36px, 5vw, 60px)); font-weight: 400; letter-spacing: -.02em; line-height: 1.05; }
 
 .home3-ask { width: 100%; text-align: left; font: inherit; color: inherit; cursor: text; padding: 18px 18px 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.06); display: flex; flex-direction: column; gap: 22px; }
 .home3-ask:hover, .home3-ask:focus-visible { border-color: var(--line-2); outline: none; }
