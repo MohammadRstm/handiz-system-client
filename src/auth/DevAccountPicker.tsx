@@ -6,6 +6,9 @@ import { anonymous } from "@/api/http";
 import type { AuthResponse } from "@/api/types";
 import { useSession } from "@/app/session/useSession";
 import { FieldError } from "@/shared/components/Forms/Field";
+import Modal from "@/shared/components/Overlays/Modal";
+import Icon from "@/shared/icons/Icon";
+import type { IconName } from "@/shared/icons/icons";
 
 /*
  * Development and the demo server only: signs in as any account that can sign in, without its password, through the API's
@@ -18,25 +21,17 @@ import { FieldError } from "@/shared/components/Forms/Field";
 type DevAccount = { kind: "staff" | "client"; id: number; name: string; email: string; detail: string | null };
 type DevAccounts = { groups: { label: string; accounts: DevAccount[] }[] };
 
-/** The last account picked, so the next sign-in is one click. */
-const LAST_PICKED = "hourline-dev-sign-in";
-
 const keyOf = (account: Pick<DevAccount, "kind" | "id">) => `${account.kind}:${account.id}`;
 
-function lastPicked(): string {
-    try {
-        return localStorage.getItem(LAST_PICKED) ?? "";
-    } catch {
-        return "";
-    }
-}
-
-function remember(key: string) {
-    try {
-        localStorage.setItem(LAST_PICKED, key);
-    } catch {
-        // only a convenience
-    }
+/** The icon of a role, from the words of its group's label ("Design admins", "Clients (portal)"). */
+function iconOf(label: string): IconName {
+    const words = label.toLowerCase();
+    if (words.includes("super")) return "shield";
+    if (words.includes("design")) return "palette";
+    if (words.includes("execution")) return "building";
+    if (words.includes("social")) return "megaphone";
+    if (words.includes("website")) return "home";
+    return "user";
 }
 
 /** On the demo server it says so, and holds the demo's own buttons (Reset demo) under the picker. */
@@ -49,17 +44,16 @@ export default function DevAccountPicker({ demo = false, children }: { demo?: bo
         retry: false,
         staleTime: Infinity,
     });
-    const [picked, setPicked] = useState(lastPicked);
-    const [busy, setBusy] = useState(false);
+    const [open, setOpen] = useState(false);
+    const [signingIn, setSigningIn] = useState<string>();
     const [error, setError] = useState<string>();
 
-    const account = accounts.data?.groups.flatMap((g) => g.accounts).find((a) => keyOf(a) === picked);
+    // one account for each role: the first of each group
+    const roles = (accounts.data?.groups ?? []).flatMap((g) => (g.accounts[0] ? [{ label: g.label, account: g.accounts[0] }] : []));
 
-    async function signIn() {
-        if (!account) return;
-        setBusy(true);
+    async function signIn(account: DevAccount) {
+        setSigningIn(keyOf(account));
         setError(undefined);
-        remember(keyOf(account));
         try {
             if (account.kind === "client") {
                 await anonymous("post", "/dev/portal-sign-in", { accountId: account.id });
@@ -71,7 +65,7 @@ export default function DevAccountPicker({ demo = false, children }: { demo?: bo
             navigate("/", { replace: true });
         } catch (failure) {
             setError(errorMessage(failure));
-            setBusy(false);
+            setSigningIn(undefined);
         }
     }
 
@@ -81,30 +75,32 @@ export default function DevAccountPicker({ demo = false, children }: { demo?: bo
             {accounts.isError ? (
                 <p className="hint">{demo ? "The accounts didn't load. Try again in a moment." : "The accounts didn't load. The API has to run in its Development environment."}</p>
             ) : (
-                <div className="row" style={{ gap: 8 }}>
-                    <select
-                        className="select grow"
-                        aria-label="Account to sign in as"
-                        value={account ? picked : ""}
-                        disabled={!accounts.data || busy}
-                        onChange={(e) => setPicked(e.target.value)}
-                    >
-                        <option value="">{accounts.data ? "Choose an account…" : "Loading accounts…"}</option>
-                        {accounts.data?.groups.map((group) => (
-                            <optgroup key={group.label} label={group.label}>
-                                {group.accounts.map((a) => (
-                                    <option key={keyOf(a)} value={keyOf(a)}>{`${a.name} · ${a.detail ?? a.email}`}</option>
-                                ))}
-                            </optgroup>
-                        ))}
-                    </select>
-                    <button type="button" className="btn btn-ghost" disabled={!account || busy} onClick={() => void signIn()}>
-                        {busy ? "Signing in…" : "Sign in as"}
-                    </button>
-                </div>
+                <button type="button" className="btn btn-ghost" disabled={!accounts.data} onClick={() => setOpen(true)}>
+                    {accounts.data ? "Sign in as…" : "Loading accounts…"}
+                </button>
             )}
-            <FieldError message={error} />
             {children}
+
+            {open && (
+                <Modal title="Sign in as" sub="One account for each role. Pick one to see the system as they do." size="lg"
+                    onClose={signingIn ? undefined : () => setOpen(false)}>
+                    <div className="launch-grid">
+                        {roles.map(({ label, account }) => (
+                            <button key={label} type="button" className="launch-tile" disabled={!!signingIn}
+                                onClick={() => void signIn(account)}>
+                                <span className="launch-ic"><Icon name={iconOf(label)} /></span>
+                                <span className="launch-body">
+                                    <span className="launch-name">{label}</span>
+                                    <span className="launch-sub">
+                                        {signingIn === keyOf(account) ? "Signing in…" : `${account.name} · ${account.detail ?? account.email}`}
+                                    </span>
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                    <FieldError message={error} />
+                </Modal>
+            )}
         </div>
     );
 }
