@@ -18,9 +18,13 @@
 # https://ACCOUNT.r2.cloudflarestorage.com), is added to connect-src (sending), img-src and media-src (previews).
 # The variable is empty by default, which adds nothing.
 #
+# "Hey Proton" (src/domains/shared/proton/wake): the speech model runs as WebAssembly in a worker the library starts
+# from a blob: address, so script-src allows compiling WebAssembly ('wasm-unsafe-eval', not string evaluation) and
+# worker-src allows that worker. The model itself is served from this origin (/vosk), so connect-src is unchanged.
+#
 # X-Robots-Tag: the system is private, so no search engine lists it (Google had). robots.txt doesn't block it, as a
 # blocked page can't be read and its noindex would never be seen.
-add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${CONTENT_STORE_ORIGIN}; media-src 'self' blob: ${CONTENT_STORE_ORIGIN}; font-src 'self'; connect-src 'self' ${CONTENT_STORE_ORIGIN}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self' blob:; frame-ancestors 'none'" always;
+add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${CONTENT_STORE_ORIGIN}; media-src 'self' blob: ${CONTENT_STORE_ORIGIN}; font-src 'self'; connect-src 'self' ${CONTENT_STORE_ORIGIN}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'self' blob:; frame-ancestors 'none'" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 add_header X-Frame-Options "DENY" always;

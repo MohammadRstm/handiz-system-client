@@ -26,3 +26,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# the "Hey Proton" speech model (about 40 MB), fetched at build time by the Dockerfile, never committed
+public/vosk/*.tar.gz

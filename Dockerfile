@@ -11,6 +11,13 @@ FROM node:${NODE_VERSION}-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
+# "Hey Proton"'s speech model (src/domains/shared/proton/wake), from Vosk's makers, checked against its known hash and
+# served from the app's own origin as the CSP requires; kept out of git for its size. Its own layer, so it is cached.
+ARG VOSK_MODEL=vosk-model-small-en-us-0.15.tar.gz
+ARG VOSK_MODEL_SHA256=7f9596eebf85ee216a6365f71cf6ecc825bdeabd7c9b741e7f02027671a68487
+RUN mkdir -p public/vosk \
+    && wget -q -O "public/vosk/${VOSK_MODEL}" "https://alphacephei.com/vosk/models/${VOSK_MODEL}" \
+    && echo "${VOSK_MODEL_SHA256}  public/vosk/${VOSK_MODEL}" | sha256sum -c -
 COPY . .
 RUN npm run build
 
