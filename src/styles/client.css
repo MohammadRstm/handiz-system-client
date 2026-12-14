@@ -386,20 +386,20 @@ table { line-height: normal; font-weight: normal; }
 /* Proton's blob and its speech bubble: on every signed-in screen, above pages and dialogs (z 108: over a dialog's
    scrim at 100-105, under the command palette at 110 and the toasts at 120). The teal brand family, light and dark. */
 :root {
-  --proton-body-1:#7FD9CF; --proton-body-2:#0C6B69; --proton-fur:#3FA79D; --proton-glow:rgba(54,176,166,.55);
+  --proton-body-1:#A8F5A2; --proton-body-2:#1E7A1B; --proton-fur:#4CC94A; --proton-glow:rgba(76,201,74,.55);
   --proton-eye:#04211E; --proton-sheen:rgba(255,255,255,.55);
   /* the orb's glow is drawn as a tint on a light page and as added light on a dark one */
   --proton-orb-light: 1;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --proton-body-1:#8EE6DB; --proton-body-2:#1F8C84; --proton-fur:#4CC3B8; --proton-glow:rgba(76,195,184,.5);
+    --proton-body-1:#BEFABA; --proton-body-2:#2EA52B; --proton-fur:#5CCB57; --proton-glow:rgba(76,201,74,.5);
     --proton-eye:#04211E; --proton-sheen:rgba(255,255,255,.45);
     --proton-orb-light: 0;
   }
 }
 :root[data-theme="dark"] {
-  --proton-body-1:#8EE6DB; --proton-body-2:#1F8C84; --proton-fur:#4CC3B8; --proton-glow:rgba(76,195,184,.5);
+  --proton-body-1:#BEFABA; --proton-body-2:#2EA52B; --proton-fur:#5CCB57; --proton-glow:rgba(76,201,74,.5);
   --proton-eye:#04211E; --proton-sheen:rgba(255,255,255,.45);
   --proton-orb-light: 0;
 }
