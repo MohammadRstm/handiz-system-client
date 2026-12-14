@@ -91,6 +91,7 @@ export default function CompanyLauncher() {
         <>
         <div className="home3">
             <Backdrop />
+            <div className="home3-side">
             <nav className="home3-nav" aria-label="Main">
                 <div className="home3-brand">
                     <Logo size={30} />
@@ -127,6 +128,7 @@ export default function CompanyLauncher() {
                     </div>
                 </div>
             </nav>
+            </div>
 
             <main className="home3-main">
                 <div className="home3-col">
