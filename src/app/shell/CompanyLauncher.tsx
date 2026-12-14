@@ -156,7 +156,7 @@ export default function CompanyLauncher() {
                         <h2 className="launch-sec">Services</h2>
                         <div className="launch-grid">
                             {permissions.hasWebsiteArea && (
-                                <button className="launch-tile" onClick={() => navigate(websiteHome(permissions))}>
+                                <button className="launch-tile svc svc-website" onClick={() => navigate(websiteHome(permissions))}>
                                     <span className="launch-ic"><Icon name={AREAS.website.icon} /></span>
                                     <span className="launch-body">
                                         <span className="launch-name">{AREAS.website.label}</span>
@@ -166,7 +166,7 @@ export default function CompanyLauncher() {
                                 </button>
                             )}
                             {permissions.hasSocialArea && (
-                                <button className="launch-tile" onClick={() => navigate(socialHome(permissions))}>
+                                <button className="launch-tile svc svc-social" onClick={() => navigate(socialHome(permissions))}>
                                     <span className="launch-ic"><Icon name={AREAS.social.icon} /></span>
                                     <span className="launch-body">
                                         <span className="launch-name">{AREAS.social.label}</span>
@@ -176,7 +176,7 @@ export default function CompanyLauncher() {
                                 </button>
                             )}
                             {permissions.hasLeadsArea && (
-                                <button className="launch-tile" onClick={() => navigate(leadsHome(permissions))}>
+                                <button className="launch-tile svc svc-leads" onClick={() => navigate(leadsHome(permissions))}>
                                     <span className="launch-ic"><Icon name={AREAS.leads.icon} /></span>
                                     <span className="launch-body">
                                         <span className="launch-name">{AREAS.leads.label}</span>
@@ -186,7 +186,7 @@ export default function CompanyLauncher() {
                                 </button>
                             )}
                             {permissions.hasTalentArea && (
-                                <button className="launch-tile" onClick={() => navigate(talentHome(permissions))}>
+                                <button className="launch-tile svc svc-talent" onClick={() => navigate(talentHome(permissions))}>
                                     <span className="launch-ic"><Icon name={AREAS.talent.icon} /></span>
                                     <span className="launch-body">
                                         <span className="launch-name">{AREAS.talent.label}</span>
