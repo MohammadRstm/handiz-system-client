@@ -28,6 +28,7 @@ import Avatar from "@/shared/components/Identity/Avatar";
 import Logo from "@/shared/components/Identity/Logo";
 import { money } from "@/shared/format/money";
 import { companyToday } from "@/shared/format/time";
+import { useIsPhone } from "@/shared/hooks/useIsPhone";
 import Icon from "@/shared/icons/Icon";
 import type { IconName } from "@/shared/icons/icons";
 import { cx } from "@/shared/utils/cx";
@@ -63,6 +64,7 @@ export default function CompanyLauncher() {
     const area = useArea();
     const proton = useProtonShared();
     const canAsk = proton != null && permissions.has(P.PROTON_USE);
+    const phone = useIsPhone();
     const [searching, setSearching] = useState(false);
     const today = companyToday();
     const overview = useQuery({
@@ -104,7 +106,8 @@ export default function CompanyLauncher() {
         <>
         <div className="home3">
             <Backdrop />
-            <div className="home3-side">
+            {/* a phone has the bottom bar instead */}
+            {!phone && <div className="home3-side">
             <nav className="home3-nav" aria-label="Main">
                 <div className="home3-brand">
                     <Logo size={30} />
@@ -141,7 +144,7 @@ export default function CompanyLauncher() {
                     </div>
                 </div>
             </nav>
-            </div>
+            </div>}
 
             <main className="home3-main">
                 <div className="home3-col">
@@ -168,7 +171,7 @@ export default function CompanyLauncher() {
                     {canAsk && <HeyProton firstName={user.firstName} onCall={callProton} />}
 
                     <section className="home3-quick" aria-label="Domains">
-                        <span className="home3-kicker">DOMAINS</span>
+                        <h2 className="home3-kicker">Domains</h2>
                         <div className="home3-grid">
                             {permissions.visibleDomains.map((domain) => {
                                 const figures = overview.data?.domains.find((d) => d.domain === domain);
@@ -197,7 +200,7 @@ export default function CompanyLauncher() {
 
                     {services.length > 0 && (
                         <section className="home3-quick" aria-label="Services">
-                            <span className="home3-kicker">SERVICES</span>
+                            <h2 className="home3-kicker">Services</h2>
                             <div className="home3-grid">
                                 {services.map((s) => (
                                     <QuickCard key={s.key} className={`svc svc-${s.key}`} icon={s.area.icon} name={s.area.label} sub={s.area.tagline}
