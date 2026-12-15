@@ -282,7 +282,7 @@ describe("the guards", () => {
     it("gives the launcher a way into the company pages someone was granted without the overview", async () => {
         // a design admin given salary:view alone
         renderApp("/", withPermissions(personas.designAdmin, { grant: [P.SALARY_VIEW] }));
-        expect(await screen.findByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Rana$/ })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Nadia$/ })).toBeInTheDocument();
         expect(screen.queryByText("Company overview")).not.toBeInTheDocument();
         const tile = within(screen.getByRole("region", { name: "Domains" })).getByText("Company").closest("button") as HTMLElement;
         expect(within(tile).getByText(/Salaries/)).toBeInTheDocument();
