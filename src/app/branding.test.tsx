@@ -38,7 +38,7 @@ describe("A company's own branding", () => {
 
     it("puts its mark behind the launcher instead of the company's own", async () => {
         renderApp("/company", personas.superAdmin, bad);
-        expect(await screen.findByRole("heading", { name: "What would you like to manage?" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Rana$/ })).toBeInTheDocument();
         await waitFor(() => expect(document.querySelector(".brand-backdrop img")).toHaveAttribute("src", "/api/company/background-mark?v=72"));
         expect(document.querySelector(".launch-ring")).toBeNull();
         expect(document.querySelector(".launch-backdrop-name")).toBeNull();

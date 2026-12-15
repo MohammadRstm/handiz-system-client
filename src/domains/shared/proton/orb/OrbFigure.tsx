@@ -150,6 +150,10 @@ export default function OrbFigure({ mood, signalAt, voiceAt, still }: OrbFigureP
         start();
         document.addEventListener("visibilitychange", onVisibility);
         window.addEventListener("resize", onResize);
+        // its own box changing size too (laid out after it first drew, or a page that sizes it differently): the
+        // drawing follows, so the ring is never stretched
+        const boxWatch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onResize);
+        boxWatch?.observe(element);
         element.addEventListener("webglcontextlost", onLost);
         host?.addEventListener("pointerenter", lifted);
         host?.addEventListener("pointerleave", lowered);
@@ -160,6 +164,7 @@ export default function OrbFigure({ mood, signalAt, voiceAt, still }: OrbFigureP
             stop();
             document.removeEventListener("visibilitychange", onVisibility);
             window.removeEventListener("resize", onResize);
+            boxWatch?.disconnect();
             element.removeEventListener("webglcontextlost", onLost);
             host?.removeEventListener("pointerenter", lifted);
             host?.removeEventListener("pointerleave", lowered);

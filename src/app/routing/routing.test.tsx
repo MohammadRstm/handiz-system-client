@@ -208,25 +208,25 @@ describe("the guards", () => {
         expect(within(screen.getByRole("navigation")).queryByRole("button", { name: "Home" })).not.toBeInTheDocument();
         expect(home).toHaveClass("btn-primary");
         await userEvent.click(home);
-        expect(await screen.findByRole("heading", { name: "What would you like to manage?" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Rana$/ })).toBeInTheDocument();
     });
 
     it("lands a super admin on the launcher", async () => {
         renderApp("/", personas.superAdmin);
-        expect(await screen.findByRole("heading", { name: "What would you like to manage?" })).toBeInTheDocument();
-        expect(screen.getByText("Company overview")).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Rana$/ })).toBeInTheDocument();
+        expect(within(screen.getByRole("region", { name: "Domains" })).getByText("Company overview")).toBeInTheDocument();
     });
     it("shows super admins the services, and the website's card opens the website", async () => {
         renderApp("/", personas.superAdmin);
         expect(await screen.findByRole("heading", { name: "Services" })).toBeInTheDocument();
-        await userEvent.click(screen.getByText("Website").closest("button") as HTMLElement);
+        await userEvent.click(within(screen.getByRole("region", { name: "Services" })).getByText("Website").closest("button") as HTMLElement);
         expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
         expect(window.location.pathname).toBe("/website/projects");
     });
 
     it("opens social media from its card for a super admin", async () => {
         renderApp("/", personas.superAdmin, ...liveCalendar().handlers);
-        const tile = (await screen.findByText("Social media")).closest("button") as HTMLElement;
+        const tile = within(await screen.findByRole("region", { name: "Services" })).getByText("Social media").closest("button") as HTMLElement;
         expect(tile).toBeInTheDocument();
         expect(within(tile).queryByText("Coming soon")).not.toBeInTheDocument();
         await userEvent.click(tile);
@@ -236,7 +236,7 @@ describe("the guards", () => {
 
     it("opens Lead Search from its card for a super admin", async () => {
         renderApp("/", personas.superAdmin, ...liveLeadSearch().handlers);
-        const tile = (await screen.findByText("Lead Search")).closest("button") as HTMLElement;
+        const tile = within(await screen.findByRole("region", { name: "Services" })).getByText("Lead Search").closest("button") as HTMLElement;
         await userEvent.click(tile);
         expect(await screen.findByRole("heading", { name: "Leads" })).toBeInTheDocument();
         expect(window.location.pathname).toBe("/leads/leads");
@@ -252,8 +252,8 @@ describe("the guards", () => {
     it("gives a Design admin granted the website their business and the Website card, without social media", async () => {
         renderApp("/", withPermissions(personas.designAdmin, { grant: [P.WEBSITE_MANAGE] }));
         expect(await screen.findByRole("heading", { name: "Services" })).toBeInTheDocument();
-        expect(screen.getByText("Design").closest("button")).toBeInTheDocument();
-        expect(screen.getByText("Website").closest("button")).toBeInTheDocument();
+        expect(within(screen.getByRole("region", { name: "Domains" })).getByText("Design").closest("button")).toBeInTheDocument();
+        expect(within(screen.getByRole("region", { name: "Services" })).getByText("Website").closest("button")).toBeInTheDocument();
         expect(screen.queryByText("Execution")).not.toBeInTheDocument();
         expect(screen.queryByText("Social media")).not.toBeInTheDocument();
         expect(screen.queryByText("Company overview")).not.toBeInTheDocument();
@@ -282,9 +282,9 @@ describe("the guards", () => {
     it("gives the launcher a way into the company pages someone was granted without the overview", async () => {
         // a design admin given salary:view alone
         renderApp("/", withPermissions(personas.designAdmin, { grant: [P.SALARY_VIEW] }));
-        expect(await screen.findByRole("heading", { name: "What would you like to manage?" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { level: 1, name: /^Good (morning|afternoon|evening), Nadia$/ })).toBeInTheDocument();
         expect(screen.queryByText("Company overview")).not.toBeInTheDocument();
-        const tile = screen.getByText("Company").closest("button") as HTMLElement;
+        const tile = within(screen.getByRole("region", { name: "Domains" })).getByText("Company").closest("button") as HTMLElement;
         expect(within(tile).getByText(/Salaries/)).toBeInTheDocument();
     });
 });
