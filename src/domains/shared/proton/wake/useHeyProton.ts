@@ -11,6 +11,8 @@ const COOLDOWN_MS = 8_000;
 const NO_ANSWER_MS = 15_000;
 
 export type HeyProtonStatus = "off" | "loading" | "listening" | "paused" | "needs-click" | "blocked" | "failed";
+/** How the listener itself is doing; "off" and "paused" come from the person's choice and the voice instead. */
+type ListenerState = Exclude<HeyProtonStatus, "off" | "paused">;
 
 function chosen(): boolean {
     try {
@@ -36,9 +38,10 @@ function remember(on: boolean) {
  */
 export function useHeyProton(onCall: () => void, greeting: string) {
     const [on, setOn] = useState(chosen);
-    const [status, setStatus] = useState<HeyProtonStatus>(() => (chosen() ? "loading" : "off"));
+    const [listening, setListening] = useState<ListenerState>("loading");
     const voice = useVoice();
     const busy = voiceActive(voice.status);
+    const status: HeyProtonStatus = !on ? "off" : busy ? "paused" : listening;
     const listener = useRef<WakeListener | null>(null);
     const quietUntil = useRef(0);
     const called = useRef<{ at: number; greeted: boolean; answered: boolean } | null>(null);
@@ -52,16 +55,8 @@ export function useHeyProton(onCall: () => void, greeting: string) {
 
     // the listener runs while it is on and the voice isn't
     useEffect(() => {
-        if (!on) {
-            setStatus("off");
-            return;
-        }
-        if (busy) {
-            setStatus("paused");
-            return;
-        }
+        if (!on || busy) return;
         let cancelled = false;
-        setStatus("loading");
         startWakeListener(() => call()).then(
             (started) => {
                 if (cancelled) {
@@ -69,12 +64,12 @@ export function useHeyProton(onCall: () => void, greeting: string) {
                     return;
                 }
                 listener.current = started;
-                setStatus(started.waitingForClick ? "needs-click" : "listening");
+                setListening(started.waitingForClick ? "needs-click" : "listening");
             },
             (error: unknown) => {
                 if (cancelled) return;
                 const refused = error instanceof DOMException && (error.name === "NotAllowedError" || error.name === "SecurityError");
-                setStatus(refused ? "blocked" : "failed");
+                setListening(refused ? "blocked" : "failed");
             },
         );
         return () => {
@@ -87,7 +82,7 @@ export function useHeyProton(onCall: () => void, greeting: string) {
     // the browser holds sound back until the page is clicked: the first click starts it
     useEffect(() => {
         if (status !== "needs-click") return;
-        const resume = () => void listener.current?.resume().then(() => setStatus("listening"));
+        const resume = () => void listener.current?.resume().then(() => setListening("listening"));
         window.addEventListener("pointerdown", resume, { once: true });
         return () => window.removeEventListener("pointerdown", resume);
     }, [status]);
@@ -116,6 +111,8 @@ export function useHeyProton(onCall: () => void, greeting: string) {
 
     const turn = (next: boolean) => {
         remember(next);
+        // a fresh start says it is getting ready, not what the last one ended on
+        setListening("loading");
         setOn(next);
     };
 

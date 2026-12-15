@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { http } from "@/api/http";
 import { loadFailed } from "@/api/queryState";
@@ -241,8 +241,19 @@ function QuickCard({ icon, name, sub, glow, className, onClick }: {
     );
 }
 
+/** The time the orb's mood is worked out at, moving on each second (a reply's talking, an error shown, run out). */
+function useSecondClock(): number {
+    const [now, setNow] = useState(() => Date.now());
+    useEffect(() => {
+        const id = setInterval(() => setNow(Date.now()), 1000);
+        return () => clearInterval(id);
+    }, []);
+    return now;
+}
+
 /** Proton's orb beside the greeting, moving as the one at the edge does: listening, thinking and talking with it. */
 function LiveOrb() {
+    const now = useSecondClock();
     const proton = useProton();
     const voice = useVoice();
     const usage = useProtonUsage().data;
@@ -254,7 +265,7 @@ function LiveOrb() {
         happyUntil: proton.happyUntil,
         cardOpen: false,
         composing: voiceActive(voice.status),
-    }, Date.now());
+    }, Math.max(now, proton.askedAt ?? 0));
     return <OrbFigure mood={mood} signalAt={orbSignalAt} voiceAt={voiceAt} still={false} />;
 }
 
