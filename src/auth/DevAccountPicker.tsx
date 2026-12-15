@@ -4,6 +4,8 @@ import { useNavigate } from "react-router";
 import { errorMessage } from "@/api/errors";
 import { anonymous } from "@/api/http";
 import type { AuthResponse } from "@/api/types";
+import { DOMAINS } from "@/app/permissions/permissions";
+import { SHOWN_DOMAINS } from "@/app/permissions/shownDomains";
 import { useSession } from "@/app/session/useSession";
 import { FieldError } from "@/shared/components/Forms/Field";
 import Modal from "@/shared/components/Overlays/Modal";
@@ -48,8 +50,11 @@ export default function DevAccountPicker({ demo = false, children }: { demo?: bo
     const [signingIn, setSigningIn] = useState<string>();
     const [error, setError] = useState<string>();
 
-    // one account for each role: the first of each group
-    const roles = (accounts.data?.groups ?? []).flatMap((g) => (g.accounts[0] ? [{ label: g.label, account: g.accounts[0] }] : []));
+    // one account for each role: the first of each group, leaving out the roles of a business the demo hides
+    const hidden = DOMAINS.filter((d) => !SHOWN_DOMAINS.includes(d));
+    const roles = (accounts.data?.groups ?? [])
+        .filter((g) => !hidden.some((d) => g.label.toLowerCase().startsWith(d)))
+        .flatMap((g) => (g.accounts[0] ? [{ label: g.label, account: g.accounts[0] }] : []));
 
     async function signIn(account: DevAccount) {
         setSigningIn(keyOf(account));
