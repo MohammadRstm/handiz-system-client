@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { http } from "@/api/http";
 import { loadFailed } from "@/api/queryState";
@@ -12,6 +12,11 @@ import { companyNav } from "@/app/routing/routeTable";
 import { fullName, useCurrentUser, useSession } from "@/app/session/useSession";
 import { assistantPath, useProtonShared } from "@/domains/shared/proton/protonContext";
 import { ATTENTION_OPENER } from "@/domains/shared/proton/ProtonWelcome";
+import { moodOf } from "@/domains/shared/proton/blob/protonMood";
+import { useProtonUsage } from "@/domains/shared/proton/protonApi";
+import { openProton, orbSignalAt, useProton, voiceAt } from "@/domains/shared/proton/protonStore";
+import { useVoice, voiceActive } from "@/domains/shared/proton/protonVoice";
+import { useHeyProton, type HeyProtonStatus } from "@/domains/shared/proton/wake/useHeyProton";
 import OrbFigure from "@/domains/shared/proton/orb/OrbFigure";
 import BrandBackdrop from "@/shared/components/Identity/BrandBackdrop";
 import { COMPANY_MARK, COMPANY_MARK_BOX } from "@/shared/components/Identity/companyMark";
@@ -82,6 +87,14 @@ export default function CompanyLauncher() {
         navigate(`${assistantPath("company")}?${ATTENTION_OPENER}`);
     }
 
+    /** "Hey Proton": a new voice chat, shown in the panel at the edge as a voice chat always is. */
+    function callProton() {
+        if (!proton) return;
+        proton.conversation.startOver();
+        openProton();
+        void proton.conversation.talk();
+    }
+
     const services = [
         permissions.hasWebsiteArea && { key: "website", area: AREAS.website, path: websiteHome(permissions) },
         permissions.hasSocialArea && { key: "social", area: AREAS.social, path: socialHome(permissions) },
@@ -138,7 +151,7 @@ export default function CompanyLauncher() {
                     <div className="home3-hello-row">
                         {canAsk && (
                             <button type="button" className="home3-orb" onClick={openProtonChat} aria-label="Talk to Proton" title="Talk to Proton">
-                                <OrbFigure mood="idle" signalAt={quiet} voiceAt={silent} still={false} />
+                                <LiveOrb />
                             </button>
                         )}
                         <h1 className="home3-hello">{greeting(user.firstName, new Date())}</h1>
@@ -154,6 +167,8 @@ export default function CompanyLauncher() {
                             </span>
                         </button>
                     )}
+
+                    {canAsk && <HeyProton firstName={user.firstName} onCall={callProton} />}
 
                     <section className="home3-quick" aria-label="Domains">
                         <h2 className="home3-kicker">Domains</h2>
@@ -226,9 +241,64 @@ function QuickCard({ icon, name, sub, glow, className, onClick }: {
     );
 }
 
-/** The orb on the home screen only breathes: it never speaks or listens there. */
-const quiet = () => ({ speak: 0, bands: null, hear: 0 });
-const silent = () => 0;
+/** The time the orb's mood is worked out at, moving on each second (a reply's talking, an error shown, run out). */
+function useSecondClock(): number {
+    const [now, setNow] = useState(() => Date.now());
+    useEffect(() => {
+        const id = setInterval(() => setNow(Date.now()), 1000);
+        return () => clearInterval(id);
+    }, []);
+    return now;
+}
+
+/** Proton's orb beside the greeting, moving as the one at the edge does: listening, thinking and talking with it. */
+function LiveOrb() {
+    const now = useSecondClock();
+    const proton = useProton();
+    const voice = useVoice();
+    const usage = useProtonUsage().data;
+    const mood = moodOf({
+        available: usage?.available ?? true,
+        askedAt: proton.askedAt,
+        talkingUntil: voice.status === "speaking" ? Number.MAX_SAFE_INTEGER : proton.talkingUntil,
+        errorUntil: proton.errorUntil,
+        happyUntil: proton.happyUntil,
+        cardOpen: false,
+        composing: voiceActive(voice.status),
+    }, Math.max(now, proton.askedAt ?? 0));
+    return <OrbFigure mood={mood} signalAt={orbSignalAt} voiceAt={voiceAt} still={false} />;
+}
+
+const HEY_PROTON_WORDS: Record<HeyProtonStatus, string> = {
+    off: "Say \u201cHey Proton\u201d to talk",
+    loading: "Getting ready to listen\u2026",
+    listening: "Listening for \u201cHey Proton\u201d",
+    paused: "Proton is on the line",
+    "needs-click": "Click anywhere to start listening",
+    blocked: "The microphone is blocked for this site",
+    failed: "Couldn't start listening",
+};
+
+/**
+ * The "Hey Proton" switch and what it is doing. Off until the person turns it on (the browser asks for the
+ * microphone then); while it is on, a dot shows the microphone is being heard, on this device only.
+ */
+function HeyProton({ firstName, onCall }: { firstName: string; onCall: () => void }) {
+    const usage = useProtonUsage().data;
+    const hey = useHeyProton(onCall,
+        `${firstName} just said "Hey Proton" on the home screen to call you. Greet them by name in a few words and ask what they need.`);
+    if (!usage?.voiceAvailable) return null;
+    return (
+        <div className={cx("home3-hey", hey.status)}>
+            <span className="home3-hey-dot" aria-hidden="true" />
+            <span className="home3-hey-text" role="status">{HEY_PROTON_WORDS[hey.status]}</span>
+            <button type="button" className="home3-hey-switch" role="switch" aria-checked={hey.on}
+                aria-label="Listen for Hey Proton" onClick={() => hey.turn(!hey.on)}>
+                <span className="home3-hey-knob" />
+            </button>
+        </div>
+    );
+}
 
 /**
  * The company's mark and name behind the home screen, as on its logo, tinted with the accent green, and half of the
