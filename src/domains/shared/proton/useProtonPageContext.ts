@@ -15,20 +15,22 @@ const DOMAIN_PAGES: Record<string, Page> = {
     settings: "settings", notifications: "notifications", messages: "messages", help: "help",
     "my-work": "my_work", profile: "my_profile", calendar: "calendar",
     pocket: "pocket", "site-logs": "site_logs", "daily-log": "daily_log", sites: "my_sites",
+    "time-off": "my_time_off", advances: "my_advances", assistant: "assistant",
 };
 const COMPANY_PAGES: Record<string, Page> = {
     "": "launcher", overview: "company_overview", overhead: "company_expenses", schedules: "schedules", salaries: "salaries",
-    "project-pay": "project_pay", proton: "proton_budget", settings: "company_settings", profile: "company_profile",
+    "project-pay": "project_pay", proton: "proton_budget", higgsfield: "higgsfield_budget", settings: "company_settings", profile: "company_profile",
     notifications: "notifications", messages: "messages", help: "help",
+    "time-off": "time_off", reports: "company_reports", calendar: "company_calendar", advances: "my_advances", assistant: "assistant",
 };
 const WEBSITE_PAGES: Record<string, Page> = {
     projects: "website_projects", analytics: "website_analytics", services: "website_services", locations: "website_locations",
     contact: "website_contact", site: "website_site", staff: "website_staff", profile: "company_profile",
-    notifications: "notifications", messages: "messages", help: "help",
+    notifications: "notifications", messages: "messages", help: "help", settings: "website_settings", advances: "my_advances",
 };
 const SOCIAL_PAGES: Record<string, Page> = {
     calendar: "social_calendar", posts: "social_posts", library: "social_library", campaigns: "social_campaigns", accounts: "social_accounts", analytics: "social_analytics",
-    ads: "social_ads", leads: "social_leads", enquiries: "social_enquiries",
+    ads: "social_ads", leads: "social_leads", enquiries: "social_enquiries", assistant: "assistant", advances: "my_advances",
 };
 const LEADS_PAGES: Record<string, Page> = {
     leads: "lead_search_leads", searches: "lead_search_searches", setup: "lead_search_setup", profile: "company_profile",
@@ -36,9 +38,10 @@ const LEADS_PAGES: Record<string, Page> = {
 };
 const TALENT_PAGES: Record<string, Page> = {
     jobs: "talent_jobs", applicants: "talent_applicants", profile: "company_profile", notifications: "notifications", messages: "messages", help: "help",
+    staff: "talent_staff", settings: "talent_settings", advances: "my_advances",
 };
 const RECORDS: Record<string, Schemas["ProtonRefType"]> = { projects: "project", clients: "client", people: "person" };
-const SECTIONS: readonly Section[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal"];
+const SECTIONS: readonly Section[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal", "boa"];
 const PARTS: Partial<Record<Section, readonly Part[]>> = {
     files: ["presentation", "model", "drawing"],
     portal: ["presentation", "model", "drawing", "access", "discussion"],

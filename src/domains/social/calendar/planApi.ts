@@ -32,6 +32,10 @@ export type PlanRun = {
     postsScheduled: number;
     /** What the run cost; only super admins (proton_budget:manage) see it. */
     usd: number | null;
+    /** What it was given for Higgsfield media; 0 for none. */
+    mediaLimitUsd: number;
+    /** What its media took so far: charged, or estimated while being made. */
+    mediaSpentUsd: number;
     campaigns: PlanRunCampaign[];
 };
 
@@ -42,9 +46,11 @@ export type PlanEstimate = {
     /** Only for super admins (proton_budget:manage). */
     usd: number | null;
     basedOnRuns: number;
+    /** What is left of this month's Higgsfield cap, the most a run may be given for media; null while Higgsfield can't be used. */
+    mediaLeftUsd: number | null;
 };
 
-export type PlanRunBody = { campaignIds: number[]; from: string; to: string };
+export type PlanRunBody = { campaignIds: number[]; from: string; to: string; mediaLimitUsd?: number };
 
 const PLAN_RUNS = "/social/plan-runs";
 
@@ -66,12 +72,12 @@ export function useCurrentPlanRun(enabled = true) {
     });
 }
 
-/** What planning these campaigns would take: Proton questions, and dollars for super admins. */
-export function usePlanEstimate(campaignIds: number[]) {
+/** What planning these campaigns would take: Proton questions (two a campaign with media), and dollars for super admins. */
+export function usePlanEstimate(campaignIds: number[], withMedia = false) {
     const ids = [...campaignIds].sort((a, b) => a - b);
     return useQuery({
-        queryKey: keys.social.planRuns.estimate(ids),
-        queryFn: async () => (await http.get<PlanEstimate>(`${PLAN_RUNS}/estimate`, { params: { campaignIds: ids } })).data,
+        queryKey: keys.social.planRuns.estimate(ids, withMedia),
+        queryFn: async () => (await http.get<PlanEstimate>(`${PLAN_RUNS}/estimate`, { params: { campaignIds: ids, withMedia } })).data,
         placeholderData: keepPreviousData,
         enabled: ids.length > 0,
     });
@@ -110,7 +116,7 @@ export function periodProblem(from: string, to: string, today: string): string |
     return null;
 }
 
-const dollars = (usd: number) => money.exact(usd, "USD", { cents: true, twoDecimals: true });
+export const dollars = (usd: number) => money.exact(usd, "USD", { cents: true, twoDecimals: true });
 
 /** What a run would take, in the reader's terms: dollars for super admins, Proton questions for everyone else. */
 export function estimateText(e: PlanEstimate): string {
@@ -122,6 +128,17 @@ export function estimateText(e: PlanEstimate): string {
     }
     return `Uses about ${e.questions} of your Proton questions this month (you have ${e.questionsLeft} left).`;
 }
+
+/** Why the money for media can't be given, or null: no more than what is left of the month's cap. The API checks the same. */
+export function mediaProblem(limit: number, left: number | null): string | null {
+    if (limit <= 0) return null;
+    if (left == null) return "Making media with Higgsfield isn't set up here.";
+    return limit > left ? `Only ${dollars(left)} of this month's Higgsfield cap is left.` : null;
+}
+
+/** What a run's media took, against what it was given: "$0.61 of $5.00 for media". Null for a run given none. */
+export const mediaText = (run: PlanRun) =>
+    run.mediaLimitUsd > 0 ? `${dollars(run.mediaSpentUsd)} of ${dollars(run.mediaLimitUsd)} spent on media made with Higgsfield.` : null;
 
 /** Whether a run would need more Proton questions than the reader has left (not for super admins, who see dollars). */
 export const tooManyQuestions = (e: PlanEstimate) => e.usd == null && e.questions > e.questionsLeft;

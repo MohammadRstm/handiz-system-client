@@ -70,6 +70,8 @@ export const shellHandlers = [
     http.get("/api/proton/usage", () => HttpResponse.json({
         month: "2026-10-01", available: false, questionsAllowed: 300, questionsUsed: 0, questionsRemaining: 300, usedPct: 0, companyLimitReached: false,
     })),
+    // Proton has nothing to offer unless a test says so
+    http.post("/api/proton/offers/next", () => HttpResponse.json({ offer: null })),
     ...nothingLogged,
 ];
 

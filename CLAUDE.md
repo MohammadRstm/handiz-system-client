@@ -14,7 +14,7 @@ This project is for ID-InDetails, a company whose staff include architectural en
 - **Hours** that employees log against projects, with timers, overtime and hours balances.
 - **Financial management**: project money, costs, invoices and payments, salaries, company expenses and financial reports.
 - **Project management**: projects, clients, requirements, meetings, activity and a client portal where clients follow their project.
-- **Proton**, the system's AI assistant, which answers questions and can fill in forms.
+- **Proton**, the system's AI assistant, which answers questions, fills in forms and makes changes through cards the person answers with a yes, said or clicked.
 - **Domains**, the company's businesses: **Design** (architectural design work, which runs on logged hours) and **Execution** (construction sites, which run on BOQs and VOs, site expenses and weekly labour).
 - **Services** run from the same system: the company **Website** (its projects, services, locations, contact and analytics) and **Social media** (the company's posts on Facebook and Instagram: a library of pictures and videos, posts with approval and a calendar, campaigns and analytics). Social media's staff only draft: nothing reaches a platform without `social:publish`. Others are planned.
 - A **Company** area above the domains, for super admins: overview, salaries, schedules, settings and permissions.

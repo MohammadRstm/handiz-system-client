@@ -4,15 +4,28 @@ import type { Schemas } from "@/api/types";
 
 export type ProtonReply = Schemas["ProtonReplyResponse"];
 export type ProtonPendingAction = Schemas["ProtonPendingAction"];
+/** A card the person answered in their own words (yes or no), or a small change done at once with no card. */
+export type ProtonDecided = Schemas["ProtonDecidedAction"];
 export type ProtonOutcome = Schemas["ProtonActionOutcomeResponse"];
 export type ProtonActionSummary = Schemas["ProtonActionSummaryResponse"];
 export type ProtonMemory = Schemas["ProtonMemoryResponse"];
+/** A note Proton saved to, or removed from, the memory file it keeps about the person, while it wrote an answer. */
+export type ProtonMemoryChange = Schemas["ProtonMemoryChange"];
+export type ProtonMemoryFile = Schemas["ProtonMemoryFileResponse"];
 export type ProtonRef = Schemas["ProtonRef"];
 export type ProtonChoice = Schemas["ProtonChoice"];
 export type ProtonQuickReplyOption = Schemas["ProtonQuickReplyOption"];
 export type ProtonBriefing = Schemas["ProtonBriefingResponse"];
 export type ProtonUsage = Schemas["ProtonUsageResponse"];
+/** What Proton is asking the person: it asks before it tells them anything. */
+export type ProtonOffer = Schemas["ProtonOfferItem"];
 export type ProtonVoiceSession = Schemas["ProtonVoiceSessionResponse"];
+/** Something the person asked Proton to keep track of: a promise of theirs, something they wait for, or a reminder. */
+export type ProtonCommitment = Schemas["ProtonCommitmentResponse"];
+/** What Proton started keeping track of, changed or closed while it wrote an answer. */
+export type ProtonCommitmentChange = Schemas["ProtonCommitmentChange"];
+/** A change the person confirmed for a later time, still waiting for it. */
+export type ProtonScheduledChange = Schemas["ProtonScheduledChangeResponse"];
 
 /**
  * A question, or one of the buttons of the last reply, with the page the person is on. A button sends only what it
@@ -55,19 +68,55 @@ export function useProtonBriefing(enabled = true) {
 }
 
 /**
- * Confirms or cancels a proposed change: only its id and conversation go to the API, which runs the stored change
- * (or refuses it) itself. A confirmed change can touch anything Proton shows, so every cached screen is refreshed.
+ * What Proton is asking the person now, if anything: a short question with no figures, made by the API from what
+ * needs their attention and what they were already offered. Asked when a project is opened and every few minutes;
+ * no model call and no question used. The API decides when one is due, and returns the same one until it is answered.
  */
-export function useDecideAction() {
+export function useProtonOffer(projectId: number | null, enabled = true) {
+    return useQuery({
+        queryKey: [...protonKey, "offer", projectId],
+        queryFn: async () => (await http.post<Schemas["ProtonOfferResponse"]>("/proton/offers/next", { projectId })).data.offer,
+        staleTime: 60_000,
+        refetchInterval: 3 * 60_000,
+        enabled,
+    });
+}
+
+/** The person's answer to Proton's offer: yes or not now. It is remembered, so the same things aren't offered again. */
+export function useAnswerProtonOffer() {
     const queryClient = useQueryClient();
     return useMutation({
-        mutationFn: async ({ action, conversationId, decision, typed }: {
-            action: ProtonPendingAction; conversationId: string; decision: "confirm" | "cancel"; typed?: string;
-        }) => (await http.post<ProtonOutcome>(`/proton/actions/${action.id}/${decision}`, { conversationId, ...(typed != null && { typed }) })).data,
-        onSettled: (_outcome, _error, { decision }) => {
-            if (decision === "confirm") void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== protonKey[0] });
-            void queryClient.invalidateQueries({ queryKey: [...protonKey, "actions"] });
+        mutationFn: async ({ id, answer }: { id: number; answer: "accepted" | "declined" }) => {
+            await http.post(`/proton/offers/${id}/answer`, { answer });
         },
+        // answered: no page shows it again
+        onMutate: () => queryClient.setQueriesData({ queryKey: [...protonKey, "offer"] }, null),
+    });
+}
+
+/**
+ * A change Proton made can touch anything the app shows, so every cached screen is refreshed (`changed`); either way
+ * the list of the person's proposals is read again.
+ */
+export function useRefreshAfterDecision() {
+    const queryClient = useQueryClient();
+    return (changed: boolean) => {
+        if (changed) void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== protonKey[0] });
+        void queryClient.invalidateQueries({ queryKey: [...protonKey, "actions"] });
+    };
+}
+
+/**
+ * Confirms or cancels a proposed change: only its id and conversation go to the API, which runs the stored change
+ * (or refuses it) itself.
+ */
+export function useDecideAction() {
+    const refresh = useRefreshAfterDecision();
+    return useMutation({
+        mutationFn: async ({ action, conversationId, decision }: {
+            action: ProtonPendingAction; conversationId: string; decision: "confirm" | "cancel";
+        }) => (await http.post<ProtonOutcome>(`/proton/actions/${action.id}/${decision}`, { conversationId })).data,
+        onSettled: (_outcome, _error, { decision }) => refresh(decision === "confirm"),
     });
 }
 
@@ -85,6 +134,24 @@ export function useAllProtonActions() {
     return useQuery({
         queryKey: [...protonKey, "actions", "all"],
         queryFn: async () => (await http.get<ProtonActionSummary[]>("/proton/actions/all")).data,
+    });
+}
+
+export type ProtonChanges = Schemas["ProtonChangesResponse"];
+export type ProtonChangeItem = ProtonChanges["items"][number];
+
+/** What was changed through Proton for the person, newest first. Under the actions' key, so a decided card refreshes it. */
+export function useProtonChanges() {
+    return useQuery({
+        queryKey: [...protonKey, "actions", "changes"],
+        queryFn: async () => (await http.get<ProtonChanges>("/proton/changes")).data,
+    });
+}
+
+/** Asks for the card that puts one of the person's changes back. Nothing changes until that card is confirmed. */
+export function useUndoChange() {
+    return useMutation({
+        mutationFn: async (id: string) => (await http.post<Schemas["ProtonUndoResponse"]>(`/proton/changes/${id}/undo`)).data,
     });
 }
 
@@ -110,6 +177,84 @@ export function useForgetMemory() {
     return useMutation({
         mutationFn: async (id: number) => { await http.delete(`/proton/memories/${id}`); },
         onSuccess: () => void queryClient.invalidateQueries({ queryKey: [...protonKey, "memories"] }),
+    });
+}
+
+const memoryFileKey = [...protonKey, "memory-file"] as const;
+
+/** A change to the memory file (a note Proton saved, or one the person took back): its list is read again. */
+export function useRefreshMemoryFile() {
+    const queryClient = useQueryClient();
+    return () => void queryClient.invalidateQueries({ queryKey: memoryFileKey });
+}
+
+/**
+ * The memory file Proton keeps about the person: notes it took by itself from what they told it, read in their
+ * later chats. Only people who hold proton_memory:use have one.
+ */
+export function useProtonMemoryFile(enabled: boolean) {
+    return useQuery({
+        queryKey: memoryFileKey,
+        queryFn: async () => (await http.get<ProtonMemoryFile>("/proton/memory-file")).data,
+        enabled,
+    });
+}
+
+const followUpsKey = [...protonKey, "follow-ups"] as const;
+
+/** Something Proton kept track of, or a change it was asked to do later, moved: the list is read again. */
+export function useRefreshFollowUps() {
+    const queryClient = useQueryClient();
+    return () => void queryClient.invalidateQueries({ queryKey: followUpsKey });
+}
+
+/** What Proton keeps track of for the person, and the changes they confirmed for later: their own, soonest first. */
+export function useProtonFollowUps(enabled: boolean) {
+    return useQuery({
+        queryKey: followUpsKey,
+        queryFn: async () => (await http.get<Schemas["ProtonFollowUpsResponse"]>("/proton/follow-ups")).data,
+        enabled,
+    });
+}
+
+/** Marks one done, or drops it: either way Proton stops bringing it up. */
+export function useCloseCommitment() {
+    const refresh = useRefreshFollowUps();
+    return useMutation({
+        mutationFn: async ({ id, done }: { id: number; done: boolean }) =>
+            (await http.post<ProtonCommitment>(`/proton/commitments/${id}/close`, { done })).data,
+        onSettled: refresh,
+    });
+}
+
+/** Cancels a change confirmed for later, before its time: it then never runs. */
+export function useCancelScheduledChange() {
+    const refresh = useRefreshFollowUps();
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (id: string) => (await http.post<ProtonOutcome>(`/proton/scheduled/${id}/cancel`)).data,
+        onSettled: () => {
+            refresh();
+            void queryClient.invalidateQueries({ queryKey: [...protonKey, "actions"] });
+        },
+    });
+}
+
+/** Deletes one of the notes Proton keeps about the person. */
+export function useForgetMemoryNote() {
+    const refresh = useRefreshMemoryFile();
+    return useMutation({
+        mutationFn: async (noteId: string) => { await http.delete(`/proton/memory-file/notes/${noteId}`); },
+        onSettled: refresh,
+    });
+}
+
+/** Empties the memory file Proton keeps about the person. */
+export function useClearMemoryFile() {
+    const refresh = useRefreshMemoryFile();
+    return useMutation({
+        mutationFn: async () => { await http.delete("/proton/memory-file"); },
+        onSettled: refresh,
     });
 }
 

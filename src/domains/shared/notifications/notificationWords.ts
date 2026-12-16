@@ -519,6 +519,16 @@ export function describe(note: Notification, reader: Reader): NotificationView {
                 icon: "calendar", route: "/social/calendar",
             };
         }
+        case "social_generation_done": {
+            // Higgsfield ended a job this person asked for: what it made is in the library, marked "Made with AI"
+            const from = s(p.name) ? `From ${s(p.name)}` : undefined;
+            if (s(p.status) === "done") return { text: "Media made with AI is in the library", sub: from, icon: "checkCircle", route: "/social/library" };
+            return {
+                text: s(p.status) === "refused" ? "Higgsfield refused to make media" : "Media couldn't be made",
+                sub: [from, "Nothing was charged; the library says why"].filter(Boolean).join(" · "),
+                icon: "alert", route: "/social/library",
+            };
+        }
         // ads: never an amount; leads: never who
         case "social_ad_rejected":
             return { text: "Meta refused an ad", sub: s(p.name) || undefined, icon: "alert", route: ad ?? "/social/ads" };
@@ -529,6 +539,24 @@ export function describe(note: Notification, reader: Reader): NotificationView {
         case "social_lead_received": {
             const count = n(p.count);
             return { text: count > 1 ? `${count} new leads` : "A new lead", sub: s(p.campaign) ? `From ${s(p.campaign)}` : undefined, icon: "userPlus", route: "/social/leads" };
+        }
+        // Proton's follow-ups: only ever to their owner. The text is left out when it holds a figure
+        case "proton_follow_up": {
+            const heads: Record<string, string> = { reminder: "Reminder", promise: "You said you would", waiting_on: "Still waiting on" };
+            return {
+                text: s(p.text) ? `${heads[s(p.kind)] ?? "Reminder"}: ${s(p.text)}` : "Something you asked Proton to keep track of is due",
+                sub: p.again === true ? "Still open. Mark it done or drop it when it's settled" : undefined,
+                icon: "clock", route: reader.domain ? `/${reader.domain}/assistant?view=follow-ups` : undefined,
+            };
+        }
+        case "proton_scheduled_change": {
+            const status = s(p.status);
+            return {
+                text: status === "done" ? `Done as scheduled: ${s(p.title)}` : status === "missed" ? `Not done, its time had long passed: ${s(p.title)}` : `Couldn't be done as scheduled: ${s(p.title)}`,
+                sub: status === "done" ? undefined : s(p.message) || undefined,
+                icon: status === "done" ? "checkCircle" : "alert",
+                route: reader.domain ? `/${reader.domain}/assistant` : undefined,
+            };
         }
         case "talent_applications":
             // a job's, or the general pool's; never anything about the people who applied

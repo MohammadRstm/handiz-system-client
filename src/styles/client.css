@@ -371,16 +371,22 @@ table { line-height: normal; font-weight: normal; }
 .proton-action-changes dd { margin: 0; overflow-wrap: anywhere; }
 .proton-action-note { font-size: 12px; margin-top: 8px; }
 .proton-action-note.neg { color: var(--now); }
-.proton-action-phrase { display: grid; gap: 4px; margin-top: 10px; font-size: 12.5px; }
-.proton-action-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.proton-action-phrase { margin-top: 10px; font-size: 12.5px; overflow-wrap: anywhere; }
+.proton-action-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
+.proton-action-hint { margin-right: auto; font-size: 12px; }
 .proton-action-outcome { margin-top: 10px; font-size: 12.5px; }
 .proton-remember { align-self: flex-end; font-size: 11px; padding: 0 6px; opacity: .7; }
 .proton-remember:hover, .proton-remember:focus-visible { opacity: 1; }
 .proton-remembered { align-self: flex-end; font-size: 11px; }
+.proton-memory-line { align-self: flex-start; display: flex; align-items: center; gap: 8px; max-width: 100%; border: 1px dashed var(--line); border-radius: var(--r2); padding: 4px 8px; font-size: 11.5px; }
+.proton-memory-replaced { display: block; }
+.proton-memory-file { display: grid; gap: 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .proton-memories { display: grid; gap: 8px; padding: 4px 2px; }
 .proton-memories-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .proton-memory-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .proton-memory-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--r2); padding: 6px 8px; }
+.proton-memory-list li.proton-follow-up-late { border-color: var(--warn-mark); }
+.proton-follow-up-actions { display: flex; gap: 4px; flex-shrink: 0; }
 .proton-action-outcome.neg { color: var(--now); }
 
 /* Proton's blob and its speech bubble: on every signed-in screen, above pages and dialogs (z 108: over a dialog's
@@ -443,6 +449,10 @@ table { line-height: normal; font-weight: normal; }
 .proton-peek { position: fixed; display: flex; align-items: flex-start; gap: 4px; max-width: min(280px, calc(100vw - 120px)); padding: 6px 6px 6px 12px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-2); animation: fade .15s ease; }
 .proton-peek-text { border: 0; background: none; padding: 2px 0; text-align: left; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+/* Proton asking whether it may tell the person something: a question and two answers, nothing else */
+.proton-peek.proton-offer { flex-direction: column; gap: 8px; padding: 10px 12px; }
+.proton-offer-text { font-size: 12.5px; color: var(--ink); }
+.proton-offer-actions { display: flex; gap: 6px; }
 
 .proton-panel { position: fixed; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line);
   box-shadow: var(--shadow-3); overflow: hidden; animation: proton-pop .16s ease; }
@@ -1069,6 +1079,13 @@ button.pc-comments { border: 0; cursor: pointer; }
 .site-logs { list-style: none; margin: 6px 0 0; padding: 0; }
 .site-log { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .site-log:last-child { border-bottom: 0; }
+/* a daily log's voice note in words, and its photos */
+.log-transcript { display: flex; gap: 6px; align-items: flex-start; margin-top: 4px; font-size: 12px; white-space: pre-wrap; }
+.log-transcript .ic { flex: none; width: 13px; height: 13px; margin-top: 2px; }
+.log-photos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.log-photo { display: block; width: 72px; height: 72px; border: 1px solid var(--line-2); border-radius: var(--r1); overflow: hidden; background: var(--surface-2); cursor: zoom-in; }
+.log-photo img { width: 100%; height: 100%; object-fit: cover; }
+.log-photos-field { margin-top: 8px; }
 
 /* An Execution site's Financials parts: one row of sub-tabs that scrolls sideways on a phone */
 .subtabs { display: flex; max-width: 100%; overflow-x: auto; margin: 0 0 14px; }
@@ -1117,12 +1134,6 @@ button.pc-comments { border: 0; cursor: pointer; }
 @media (max-width: 820px) { .banner.app-push { margin: 12px 14px 0; } }
 .banner.app-push .ic { margin-top: 0; }
 .banner.app-push .icon-btn { margin: -4px -6px -4px 0; }
-
-/* "You can now reach the developer": once per person on each device (ContactBanner), placed as the push banner */
-.banner.app-contact { align-items: center; margin: 16px 22px 0; }
-@media (max-width: 820px) { .banner.app-contact { margin: 12px 14px 0; } }
-.banner.app-contact .ic { margin-top: 0; }
-.banner.app-contact .icon-btn { margin: -4px -6px -4px 0; }
 
 /* The iOS install steps: numbered, with what to tap in bold */
 .install-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
@@ -1509,6 +1520,9 @@ button.lib-thumb { cursor: pointer; }
 .lib-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 9px 10px 10px; }
 .lib-name { font-size: 13px; font-weight: 650; line-height: 1.35; }
 .lib-line { font-size: 11.5px; line-height: 1.4; }
+/* what Higgsfield is making for the library, above the grid */
+.lib-making { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; font-size: 12.5px; }
+.lib-making li { display: flex; align-items: center; gap: 8px; }
 .lib-remove { align-self: flex-start; margin-top: 6px; }
 
 .lib-view { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: start; }
@@ -1831,15 +1845,58 @@ a.post-row:hover { background: var(--surface-2); }
 .tagged-link { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
 .tagged-link-kind { font-size: 11.5px; color: var(--ink-3); }
 .tagged-link code { display: block; font-size: 11.5px; overflow-wrap: anywhere; }
-.sa-findings { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.sa-finding { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); font-size: 12.5px; }
-.sa-finding-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink-3); font-size: 11.5px; }
-.sa-finding h3 { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.4; }
-.sa-finding p { margin: 0; }
-.sa-finding dl { margin: 4px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-variant-numeric: tabular-nums; }
-.sa-finding dt { color: var(--ink-3); }
-.sa-finding dd { margin: 0; text-align: right; }
-.sa-finding .btn { align-self: flex-start; margin-top: auto; }
+/* Findings, grouped as the API marks them: good news, something to try, something to look at. Quiet by design: one
+   coloured mark per group, hairlines between findings, the comparison drawn as two thin bars. */
+.sa-tones { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+.sa-tone { --tone: var(--ok); --tone-soft: var(--ok-soft); min-width: 0; padding: 14px 18px 4px; background: var(--surface); border: 1px solid var(--line);
+  border-top: 3px solid var(--tone); border-radius: var(--r2); box-shadow: var(--shadow-1); }
+.sa-tone.try { --tone: var(--accent); --tone-soft: var(--accent-soft); }
+.sa-tone.look { --tone: var(--warn-mark); --tone-soft: var(--warn-soft); }
+.sa-tone-title { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
+  font-size: 11px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+.sa-tone-title::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+.sa-tone-title span { min-width: 20px; padding: 1px 7px; border-radius: 99px; background: var(--tone-soft); color: var(--ink-2); text-align: center; }
+.sa-tone-title span { margin-left: auto; font-weight: 600; letter-spacing: 0; }
+.sa-findings { margin: 0; padding: 0; list-style: none; }
+.sa-finding { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; font-size: 12.5px; }
+.sa-finding + .sa-finding { border-top: 1px solid var(--line); }
+.sa-finding-head { display: flex; align-items: center; gap: 6px; color: var(--ink-3); font-size: 11.5px; }
+.sa-sure { margin-left: auto; color: var(--ink-3); border-bottom: 1px dotted var(--line-2, var(--line)); cursor: help; }
+.sa-sure.early_signal { font-style: italic; }
+.sa-finding h4 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--ink); text-wrap: pretty; }
+.sa-bars { display: grid; gap: 6px; margin: 2px 0 0; }
+.sa-bars > div { display: grid; grid-template-columns: minmax(84px, 34%) 1fr; align-items: center; gap: 10px; }
+.sa-bars dt { color: var(--ink-3); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sa-bars dd { margin: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.sa-track { height: 4px; border-radius: 2px; background: var(--surface-2, var(--line)); overflow: hidden; }
+.sa-track i { display: block; height: 100%; border-radius: 2px; background: var(--line-2, var(--ink-3)); }
+.sa-bars .this .sa-track i { background: var(--tone); }
+.sa-bar-text { min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 12px; }
+.sa-bars .this .sa-bar-text { color: var(--ink); font-weight: 600; }
+.sa-finding-foot { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.sa-finding-link { font-weight: 600; color: var(--accent-ink, var(--accent)); text-decoration: none; }
+.sa-finding-link:hover { text-decoration: underline; }
+.sa-finding details { color: var(--ink-3); }
+.sa-finding summary { cursor: pointer; list-style: none; }
+.sa-finding summary::-webkit-details-marker { display: none; }
+.sa-finding summary:hover { color: var(--ink-2); }
+.sa-finding details[open] { flex-basis: 100%; }
+.sa-finding details p { margin: 6px 0 0; color: var(--ink-2); line-height: 1.5; }
+.sa-findings-more { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent-ink, var(--accent)); cursor: pointer; }
+.sa-findings-more:hover { text-decoration: underline; }
+.modal .sa-tones { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+/* The Overview's one finding at a time: it fades in, stays five seconds and fades out for the next. */
+.sa-finding-now .sa-tone { animation: sa-fade-in .4s ease both; transition: opacity .4s ease; }
+.sa-finding-now .sa-tone.fading { opacity: 0; }
+.sa-finding-now .sa-bars { max-width: 560px; }
+@keyframes sa-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sa-finding-now .sa-tone { animation: none; transition: none; } }
+.sa-findings-foot { display: flex; align-items: center; gap: 16px; }
+.sa-dots { display: flex; gap: 6px; }
+.sa-dot { --tone: var(--ok); width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 1px solid var(--tone); background: transparent; cursor: pointer; opacity: .55; transition: width .2s ease, opacity .2s ease; }
+.sa-dot.try { --tone: var(--accent); } .sa-dot.look { --tone: var(--warn-mark); }
+.sa-dot[aria-current="true"] { width: 20px; border-radius: 4px; background: var(--tone); opacity: 1; }
+.sa-findings-foot .sa-findings-more { margin-left: auto; }
 .sa .tbl tr.selected > td { background: var(--accent-soft); }
 .sa-slots { width: 100%; min-width: 380px; border-collapse: separate; border-spacing: 3px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .sa-slots th { font-weight: 550; color: var(--ink-3); text-align: center; padding: 0 4px; }
@@ -2167,3 +2224,17 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
   .home3-side { display: none; }
   .home3-main { padding: 36px 18px 96px; }
 }
+
+/* The Overview's platforms side by side: Facebook beside Instagram, each with its six figures in two rows of three
+   and its growth chart under them. One platform, or a narrow screen, takes the whole width. */
+.sa-platforms { display: grid; gap: 16px; align-items: start; }
+.sa-platforms.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sa-platforms.two .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sa-platforms.two .kpi { border-left: 1px solid var(--line); }
+.sa-platforms.two .kpi:nth-child(3n+1) { border-left: 0; }
+.sa-platforms.two .kpi:nth-child(n+4) { border-top: 1px solid var(--line); }
+@media (max-width: 1100px) { .sa-platforms.two { grid-template-columns: 1fr; } }
+
+/* a meeting's notes, under it in the meeting lists */
+.mtg-notes { margin-top: 6px; }
+.mtg-notes-text { white-space: pre-wrap; font-size: 12.5px; padding: 6px 8px; border-left: 2px solid var(--line-2); background: var(--surface-2); border-radius: 0 var(--r1) var(--r1) 0; }

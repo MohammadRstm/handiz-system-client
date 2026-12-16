@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { toApiError } from "@/api/errors";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
 import { loadFailed } from "@/api/queryState";
@@ -36,8 +37,13 @@ const PAGE_SIZE = 20;
 export default function SupervisionPanel({ project }: { project: Project }) {
     const permissions = usePermissions();
     const query = useSupervisionWithdrawals(project.id, true);
-    const [dialog, setDialog] = useState<"record" | SupervisionWithdrawal | null>(null);
+    const [picked, setDialog] = useState<"record" | SupervisionWithdrawal | null>(null);
     const canWrite = permissions.has(P.PAYMENT_RECORD);
+    // recording has its own link (?supervision=record), so Proton or a shared link can open it
+    const [params, setParams] = useSearchParams();
+    const linked = canWrite && params.get("supervision") === "record";
+    const dialog = linked ? "record" : picked;
+    const closeLinked = () => { params.delete("supervision"); setParams(params, { replace: true }); };
     const list = query.data;
     const [page, setPage] = useState(1);
     const anchor = useRef<HTMLElement>(null);
@@ -89,7 +95,7 @@ export default function SupervisionPanel({ project }: { project: Project }) {
                             <Pager page={current} pageSize={PAGE_SIZE} total={list.length} onPage={setPage} anchor={anchor} />
                         </>
                     )}
-            {canWrite && dialog === "record" && <RecordSupervisionModal project={project} onClose={() => setDialog(null)} />}
+            {canWrite && dialog === "record" && <RecordSupervisionModal project={project} onClose={() => (linked ? closeLinked() : setDialog(null))} />}
             {canWrite && dialog && dialog !== "record" && <RemoveSupervisionModal project={project} withdrawal={dialog} onClose={() => setDialog(null)} />}
         </section>
     );

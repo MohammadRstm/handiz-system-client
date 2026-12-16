@@ -24,6 +24,7 @@ const sites = [
 ];
 const log = (id: number, body: string, createdAt: string, canEdit = false, project = sites[0]) => ({
     id, project: { id: project.id, title: project.title }, person: { id: tarek.id, name: "Tarek Nasser" }, body, createdAt, updatedAt: null, canEdit, voiceNote: null as unknown,
+    photos: [] as unknown[], voiceTranscript: null as string | null,
 });
 const myLogs = [
     log(3, "The glue shipment is delayed until tomorrow.", "2026-09-30T14:00:00Z", true),
@@ -64,13 +65,13 @@ describe("a site staff member's daily log", () => {
             ...siteHandlers);
         const form = await screen.findByRole("form", { name: "Write a log" });
         await userEvent.click(within(form).getByRole("button", { name: "Save log" }));
-        expect(within(form).getByText("Write what happened or record a voice note.")).toBeInTheDocument();
+        expect(within(form).getByText("Write what happened, record a voice note or add a photo.")).toBeInTheDocument();
         expect(sent).toEqual([]);
         await userEvent.click(within(form).getByLabelText("Site"));
         await userEvent.click(screen.getByRole("option", { name: "Dbayeh marina villa" }));
         await userEvent.type(within(form).getByLabelText("What happened?"), "  Tiles delivered, two boxes cracked.  ");
         await userEvent.click(within(form).getByRole("button", { name: "Save log" }));
-        await waitFor(() => expect(sent).toEqual([{ projectId: 31, body: "Tiles delivered, two boxes cracked.", voiceFileId: null }]));
+        await waitFor(() => expect(sent).toEqual([{ projectId: 31, body: "Tiles delivered, two boxes cracked.", voiceFileId: null, photoIds: [] }]));
         await waitFor(() => expect(within(form).getByLabelText("What happened?")).toHaveValue(""));
     });
 
@@ -90,7 +91,7 @@ describe("a site staff member's daily log", () => {
         await userEvent.clear(box);
         await userEvent.type(box, "The glue arrives on Friday.");
         await userEvent.click(within(today).getByRole("button", { name: "Save" }));
-        await waitFor(() => expect(sent).toEqual([{ id: 3, body: "The glue arrives on Friday.", voiceFileId: null }]));
+        await waitFor(() => expect(sent).toEqual([{ id: 3, body: "The glue arrives on Friday.", voiceFileId: null, photoIds: [] }]));
     });
 
     it("saves a log that is only a voice note, and says what is missing when there is neither", async () => {
@@ -108,14 +109,14 @@ describe("a site staff member's daily log", () => {
         // the words are no longer marked required
         expect(within(form).getByText("What happened?")).not.toHaveClass("required");
         await userEvent.click(within(form).getByRole("button", { name: "Save log" }));
-        expect(within(form).getByText("Write what happened or record a voice note.")).toBeInTheDocument();
+        expect(within(form).getByText("Write what happened, record a voice note or add a photo.")).toBeInTheDocument();
         await userEvent.click(within(form).getByRole("button", { name: "Record a voice note" }));
         await userEvent.click(await within(form).findByRole("button", { name: "Done" }));
         // recorded: a player with Remove, and the error is gone, live
         expect(await within(form).findByRole("button", { name: "Play voice note" })).toBeInTheDocument();
-        expect(within(form).queryByText("Write what happened or record a voice note.")).not.toBeInTheDocument();
+        expect(within(form).queryByText("Write what happened, record a voice note or add a photo.")).not.toBeInTheDocument();
         await userEvent.click(within(form).getByRole("button", { name: "Save log" }));
-        await waitFor(() => expect(sent).toEqual([{ projectId: 30, body: "", voiceFileId: 44 }]));
+        await waitFor(() => expect(sent).toEqual([{ projectId: 30, body: "", voiceFileId: 44, photoIds: [] }]));
         // saved: the form is empty again
         expect(await within(form).findByRole("button", { name: "Record a voice note" })).toBeInTheDocument();
         expect(voice.stopTrack).toHaveBeenCalled();
@@ -142,11 +143,48 @@ describe("a site staff member's daily log", () => {
         await userEvent.click(within(today).getByRole("button", { name: "Edit" }));
         // a log with only a voice note keeps its place; removing it leaves nothing, so the words are asked for
         await userEvent.click(within(today).getByRole("button", { name: "Remove" }));
-        expect(within(today).getByText("Write what happened or record a voice note.")).toBeInTheDocument();
+        expect(within(today).getByText("Write what happened, record a voice note or add a photo.")).toBeInTheDocument();
         expect(within(today).getByRole("button", { name: "Save" })).toBeDisabled();
         await userEvent.type(within(today).getByLabelText("Change the log"), "Poured the slab.");
         await userEvent.click(within(today).getByRole("button", { name: "Save" }));
-        await waitFor(() => expect(sent).toEqual([{ id: 5, body: "Poured the slab.", voiceFileId: null }]));
+        await waitFor(() => expect(sent).toEqual([{ id: 5, body: "Poured the slab.", voiceFileId: null, photoIds: [] }]));
+        voice.restore();
+    });
+
+    it("saves a log that is only photos, and shows a log's photos and its voice note in words", async () => {
+        const voice = stubVoice();
+        const sent: unknown[] = [];
+        const photo = (id: number, name: string): Schemas["FileResponse"] =>
+            ({ id, name, mimeType: "image/webp", kind: "image", sizeBytes: 900, createdAt: "2026-09-30T07:00:00Z" });
+        const transcribed = {
+            ...log(6, "", "2026-09-30T07:00:00Z", false), voiceNote: savedVoice(62),
+            voiceTranscript: "The tiles for the second floor came in the wrong colour.", photos: [photo(71, "tiles.webp"), photo(72, "pallet.webp")],
+        };
+        renderApp("/execution/daily-log", tarek,
+            http.get("/api/me/sites", () => HttpResponse.json(sites)),
+            http.get("/api/me/site-logs", () => HttpResponse.json(page([transcribed]))),
+            http.get("/api/files/:id", () => new HttpResponse(new Blob(["x"], { type: "image/webp" }))),
+            http.post("/api/files", () => HttpResponse.json(photo(81, "slab.jpg"), { status: 201 })),
+            http.post("/api/projects/:id/site-logs", async ({ params, request }) => {
+                sent.push({ projectId: Number(params.id), ...(await request.json() as object) });
+                return HttpResponse.json({ ...log(9, "", "2026-09-30T09:00:00Z", true), photos: [photo(81, "slab.jpg")] }, { status: 201 });
+            }),
+            ...siteHandlers);
+
+        // a log's voice note in words, under the recording, and its photos
+        const earlier = await screen.findByRole("list", { name: "Logs of Wednesday, September 30, 2026" });
+        expect(within(earlier).getByLabelText("The voice note in words")).toHaveTextContent("The tiles for the second floor came in the wrong colour.");
+        expect(within(earlier).getByLabelText("2 photos")).toBeInTheDocument();
+        expect(await within(earlier).findByRole("img", { name: "tiles.webp" })).toBeInTheDocument();
+
+        // photos alone are a log
+        const form = screen.getByRole("form", { name: "Write a log" });
+        await userEvent.upload(within(form).getByLabelText("Photos to add"), new File(["jpeg"], "slab.jpg", { type: "image/jpeg" }));
+        expect(await within(form).findByRole("button", { name: "Remove slab.jpg" })).toBeInTheDocument();
+        await userEvent.click(within(form).getByRole("button", { name: "Save log" }));
+        await waitFor(() => expect(sent).toEqual([{ projectId: 30, body: "", voiceFileId: null, photoIds: [81] }]));
+        // saved: the form takes new photos again
+        expect(await within(form).findByRole("button", { name: "Add photos" })).toBeInTheDocument();
         voice.restore();
     });
 

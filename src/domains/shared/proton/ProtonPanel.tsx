@@ -6,6 +6,7 @@ import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import type { BlobPrefs } from "./blob/blobPosition";
 import ProtonComposer from "./ProtonComposer";
+import ProtonFollowUps from "./ProtonFollowUps";
 import ProtonMemories from "./ProtonMemories";
 import ProtonThread from "./ProtonThread";
 import ProtonVoiceBar from "./ProtonVoiceBar";
@@ -39,6 +40,7 @@ export default function ProtonPanel({
 }: ProtonPanelProps) {
     const input = useRef<HTMLTextAreaElement>(null);
     const [memories, setMemories] = useState(false);
+    const [followUps, setFollowUps] = useState(false);
     const area = useArea();
     const navigate = useNavigate();
     const linkOf = useProtonShared()!.linkOf;
@@ -91,8 +93,11 @@ export default function ProtonPanel({
                             <button className="pop-item" role="menuitem" onClick={() => { close(); goToChat(); }}>
                                 Go to chat
                             </button>
-                            <button className="pop-item" role="menuitem" onClick={() => { setMemories(true); close(); }}>
+                            <button className="pop-item" role="menuitem" onClick={() => { setFollowUps(false); setMemories(true); close(); }}>
                                 What I remember
+                            </button>
+                            <button className="pop-item" role="menuitem" onClick={() => { setMemories(false); setFollowUps(true); close(); }}>
+                                What I'm keeping track of
                             </button>
                             <button className="pop-item" role="menuitem" onClick={() => { onPrefs({ tucked: true }); close(); onClose(); }}>
                                 Tuck Proton away
@@ -105,7 +110,8 @@ export default function ProtonPanel({
                 </button>
             </div>
             {!folded && memories && <div className="proton-panel-body"><ProtonMemories onBack={() => setMemories(false)} /></div>}
-            {!folded && !memories && (
+            {!folded && followUps && <div className="proton-panel-body"><ProtonFollowUps onBack={() => setFollowUps(false)} /></div>}
+            {!folded && !memories && !followUps && (
                 <>
                     <div className="proton-panel-body proton-scroll">
                         <ProtonThread chat={chat} conversation={conversation} linkOf={linkOf} draft={draft} status={status} stillLooking={stillLooking} />

@@ -38,6 +38,7 @@ import {
 } from "./meetingsApi";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
+import MeetingNotes from "./MeetingNotes";
 import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillEmpty, useProtonForm } from "@/domains/shared/proton/formFill";
 
@@ -281,6 +282,7 @@ export function ProjectMeetingsTab({ project }: { project: { id: number; title: 
                                     {m.description && <div className="muted clamp2" style={{ marginTop: 2, fontSize: 12 }}>{m.description}</div>}
                                     {m.attendees.length > 0 && <div className="muted" style={{ marginTop: 2, fontSize: "11.5px" }}>Invited: <MeetingNames people={m.attendees} /></div>}
                                     {m.createdBy && <div className="muted" style={{ marginTop: 2, fontSize: "11.5px" }}>Set by <PersonName person={m.createdBy} /></div>}
+                                    <MeetingNotes meeting={m} />
                                 </div>
                                 {canChange(m) && <MeetingMenu meeting={m} onEdit={() => setEditing(m)} />}
                             </div>
@@ -357,6 +359,7 @@ export function MeetingsBoard({ domain, newButton }: { domain: Domain | null; ne
                             </span>
                         )}
                     </div>
+                    <MeetingNotes meeting={m} />
                 </div>
                 {canChange(m) && <MeetingMenu meeting={m} onEdit={() => setEditing(m)} />}
             </div>

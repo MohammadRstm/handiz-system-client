@@ -10,6 +10,7 @@ import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import EditProfileModal from "../../design/people/EditProfileModal";
 import MyPermissionsModal from "../../shared/settings/MyPermissionsModal";
+import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 
 /**
  * The signed-in person's own profile in the company area, where super admins work: who they are, what they
@@ -28,7 +29,8 @@ export default function CompanyProfilePage() {
         setEditing(false);
         if (params.has("edit")) { params.delete("edit"); setParams(params, { replace: true }); }
     };
-    const [viewingPermissions, setViewingPermissions] = useState(false);
+    // one's own permissions have their own link (?access=1), so Proton or a shared link can open them
+    const [viewingPermissions, setViewingPermissions] = useUrlFlag("access");
     const name = fullName(me);
     const access = accessLabel(permissions, me.position);
 

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { errorMessage, toApiError } from "@/api/errors";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
@@ -34,7 +35,15 @@ import {
 export default function BudgetPanel({ project }: { project: Project }) {
     const permissions = usePermissions();
     const budget = useProjectBudget(project.id, permissions.has(P.FINANCIAL_VIEW));
-    const [dialog, setDialog] = useState<"set" | "history" | null>(null);
+    // its windows have their own link (?budget=set|history), so Proton or a shared link can open them
+    const [params, setParams] = useSearchParams();
+    const asked = params.get("budget");
+    const dialog = asked === "set" || asked === "history" ? asked : null;
+    const setDialog = (next: "set" | "history" | null) => {
+        if (next) params.set("budget", next);
+        else params.delete("budget");
+        setParams(params, { replace: !next });
+    };
     // a Design project's budget is its money; a site's is part of its pricing
     const canSet = permissions.has(project.domain === "execution" ? P.PROJECT_PRICING_MANAGE : P.FINANCIAL_WRITE);
     const current = budget.data?.current ?? null;

@@ -68,13 +68,27 @@ export default function ClientModal({ domain, client, prefillName, prefillContac
         if (!v) return done;
         fillEmpty(name, v.name, setName, "name", done);
         fillEmpty(organisation, v.organisation, setOrganisation, "organisation", done);
+        // a new client's label starts as "Client": until the person picks one, the tag they named takes its place
+        const tag = v.label?.trim();
+        if (tag && tag !== label && (!label.trim() || (!client && label === "Client"))) {
+            setLabel(tag);
+            done.push("label");
+        }
         fillEmpty(note, v.note, setNote, "note", done);
+        fillEmpty(countryCode, v.countryCode?.toUpperCase(), setCountryCode, "country", done);
+        fillEmpty<ClientSource | "">(source, v.source, setSource, "how they found us", done);
+        // whose contact it is and whether the phone is on WhatsApp go with the contacts filled here, never onto one the person typed
+        const whose = v.contactLabel?.trim();
         const next = [...contacts];
         for (const [kind, value] of [["email", v.email], ["phone", v.phone]] as const) {
             if (!value || next.some((c) => c.kind === kind && c.value.trim())) continue;
+            const extra = {
+                ...(whose ? { label: whose } : {}),
+                ...(kind === "phone" && v.phoneOnWhatsapp != null ? { isWhatsapp: v.phoneOnWhatsapp } : {}),
+            };
             const empty = next.findIndex((c) => c.kind === kind && !c.value.trim());
-            if (empty >= 0) next[empty] = { ...next[empty], value };
-            else next.push(newContact(kind, value, "Main", false));
+            if (empty >= 0) next[empty] = { ...next[empty], value, ...extra };
+            else next.push({ ...newContact(kind, value, "Main", false), ...extra });
             done.push(kind);
         }
         if (next.some((c, i) => c !== contacts[i]) || next.length !== contacts.length) setContacts(next);

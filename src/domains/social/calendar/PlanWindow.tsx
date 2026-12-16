@@ -4,6 +4,7 @@ import { loadFailed } from "@/api/queryState";
 import { ErrorMessage, ErrorText } from "@/shared/components/Feedback/ErrorText";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
+import AmountField from "@/shared/components/Forms/AmountField";
 import DateInput from "@/shared/components/Forms/DateInput";
 import { FieldError } from "@/shared/components/Forms/Field";
 import Modal from "@/shared/components/Overlays/Modal";
@@ -12,7 +13,7 @@ import Icon from "@/shared/icons/Icon";
 import { useCampaigns } from "../campaigns/campaignsApi";
 import CampaignPicker from "./CampaignPicker";
 import {
-    defaultPeriod, estimateText, periodProblem, PLAN_LIMITS, tooManyQuestions, usePlanEstimate, useStartPlanRun,
+    defaultPeriod, dollars, estimateText, mediaProblem, periodProblem, PLAN_LIMITS, tooManyQuestions, usePlanEstimate, useStartPlanRun,
 } from "./planApi";
 
 /** The API's refusal in the words of this window: a run already going is said plainly, anything else as the API says it. */
@@ -34,16 +35,19 @@ export default function PlanWindow({ onClose }: { onClose: () => void }) {
     const [chosen, setChosen] = useState<number[]>([]);
     const [from, setFrom] = useState(tomorrow);
     const [to, setTo] = useState(defaultPeriod(today).to);
-    const estimate = usePlanEstimate(chosen);
+    const [media, setMedia] = useState(0);
+    const estimate = usePlanEstimate(chosen, media > 0);
 
     const period = periodProblem(from, to, today);
+    const mediaLeft = estimate.data?.mediaLeftUsd ?? null;
+    const mediaWrong = mediaProblem(media, mediaLeft);
     const short = estimate.data != null && tooManyQuestions(estimate.data);
-    const ready = chosen.length > 0 && period == null && estimate.data != null && !estimate.isPlaceholderData && !short;
+    const ready = chosen.length > 0 && period == null && mediaWrong == null && estimate.data != null && !estimate.isPlaceholderData && !short;
     const fields = start.error ? toApiError(start.error).fieldErrors : {};
 
     function submit() {
         if (!ready || start.isPending) return;
-        start.mutate({ campaignIds: chosen, from, to }, { onSuccess: onClose });
+        start.mutate({ campaignIds: chosen, from, to, mediaLimitUsd: media }, { onSuccess: onClose });
     }
 
     const items = campaigns.data?.items ?? [];
@@ -87,6 +91,18 @@ export default function PlanWindow({ onClose }: { onClose: () => void }) {
                     </div>
                 </div>
                 <FieldError message={period ?? undefined} />
+
+                {mediaLeft != null && (
+                    <div className="field">
+                        <label className="label" htmlFor="plan-media">Money for media</label>
+                        <AmountField id="plan-media" value={media} onChange={setMedia} currencies={false} />
+                        <div className="hint">
+                            Proton has Higgsfield make the videos and pictures the posts lack, within this, before it plans each campaign. Each
+                            campaign then takes two Proton questions. 0 for none; up to {dollars(mediaLeft)} is left of this month's cap.
+                        </div>
+                        <FieldError message={fields.mediaLimitUsd ?? mediaWrong ?? undefined} />
+                    </div>
+                )}
 
                 {chosen.length > 0 && (
                     estimate.isError ? <ErrorMessage error={estimate.error} />

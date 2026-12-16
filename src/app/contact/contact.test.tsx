@@ -95,23 +95,6 @@ describe("Contact the developer", () => {
         expect(decodeURIComponent(link.split("text=")[1])).toBe("Contact the developer (ID InDetails)\n\nSave does nothing\n\nPage: /design/settings");
     });
 
-    it("tells each person about it once on this device, until they open it or put it away", async () => {
-        const first = renderApp("/design/log-hours", personas.designEmployee, ...workHandlers);
-        expect(await screen.findByText(/You can now reach the developer from Settings → Contact/)).toBeInTheDocument();
-        await userEvent.click(screen.getByRole("button", { name: "Hide the Contact banner" }));
-        expect(screen.queryByText(/You can now reach the developer/)).not.toBeInTheDocument();
-        first.unmount();
-
-        const second = renderApp("/design/log-hours", personas.designEmployee, ...workHandlers);
-        await screen.findByRole("button", { name: "Account" });
-        expect(screen.queryByText(/You can now reach the developer/)).not.toBeInTheDocument();
-        second.unmount();
-
-        // someone else on the same computer still sees it
-        renderApp("/design/log-hours", { ...personas.designEmployee, id: 404 }, ...workHandlers);
-        expect(await screen.findByText(/You can now reach the developer/)).toBeInTheDocument();
-    });
-
     it("gives the Website area's staff Settings with the theme and Contact", async () => {
         renderApp("/website/settings?section=contact", personas.websiteAdmin);
         const nav = await screen.findByRole("navigation", { name: "Settings" });

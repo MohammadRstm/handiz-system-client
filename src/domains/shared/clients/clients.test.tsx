@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -7,6 +7,7 @@ import { fixtures, projectHandlers } from "@/test/fixtures";
 import { activity } from "@/test/fixtures/activity";
 import { MONEY_AND_HIRING, personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
+import { fillForm, type FormFill } from "@/domains/shared/proton/formFill";
 
 // A Design admin a super admin has handed the money to: admins don't hold it by default
 const admin = withPermissions(personas.designAdmin, { grant: MONEY_AND_HIRING });
@@ -102,6 +103,33 @@ describe("the clients list", () => {
         await waitFor(() => expect(created).toEqual([expect.objectContaining({
             name: "Rania Khoury", contacts: [expect.objectContaining({ kind: "email", value: "rania@mail.test" })],
         })]));
+    });
+
+    it("takes everything Proton fills on a new client: its tag, country, source and whose contact it is", async () => {
+        renderApp("/design/clients?new=1", admin,
+            http.post("/api/clients/check", () => HttpResponse.json({ nameTaken: false, contactTakenBy: null })),
+            ...projectHandlers);
+        const dialog = await screen.findByRole("dialog", { name: "Add client" });
+
+        let said = "";
+        act(() => {
+            said = fillForm({
+                form: "client", id: null,
+                client: {
+                    name: "Rania Khoury", organisation: null, note: null, label: "Key account", countryCode: "fr", source: "referral",
+                    email: "office@khoury.test", phone: "+9613555142", phoneOnWhatsapp: true, contactLabel: "Office",
+                },
+            } as FormFill);
+        });
+
+        expect(said).toBe("Filled name, label, country, how they found us, email, phone: check it and save.");
+        expect(within(dialog).getByLabelText("Full name")).toHaveValue("Rania Khoury");
+        expect(within(dialog).getByLabelText("Your own label")).toHaveValue("Key account");
+        expect(within(dialog).getByLabelText("Email address")).toHaveValue("office@khoury.test");
+        expect(within(dialog).getAllByLabelText("Contact label").map((i) => (i as HTMLInputElement).value)).toEqual(["Office", "Office"]);
+        expect(within(dialog).getByRole("button", { name: "WhatsApp" })).toHaveClass("on");
+        expect(within(dialog).getByLabelText("Lives in")).toHaveTextContent("France");
+        expect(within(dialog).getByLabelText("How they found us")).toHaveTextContent("Referral");
     });
 
     it("keeps a contact's error with it when a contact above it is removed", async () => {

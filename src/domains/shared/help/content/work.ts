@@ -1,7 +1,7 @@
 import { P } from "@/app/permissions/codes";
 import { or as orFact } from "../helpFacts";
 import {
-    and, has, hasAny, isEmployee, isSuperAdmin, link, links, list, note, not, only, para, sees, step, steps, tracksOwnHours, type Article,
+    and, has, hasAny, isEmployee, isSuperAdmin, link, links, list, note, not, only, or, para, sees, step, steps, tracksOwnHours, type Article,
 } from "../helpModel";
 
 /** They log Design work: the Log work button and the timer. */
@@ -216,6 +216,29 @@ export const work: Article[] = [
             links(link("Open the overview", { business: "overview", only: "design" })),
         ],
         related: ["log-work"],
+    },
+    {
+        id: "workload",
+        title: "Workload: who is overloaded and who has room",
+        category: "work",
+        who: and(or(sees("design"), sees("execution")), has(P.REPORT_VIEW)),
+        summary: "Workload shows who is overloaded, busy, steady or has room, each with the facts and the rule behind it. Design employees are read by their hours and what is ahead of them; site staff by the sites they oversee.",
+        ask: ["workload", "overloaded", "who is overloaded", "stretched", "too much work", "who has room", "who is free", "capacity", "new project", "who can take",
+            "busy", "room rank"],
+        blocks: [
+            steps(step("On the **Overview** (Execution's **Dashboard**), choose **Workload**.", "Overview")),
+            list(
+                "**Overloaded**: a hard sign, such as a lot of overtime in the last 4 weeks or many active sites, or two signs or more.",
+                "**Busy**: one sign of load, such as requirements past their deadline, several projects due soon, or work spread over many projects.",
+                "**Has room**: no sign of load, and room shown, such as logging well under the hours there were to log. Someone off several days in the next 2 weeks never has room.",
+                "**Steady**: no sign of load and no room shown.",
+                "**Room rank** puts everyone in order: 1 has the most room.",
+            ),
+            para("Open a person to see each fact, the rule it meets, and their projects or sites. Pick a department to see only its people."),
+            note("Workload shows how much is on someone's plate, never how well they work, and never their pay. Little logged may mean room, or hours not logged yet. Meetings are shown but aren't a sign. Admins and super admins aren't read."),
+            links(link("Open workload", { business: "overview/workload" })),
+        ],
+        related: ["utilization", "not-logging"],
     },
     {
         id: "meetings",

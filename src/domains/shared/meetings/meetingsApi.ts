@@ -84,6 +84,22 @@ export function useUpdateMeeting() {
     });
 }
 
+/** What meeting notes may hold, as the API keeps them (MeetingRules.MaxNotesLength). */
+export const MEETING_NOTES_MAX = 4000;
+
+/**
+ * What the meeting agreed: whoever set it, the people in it, or meeting:manage write them (`canWriteNotes`); blank
+ * clears them. Each save replaces them.
+ */
+export function useSaveMeetingNotes() {
+    const invalidate = useInvalidate();
+    return useMutation({
+        mutationFn: async ({ id, notes }: { id: number; notes: string | null }) =>
+            (await http.put<Meeting>(`/meetings/${id}/notes`, { notes } satisfies Schemas["SaveMeetingNotesRequest"])).data,
+        onSuccess: () => { void invalidate(keys.meetings.all); },
+    });
+}
+
 export function useDeleteMeeting() {
     const invalidate = useInvalidate();
     return useMutation({

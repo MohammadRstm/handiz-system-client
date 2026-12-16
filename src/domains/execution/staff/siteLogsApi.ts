@@ -9,8 +9,11 @@ export type MySite = Schemas["MySiteResponse"];
 /** What a daily log may hold, as the API keeps it (SiteTeamRules.MaxLogLength). */
 export const SITE_LOG_MAX = 2000;
 
-/** A log needs words, a voice note, or both. */
-export const SITE_LOG_EMPTY = "Write what happened or record a voice note.";
+/** A log needs words, a voice note or a photo, or any of them together. */
+export const SITE_LOG_EMPTY = "Write what happened, record a voice note or add a photo.";
+
+/** The photos a log takes, as the API keeps them (SiteTeamRules.MaxLogPhotos). */
+export const SITE_LOG_MAX_PHOTOS = 10;
 
 export type SiteLogFilters = { projectId?: number | null; userId?: number | null; from?: string; to?: string; search?: string; page?: number; pageSize?: number };
 
@@ -48,7 +51,10 @@ export function useWriteSiteLog() {
     });
 }
 
-/** The writer changes a log on the day it was written; `voiceFileId` null removes its voice note, the same id keeps it. */
+/**
+ * The writer changes a log on the day it was written; `voiceFileId` null removes its voice note, the same id keeps it.
+ * `photoIds` are the photos it keeps, in order; left out, its photos stay as they are.
+ */
 export function useEditSiteLog() {
     const invalidate = useInvalidate();
     return useMutation({

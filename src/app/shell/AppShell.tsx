@@ -15,7 +15,6 @@ import { useAppBadge, usePushSync } from "@/app/pwa/push";
 import { useCurrentUser } from "@/app/session/useSession";
 import UpdateBanner from "@/app/pwa/UpdateBanner";
 import BottomNav from "./BottomNav";
-import ContactBanner from "./ContactBanner";
 import SearchPalette from "./SearchPalette";
 import Sidebar from "./Sidebar";
 import TopBar from "./TopBar";
@@ -109,7 +108,6 @@ export default function AppShell() {
                 <UpdateBanner />
                 <InstallBanner />
                 <PushBanner />
-                <ContactBanner area={area} />
                 {/* a page that fails keeps the shell around it, and moving to another page clears it */}
                 <ErrorBoundary FallbackComponent={CrashScreen} resetKeys={[location.pathname]}>
                     <Suspense fallback={<PageLoading />}>

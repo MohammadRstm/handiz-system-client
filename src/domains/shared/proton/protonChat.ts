@@ -1,11 +1,13 @@
 import { onSessionReset } from "@/app/session/sessionReset";
-import type { ProtonChoice, ProtonPendingAction, ProtonQuickReplyOption, ProtonRef, ProtonSavedChat, ProtonSource } from "./protonApi";
+import type { ProtonChoice, ProtonCommitmentChange, ProtonDecided, ProtonMemoryChange, ProtonPendingAction, ProtonQuickReplyOption, ProtonRef, ProtonSavedChat, ProtonSource } from "./protonApi";
 import { parseBlocks, type ProtonBlock } from "./protonFigures";
 
 /** Where a proposed change stands in the chat. Only "open" can still be confirmed. */
 export type ActionState =
     | { kind: "open" }
     | { kind: "done"; message: string }
+    /** Confirmed for a later time: nothing is changed until then. */
+    | { kind: "scheduled"; message: string }
     | { kind: "cancelled" }
     | { kind: "failed"; message: string }
     /** Brought back after a reload: the card asks the API what became of it, and stays closed until it knows. */
@@ -20,7 +22,7 @@ export type ProtonTurn =
         text: string;
         refs: ProtonRef[];
         sources: ProtonSource[];
-        /** The changes proposed in this reply, each waiting for its own Confirm. */
+        /** The changes of this reply: those done at once (shown finished), then those waiting for the person's yes. */
         cards: ProtonPendingAction[];
         /** Options to pick from; only the newest reply's can still be picked, and so for the replies below. */
         choices: ProtonChoice[];
@@ -30,6 +32,10 @@ export type ProtonTurn =
         did: string | null;
         /** Charts, tables and headline figures shown under the answer. */
         blocks: ProtonBlock[];
+        /** What Proton saved to or removed from its memory of the person with this reply. A chat kept from before has none. */
+        memory?: ProtonMemoryChange[];
+        /** What Proton started keeping track of, changed or closed for the person with this reply. A saved chat has none. */
+        commitments?: ProtonCommitmentChange[];
     }
     /** A quiet line from the app about the chat itself (a fresh start, a summary). */
     | { from: "note"; text: string }
@@ -53,6 +59,19 @@ const CARD_STATES: Record<string, ActionState> = {
     expired: { kind: "expired" },
 };
 
+/** What the API says became of a card the person answered in words, or of a change done at once. */
+export function decidedState({ status, message }: ProtonDecided): ActionState {
+    switch (status) {
+        case "succeeded": return { kind: "done", message };
+        case "scheduled": return { kind: "scheduled", message };
+        case "failed": return { kind: "failed", message };
+        case "cancelled": return { kind: "cancelled" };
+        case "superseded": return { kind: "replaced" };
+        case "expired": return { kind: "expired" };
+        default: return { kind: "closed" };
+    }
+}
+
 /** A saved chat as the panel shows one: its messages as turns, and what became of each card. */
 export function chatOf(saved: ProtonSavedChat): ProtonChat {
     const actions: Record<string, ActionState> = {};
@@ -60,12 +79,15 @@ export function chatOf(saved: ProtonSavedChat): ProtonChat {
         if (m.role === "user") return { from: "you", text: m.text };
         for (const { card, status, message } of m.cards) {
             actions[card.id] = status === "pending" ? (saved.canContinue ? { kind: "open" } : { kind: "closed" })
+                : status === "scheduled" ? { kind: "scheduled", message: message ?? "Scheduled. I'll do it then and tell you how it went." }
                 : status === "failed" ? { kind: "failed", message: message ?? "It couldn't be done." }
                 : CARD_STATES[status] ?? { kind: "closed" };
         }
         return {
             from: "proton", text: m.text, refs: m.refs, sources: m.sources, cards: m.cards.map((c) => c.card),
             choices: [], quickReplies: [], suggestions: [], did: null, blocks: parseBlocks(m.blocks),
+            // an API from before the memory file sends none
+            memory: (m as Partial<typeof m>).memory ?? [],
         };
     });
     const locked = saved.hidden ?? (saved.canContinue ? null : "Your access changed since this chat, so it can't be carried on. Start a new chat to ask more.");

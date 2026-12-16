@@ -1,4 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
+import { http } from "@/api/http";
+import type { Paged } from "@/api/types";
 import { useUnreadBadges } from "@/app/shell/shellQueries";
 import Empty from "@/shared/components/Feedback/Empty";
 import LoadError from "@/shared/components/Feedback/LoadError";
@@ -6,12 +9,41 @@ import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import { dayKey, relDay } from "@/shared/format/time";
 import NotificationItem from "./NotificationItem";
-import type { Notification } from "./notificationWords";
+import { describe, type Notification } from "./notificationWords";
 import { useMarkRead, useNotificationPages } from "./notificationsApi";
+import { useOpenNotification, useReader } from "./useNotificationLinks";
 import { loadFailed } from "@/api/queryState";
+
+/** How far back a notification opened through its link is looked for (the API checks Proton's within the same). */
+const RECENT = 100;
+
+/**
+ * One notification opened through the page's link (?open=<id>), as Proton opens it: what clicking it would open, when
+ * the reader may; otherwise the page stays. Marking it read is left to the person or to Proton's own card.
+ */
+function useOpenFromLink() {
+    const [params, setParams] = useSearchParams();
+    const reader = useReader();
+    const open = useOpenNotification();
+    const asked = Number(params.get("open"));
+    const handled = useRef<number | null>(null);
+
+    useEffect(() => {
+        if (!Number.isInteger(asked) || asked <= 0 || handled.current === asked) return;
+        handled.current = asked;
+        const rest = new URLSearchParams(params);
+        rest.delete("open");
+        setParams(rest, { replace: true });
+        void http.get<Paged<Notification>>("/notifications", { params: { page: 1, pageSize: RECENT } })
+            .then((r) => r.data.items.find((n) => n.id === asked))
+            .then((note) => (note ? open(describe(note, reader)) : undefined))
+            .catch(() => undefined);
+    }, [asked, params, setParams, reader, open]);
+}
 
 /** Everything the bell has said, by day (the prototype's P.Notifications). */
 export default function NotificationsPage() {
+    useOpenFromLink();
     const [tab, setTab] = useState<"all" | "unread">("all");
     const pages = useNotificationPages(tab === "unread");
     const everything = useNotificationPages(false);

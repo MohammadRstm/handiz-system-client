@@ -5,6 +5,8 @@ import { cx } from "@/shared/utils/cx";
 import ActionCard from "./ActionCard";
 import ProtonWelcome from "./ProtonWelcome";
 import ProtonMarkdown from "./ProtonMarkdown";
+import ProtonFollowUpLine from "./ProtonFollowUpLine";
+import ProtonMemoryLine from "./ProtonMemoryLine";
 import SourcesNote from "./SourcesNote";
 import { useRemember, type ProtonPendingAction, type ProtonRef } from "./protonApi";
 import type { ProtonChat } from "./protonChat";
@@ -114,6 +116,12 @@ export default function ProtonThread({ chat, conversation, linkOf, draft, status
                             <ProtonBlocks blocks={turn.blocks} linkOf={linkOf} wide={wide} />
                         </Suspense>
                     )}
+                    {turn.from === "proton" && turn.memory?.map((change) => (
+                        <ProtonMemoryLine key={`${change.kind}:${change.noteId}`} change={change} />
+                    ))}
+                    {turn.from === "proton" && turn.commitments?.map((change) => (
+                        <ProtonFollowUpLine key={`${change.kind}:${change.commitment.id}`} change={change} />
+                    ))}
                     {turn.from === "you" && chat.conversationId && (
                         remembered[i]
                             ? <div className="muted proton-remembered" role="status">{remembered[i]}</div>

@@ -364,33 +364,51 @@ describe("the Analytics workspace's Publishing", () => {
 });
 
 describe("the Overview's findings", () => {
-    it("shows each finding in the API's own words, with its figures, the posts behind it and where to go", async () => {
+    it("shows the first finding, and the rest grouped as the API marks them in a window behind \"Show all\"", async () => {
         renderApp("/social/analytics", maya, ...liveAnalytics().handlers);
-        const list = await screen.findByRole("list", { name: "Findings" });
-        const items = within(list).getAllByRole("listitem");
-        expect(items).toHaveLength(3);
-        expect(within(items[0]).getByRole("heading", { name: "Instagram's average daily reach is down 25% against the span before." })).toBeInTheDocument();
-        expect(items[0]).toHaveTextContent("Fewer people are seeing the company's posts than before.");
-        expect(items[0]).toHaveTextContent("Average daily reach1,500");
+        // the panel holds one finding at a time, good news first, and the dots pick another
+        const shown = await screen.findByRole("list", { name: "Findings" });
+        expect(within(shown).getAllByRole("listitem")).toHaveLength(1);
+        expect(shown).toHaveTextContent("On Instagram, reels reach 3.4 times what pictures do.");
+        expect(screen.getByRole("button", { name: "Finding 1 of 3" })).toHaveAttribute("aria-current", "true");
+        await userEvent.click(screen.getByRole("button", { name: "Finding 3 of 3" }));
+        expect(await screen.findByRole("region", { name: "Needs a look" })).toHaveTextContent("Instagram's average daily reach is down 25%");
+
+        await userEvent.click(screen.getByRole("button", { name: "Show all 3 findings" }));
+        const dialog = await screen.findByRole("dialog");
+        const good = within(dialog).getByRole("region", { name: "Going well" });
+        const tryThis = within(dialog).getByRole("region", { name: "Try this" });
+        const look = within(dialog).getByRole("region", { name: "Needs a look" });
+
+        const down = within(look).getByRole("listitem");
+        expect(within(down).getByRole("heading", { name: "Instagram's average daily reach is down 25% against the span before." })).toBeInTheDocument();
+        expect(down).toHaveTextContent("This span1,500 a day");
+        expect(down).toHaveTextContent("The span before2,000 a day");
+        // why it matters waits behind "Why?"
+        expect(down).toHaveTextContent("Fewer people are seeing the company's posts than before.");
         // it stands on the account's days, so it claims no posts behind it
-        expect(items[0]).not.toHaveTextContent("Early signal");
-        expect(within(items[0]).getByRole("link", { name: "Open Content" })).toHaveAttribute("href", "/social/analytics/content");
-        expect(items[1]).toHaveTextContent("What works");
-        expect(items[1]).toHaveTextContent("6 posts · Early signal");
-        expect(within(items[1]).getByRole("link", { name: "Open the Calendar" })).toHaveAttribute("href", "/social/calendar");
+        expect(down).not.toHaveTextContent("Early signal");
+        expect(within(down).getByRole("link", { name: /See the posts behind it/ })).toHaveAttribute("href", "/social/analytics/content");
+
+        const leads = within(good).getByRole("listitem");
+        expect(leads).toHaveTextContent("Formats");
+        expect(within(leads).getByTitle(/6 posts behind it/)).toHaveTextContent("Early signal");
+        expect(within(leads).getByRole("link", { name: /Plan on the Calendar/ })).toHaveAttribute("href", "/social/calendar");
         // boosting is for those who run the ads: anyone else is shown the post
-        expect(within(items[2]).getByRole("link", { name: "Open the post" })).toHaveAttribute("href", "/social/posts/9");
+        expect(within(tryThis).getByRole("link", { name: /Open the post/ })).toHaveAttribute("href", "/social/posts/9");
     });
 
     it("offers the boost to someone who runs the ads", async () => {
         renderApp("/social/analytics", boss, ...liveAnalytics().handlers);
-        const list = await screen.findByRole("list", { name: "Findings" });
-        expect(within(list).getByRole("link", { name: "Open the post to boost it" })).toHaveAttribute("href", "/social/posts/9");
+        await userEvent.click(await screen.findByRole("button", { name: "Show all 3 findings" }));
+        const list = within(await screen.findByRole("dialog")).getByRole("region", { name: "Try this" });
+        expect(within(list).getByRole("link", { name: /Boost it/ })).toHaveAttribute("href", "/social/posts/9");
     });
 
     it("says when nothing stands out, and leaves the figures standing when the findings can't be read", async () => {
         const { unmount } = renderApp("/social/analytics", maya, ...liveAnalytics({ findings: findingsOf({ findings: [] }) }).handlers);
         expect(await screen.findByText(/Nothing stands out yet\./)).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Show all/ })).toBeNull();
         unmount();
         const live = liveAnalytics();
         live.box.findingsFail = true;

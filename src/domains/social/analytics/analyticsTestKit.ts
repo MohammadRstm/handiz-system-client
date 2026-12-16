@@ -219,20 +219,21 @@ export const findingsOf = (change: Partial<Findings> = {}): Findings => ({
     from: "2026-11-13", to: "2026-12-10", configured: true, lastReadAt: new Date(Date.now() - 3 * 60_000).toISOString(), stale: false,
     findings: [
         {
-            kind: "trend", code: "reach_down", platform: "instagram", what: "Instagram's average daily reach is down 25% against the span before.",
+            kind: "trend", tone: "look", code: "reach_down", platform: "instagram", what: "Instagram's average daily reach is down 25% against the span before.",
             why: "Fewer people are seeing the company's posts than before.", do: "See on the Content tab which formats still reach their usual.",
             figures: [{ label: "Average daily reach", value: "1,500" }, { label: "The span before", value: "2,000" }], sample: null, confidence: null,
+            bars: [{ label: "This span", value: 1500, text: "1,500 a day" }, { label: "The span before", value: 2000, text: "2,000 a day" }],
             action: "open_content", postId: null, targetId: null,
         },
         {
-            kind: "strategy", code: "format_leads", platform: "instagram", what: "On Instagram, reels reach 3.4 times what pictures do.",
+            kind: "strategy", tone: "good", code: "format_leads", platform: "instagram", what: "On Instagram, reels reach 3.4 times what pictures do.",
             why: "The format decides how far a post travels.", do: "Plan more reels for what matters most.",
-            figures: [{ label: "Reels: median reach", value: "4,100 (16 posts)" }], sample: 6, confidence: "early_signal", action: "plan_posts", postId: null, targetId: null,
+            figures: [{ label: "Reels: median reach", value: "4,100 (16 posts)" }], bars: [], sample: 6, confidence: "early_signal", action: "plan_posts", postId: null, targetId: null,
         },
         {
-            kind: "boost", code: "worth_boosting", platform: "facebook", what: "A picture from 1 December on Facebook reached 1.8 times its usual without being paid for.",
+            kind: "boost", tone: "try", code: "worth_boosting", platform: "facebook", what: "A picture from 1 December on Facebook reached 1.8 times its usual without being paid for.",
             why: "A post people already respond to is the safest one to put money behind.", do: "Whoever runs the ads can boost it from its page.",
-            figures: [{ label: "Reach", value: "1,200" }], sample: 15, confidence: "reliable", action: "boost_post", postId: 9, targetId: 509,
+            figures: [{ label: "Reach", value: "1,200" }], bars: [{ label: "This post", value: 1200, text: "1,200" }, { label: "Usual at its age", value: 667, text: "667" }], sample: 15, confidence: "reliable", action: "boost_post", postId: 9, targetId: 509,
         },
     ],
     ...change,

@@ -20,7 +20,11 @@ export default function OverviewTab({ data, findings, days, onImageFailed }: { d
     return (
         <div className="sa">
             {data.platforms.length === 0 && <Panel><p className="muted">No account is connected for this choice.</p></Panel>}
-            {data.platforms.map((p) => <PlatformBlock key={p.accountId} platform={p} before={before} />)}
+            {data.platforms.length > 0 && (
+                <div className={cx("sa-platforms", data.platforms.length > 1 && "two")}>
+                    {data.platforms.map((p) => <PlatformBlock key={p.accountId} platform={p} before={before} />)}
+                </div>
+            )}
             {findings && data.platforms.length > 0 && <FindingsPanel findings={findings} />}
             {(data.best || data.weakest) && (
                 <section aria-label="Best and weakest post">

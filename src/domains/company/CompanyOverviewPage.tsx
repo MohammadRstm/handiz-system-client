@@ -19,6 +19,8 @@ import TeamsSettings from "../shared/settings/TeamsSettings";
 import { useCompanyOverview, type CompanyOverview } from "./companyApi";
 import { companyPeriod, lastChoice, rememberChoice, type PeriodChoice } from "./companyPeriod";
 import PeriodBar from "./PeriodBar";
+import CompanyForecast from "./forecast/CompanyForecast";
+import CompanyPipeline from "./pipeline/CompanyPipeline";
 import CompanyPeople from "./people/CompanyPeople";
 import { MeetingsBoard } from "../shared/meetings/Meetings";
 import { loadFailed } from "@/api/queryState";
@@ -30,9 +32,11 @@ const merged = (amounts: { currency: string; amount: number }[]) =>
     [...amounts.reduce((m, a) => m.set(a.currency, (m.get(a.currency) ?? 0) + a.amount), new Map<string, number>())].map(([currency, amount]) => ({ currency, amount }));
 
 type DomainFigures = CompanyOverview["domains"][number];
-type Tab = "overview" | "people" | "teams" | "meetings";
+type Tab = "overview" | "forecast" | "pipeline" | "people" | "teams" | "meetings";
 
 const SUBS: Record<Exclude<Tab, "overview">, string> = {
+    forecast: "The company's cash this month and the months ahead, in three cases",
+    pipeline: "The work coming in: leads, prices sent, agreed work to invoice and money owed",
     people: "Everyone in Design, Execution and above them",
     teams: "The departments of both businesses",
     meetings: "General meetings, and the meetings of both businesses' projects",
@@ -57,6 +61,9 @@ export default function CompanyOverviewPage() {
     const [params, setParams] = useSearchParams();
     const tabs: { key: Tab; label: string; icon: IconName }[] = [
         { key: "overview", label: "Overview", icon: "overview" },
+        // the cash ahead reads the money, so only those who see it get the tab
+        ...(permissions.has(P.FINANCIAL_VIEW) ? [{ key: "forecast" as const, label: "Forecast", icon: "trendUp" as const }] : []),
+        ...(permissions.has(P.FINANCIAL_VIEW) ? [{ key: "pipeline" as const, label: "Pipeline", icon: "filter" as const }] : []),
         ...(permissions.has(P.EMPLOYEE_VIEW) ? [{ key: "people" as const, label: "People", icon: "people" as const }] : []),
         { key: "teams", label: "Departments", icon: "building" },
         ...(permissions.has(P.MEETING_MANAGE) ? [{ key: "meetings" as const, label: "Meetings", icon: "calendar" as const }] : []),
@@ -80,7 +87,7 @@ export default function CompanyOverviewPage() {
                         </div>
                     </div>
                     <Tabs value={tab} onChange={open} items={tabs} />
-                    {tab === "people" ? <CompanyPeople /> : tab === "meetings" ? <MeetingsBoard domain={null} newButton /> : (
+                    {tab === "forecast" ? <CompanyForecast /> : tab === "pipeline" ? <CompanyPipeline /> : tab === "people" ? <CompanyPeople /> : tab === "meetings" ? <MeetingsBoard domain={null} newButton /> : (
                         <div className="grid g-2">
                             <TeamsSettings domain="design" named />
                             <TeamsSettings domain="execution" named />
@@ -140,6 +147,7 @@ function Figures({ tabs }: { tabs: ReactNode }) {
                             <Line sub label="Overtime premium" value={-t.overtimePremium} />
                             {(t.advanceWriteOffs ?? 0) > 0 && <Line sub label="Advances written off" value={-t.advanceWriteOffs} />}
                             {(t.advertising ?? 0) > 0 && <Line sub label="Advertising" value={-t.advertising} />}
+                            {(t.aiMedia ?? 0) > 0 && <Line sub label="AI media (Higgsfield)" value={-t.aiMedia} />}
                         </div>
                         <Line label="Company net profit" value={t.netProfit} strong tone="auto" />
                     </div>
@@ -159,6 +167,7 @@ function Figures({ tabs }: { tabs: ReactNode }) {
                     The overtime premium is what salaries paid for overtime past the month's threshold, beyond the hourly rate their projects carry those hours at.
                     Advances written off are salary advances nobody paid back, counted on the day each was written off.
                     Advertising is what the company's Facebook and Instagram ads spent, each day at that day's rate; no project carries it.
+                    AI media is what Higgsfield charged for the videos and pictures made for social posts, each job on the day it was asked for; no project carries it either.
                     Everyone else's pay is already in the businesses' costs, through the hours they log.
                 </p>
             </div>

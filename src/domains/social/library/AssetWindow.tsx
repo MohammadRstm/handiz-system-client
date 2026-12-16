@@ -18,11 +18,15 @@ import {
     ASSET_LIMITS, getAssetLink, saveLink, useDeleteSocialAsset, useSocialAsset, useUpdateSocialAsset,
     type SocialAssetDetail,
 } from "./libraryApi";
+import MakeWindow from "./MakeWindow";
+import { madeFromWords } from "./makeWords";
 
 type Props = {
     id: number;
     /** Holds social:manage: may change the name, note and credit, and delete the picture. */
     canManage: boolean;
+    /** Higgsfield is set up and the caller may ask it to make something from a picture. */
+    canMake: boolean;
     onClose: () => void;
 };
 
@@ -30,7 +34,7 @@ type Props = {
  * A picture or video of the library, opened from its link (?item=): the larger working copy (a video plays), what is
  * known about it, its name, note and credit, and downloads. Someone who manages social media changes and deletes it.
  */
-export default function AssetWindow({ id, canManage, onClose }: Props) {
+export default function AssetWindow({ id, canManage, canMake, onClose }: Props) {
     const query = useSocialAsset(id);
     const detail = query.data;
     // the working copy's link may have run out: it is asked for again, once
@@ -41,7 +45,7 @@ export default function AssetWindow({ id, canManage, onClose }: Props) {
         void query.refetch();
     };
 
-    if (detail) return <Details detail={detail} canManage={canManage} onPreviewFailed={previewFailed} onClose={onClose} />;
+    if (detail) return <Details detail={detail} canManage={canManage} canMake={canMake} onPreviewFailed={previewFailed} onClose={onClose} />;
     return (
         <Modal title="Library item" size="lg" onClose={onClose}>
             {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="this item" /> : <SkeletonLines lines={6} />}
@@ -49,7 +53,7 @@ export default function AssetWindow({ id, canManage, onClose }: Props) {
     );
 }
 
-function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: SocialAssetDetail; canManage: boolean; onPreviewFailed: () => void; onClose: () => void }) {
+function Details({ detail, canManage, canMake, onPreviewFailed, onClose }: { detail: SocialAssetDetail; canManage: boolean; canMake: boolean; onPreviewFailed: () => void; onClose: () => void }) {
     const { asset } = detail;
     const video = asset.kind === "video";
     const noun = video ? "video" : "picture";
@@ -60,6 +64,9 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
     const [credit, setCredit] = useState(asset.credit ?? "");
     const [deleting, setDeleting] = useState(false);
     const [downloading, setDownloading] = useState(false);
+    const [making, setMaking] = useState(false);
+    // Higgsfield makes from a ready picture, never from a video
+    const makeable = canMake && !video && asset.status === "ready";
 
     const trimmed = name.trim();
     const problems = {
@@ -113,6 +120,7 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
                 </div>
                 <div className="lib-side">
                     <dl className="lib-facts">
+                        {asset.madeFrom && <Fact label="Made with AI">{madeFromWords(asset.madeFrom)}</Fact>}
                         <Fact label="Added by">{asset.uploadedBy?.name ?? "-"}</Fact>
                         <Fact label="Added">{fmtDateY(asset.createdAt)}</Fact>
                         {asset.width != null && asset.height != null && <Fact label="Size">{asset.width} × {asset.height} px</Fact>}
@@ -156,6 +164,7 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
                     )}
 
                     <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                        {makeable && <button type="button" className="btn btn-sm" onClick={() => setMaking(true)}><Icon name="palette" />Make with Higgsfield</button>}
                         <button type="button" className="btn btn-sm" disabled={downloading} onClick={() => void download(false)}><Icon name="download" />Download</button>
                         {asset.hasOriginal && (
                             <button type="button" className="btn btn-sm" disabled={downloading} onClick={() => void download(true)}><Icon name="download" />Download original</button>
@@ -163,6 +172,7 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
                     </div>
                 </div>
             </div>
+            {making && <MakeWindow source={asset} onClose={() => setMaking(false)} />}
             {deleting && <DeleteWindow id={asset.id} name={asset.name} noun={noun} onClose={() => setDeleting(false)} onDeleted={onClose} />}
         </Modal>
     );

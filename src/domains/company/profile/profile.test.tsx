@@ -32,6 +32,12 @@ describe("my profile", () => {
         expect(within(dialog).getByText("A super admin holds every permission.")).toBeInTheDocument();
     });
 
+    it("opens one's own permissions from the page's link, as Proton does", async () => {
+        renderApp("/company/profile?access=1", personas.superAdmin, ...companyHandlers,
+            http.get("/api/me/permissions", () => HttpResponse.json([{ code: "salary:view", description: "See everyone's salaries", explanation: "See what each person is owed each month.", source: "role" }])));
+        expect(await screen.findByRole("dialog", { name: "Your permissions" })).toBeInTheDocument();
+    });
+
     it("changes a super admin's own sign-in address only with their password", async () => {
         const sent: unknown[] = [];
         const rana = personas.superAdmin;

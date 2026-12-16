@@ -48,6 +48,7 @@ export type BoostedPost = Schemas["SocialBoostedPostResponse"];
 
 export type Findings = Schemas["SocialFindingsResponse"];
 export type Finding = Schemas["SocialFindingResponse"];
+export type FindingTone = Schemas["SocialFindingTone"];
 export type FindingKind = Schemas["SocialFindingKind"];
 export type FindingAction = Schemas["SocialFindingAction"];
 

@@ -177,6 +177,43 @@ describe("General meetings", () => {
     });
 });
 
+describe("Meeting notes", () => {
+    it("keep what a meeting agreed: written in place by whoever may, read by everyone who sees it", async () => {
+        const mine = { ...fixtures.meetings[12], id: 81, topic: "Client presentation", canWriteNotes: true };
+        const theirs = {
+            ...fixtures.meetings[12], id: 82, topic: "Facade review", canWriteNotes: false,
+            notes: "Option B for the facade, pending the client's yes.", notesUpdatedAt: "2026-09-29T15:00:00Z", notesUpdatedBy: { id: 4, name: "Sarah Haddad" },
+        };
+        let meetings = [mine, theirs];
+        const sent: { path: string; body: unknown }[] = [];
+        renderApp("/design/overview?tab=meetings", nadia,
+            people,
+            http.get("/api/meetings", () => HttpResponse.json(meetings)),
+            http.put("/api/meetings/:id/notes", async ({ request }) => {
+                const body = await request.json() as { notes: string | null };
+                sent.push({ path: new URL(request.url).pathname, body });
+                const saved = { ...mine, notes: body.notes, notesUpdatedAt: "2026-09-30T06:00:00Z", notesUpdatedBy: { id: nadia.id, name: "Nadia Karam" } };
+                meetings = [saved, theirs];
+                return HttpResponse.json(saved);
+            }),
+            ...overviewHandlers, ...companyHandlers, ...projectHandlers);
+
+        // someone else's notes are read, not changed
+        const read = (await screen.findByText("Facade review")).closest(".mtg-row") as HTMLElement;
+        expect(within(read).getByText("Option B for the facade, pending the client's yes.")).toBeInTheDocument();
+        expect(within(read).getByText(/Notes by/)).toHaveTextContent("Sarah Haddad");
+        expect(within(read).queryByRole("button", { name: /notes/ })).not.toBeInTheDocument();
+
+        const row = screen.getByText("Client presentation").closest(".mtg-row") as HTMLElement;
+        await userEvent.click(within(row).getByRole("button", { name: "Add notes" }));
+        await userEvent.type(within(row).getByLabelText("Meeting notes"), "  Agreed the kitchen layout.  ");
+        await userEvent.click(within(row).getByRole("button", { name: "Save notes" }));
+        await waitFor(() => expect(sent).toEqual([{ path: "/api/meetings/81/notes", body: { notes: "Agreed the kitchen layout." } }]));
+        expect(await within(row).findByText("Agreed the kitchen layout.")).toBeInTheDocument();
+        expect(within(row).getByRole("button", { name: "Edit notes" })).toBeInTheDocument();
+    });
+});
+
 describe("The calendar", () => {
     /** Monday 5 October, 10 AM in Beirut, with someone invited. */
     const invited: Schemas["MeetingResponse"] = {

@@ -38,6 +38,7 @@ export const settingsHandlers = [
     http.get("/api/teams", () => HttpResponse.json(settings.teams)),
     http.get("/api/permissions", () => HttpResponse.json(settings.catalog)),
     http.get("/api/users/:id/permissions", () => HttpResponse.json(settings.nadiaPermissions)),
+    http.get("/api/proton/company-facts", () => HttpResponse.json({ facts: [], maxFacts: 40, maxChars: 6000, usedChars: 0, canManage: true })),
     http.get("/api/employees", ({ request }) => {
         const role = new URL(request.url).searchParams.get("role");
         return HttpResponse.json(paged(role === "super_admin" ? settings.superAdmins : role === "admin" ? settings.admins : []));

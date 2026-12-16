@@ -336,6 +336,20 @@ group("The notifications page", () => {
         expect(screen.queryByRole("button", { name: "Show older notifications" })).not.toBeInTheDocument();
     });
 
+    it("opens one notification through the page's link, as Proton does, and leaves marking it read to the person", async () => {
+        const read: string[] = [];
+        renderApp("/design/notifications?open=275", rana, ...notificationHandlers(),
+            http.post("/api/notifications/:id/read", ({ params }) => { read.push(String(params.id)); return HttpResponse.json({ unread: 0 }); }));
+        await waitFor(() => expect(`${window.location.pathname}${window.location.search}`).toBe("/design/projects/2?invoice=3"));
+        expect(read).toEqual([]);
+    });
+
+    it("stays on the page when the linked notification isn't the reader's", async () => {
+        renderApp("/design/notifications?open=999999", rana, ...notificationHandlers());
+        await waitFor(() => expect(window.location.search).toBe(""));
+        expect(window.location.pathname).toBe("/design/notifications");
+    });
+
     it("loads older notifications a page at a time", async () => {
         const pages: string[] = [];
         renderApp("/design/notifications", rana,
@@ -402,6 +416,15 @@ group("Social media notifications", () => {
             .toMatchObject({ sub: "Nothing goes out until it's approved", route: "/social/calendar" });
     });
 
+    it("say Higgsfield made media, or why it didn't, and open the library", () => {
+        expect(describe(note("social_generation_done", { status: "done", kind: "relight", name: "Lobby" }), rana2))
+            .toMatchObject({ text: "Media made with AI is in the library", sub: "From Lobby", icon: "checkCircle", route: "/social/library" });
+        expect(describe(note("social_generation_done", { status: "refused", kind: "stage", name: "Lobby" }), rana2))
+            .toMatchObject({ text: "Higgsfield refused to make media", sub: "From Lobby · Nothing was charged; the library says why", icon: "alert", route: "/social/library" });
+        expect(describe(note("social_generation_done", { status: "failed" }), rana2))
+            .toMatchObject({ text: "Media couldn't be made", sub: "Nothing was charged; the library says why" });
+    });
+
     it("open the post only for someone who may enter the area", () => {
         expect(openable(permissionsOf(personas.socialAdmin), "/social/posts/5")).toBe(true);
         expect(openable(permissionsOf(personas.socialAdmin), "/social/accounts")).toBe(true);
@@ -409,6 +432,27 @@ group("Social media notifications", () => {
         expect(openable(permissionsOf(personas.designAdmin), "/social/campaigns/9")).toBe(false);
         expect(openable(permissionsOf(personas.designAdmin), "/social/posts/5")).toBe(false);
         expect(openable(permissionsOf(personas.superAdmin), "/social/posts/5")).toBe(true);
+    });
+});
+
+group("Proton's follow-ups", () => {
+    it("tell its owner what fell due in their own words, or only that something did when the words hold a figure", () => {
+        expect(describe(note("proton_follow_up", { kind: "reminder", text: "Call the bank about the Rawda transfer", again: false }), designer))
+            .toMatchObject({ text: "Reminder: Call the bank about the Rawda transfer", sub: undefined, icon: "clock", route: "/design/assistant?view=follow-ups" });
+        expect(describe(note("proton_follow_up", { kind: "waiting_on", text: "The signed permit", again: true }), designer))
+            .toMatchObject({ text: "Still waiting on: The signed permit", sub: "Still open. Mark it done or drop it when it's settled" });
+        expect(describe(note("proton_follow_up", { kind: "promise", text: null, again: false }), designer).text)
+            .toBe("Something you asked Proton to keep track of is due");
+        expect(openable(permissionsOf(personas.designAdmin), "/design/assistant?view=follow-ups")).toBe(true);
+    });
+
+    it("say whether a change scheduled for later was made, and why not when it wasn't", () => {
+        expect(describe(note("proton_scheduled_change", { title: "Put Alpha Tower on hold", status: "done", message: "Done." }), admin))
+            .toMatchObject({ text: "Done as scheduled: Put Alpha Tower on hold", sub: undefined, icon: "checkCircle", route: "/design/assistant" });
+        expect(describe(note("proton_scheduled_change", { title: "Put Alpha Tower on hold", status: "failed", message: "Your access changed since you confirmed it." }), admin))
+            .toMatchObject({ text: "Couldn't be done as scheduled: Put Alpha Tower on hold", sub: "Your access changed since you confirmed it.", icon: "alert" });
+        expect(describe(note("proton_scheduled_change", { title: "Put Alpha Tower on hold", status: "missed", message: "Its time had passed." }), admin).text)
+            .toBe("Not done, its time had long passed: Put Alpha Tower on hold");
     });
 });
 
