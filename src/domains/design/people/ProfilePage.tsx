@@ -290,7 +290,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                         {loadFailed(entries) ? <LoadError error={entries.error} retry={() => entries.refetch()} what="their entries" />
                             : !entries.data ? <SkeletonLines lines={5} />
                                 : groups.map((g) => (
-                                    <div key={g.key} className="day-group">
+                                    <div key={g.key} className="day-group work-day">
                                         <div className="day-head">
                                             <h4>{relDay(g.key)}</h4>
                                             <span className="muted" style={{ fontSize: "11.5px" }}>{fmtDayDateY(g.key)}</span>
@@ -299,7 +299,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                                         <DayRuler blocks={g.items.map((e) => ({ start: e.startedAt, end: e.endedAt, color: e.project.tint ?? undefined }))} scale={false} />
                                         <div style={{ marginTop: 6 }}>
                                             {g.items.map((e) => (
-                                                <EntryRow key={e.id} entry={e} canAttach={self} onOpen={openEntry}
+                                                <EntryRow key={e.id} entry={e} showDate={false} canAttach={self} onOpen={openEntry}
                                                     right={canChange ? <EntryActions entry={e} onDelete={del} /> : null} />
                                             ))}
                                         </div>

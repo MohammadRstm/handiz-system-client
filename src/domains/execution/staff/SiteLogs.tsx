@@ -150,7 +150,7 @@ export function SiteLogBrowser({ mine, sites, people, projectId, userId, title =
                         ) : (
                             <>
                                 {byDay(data.items).map((g) => (
-                                    <div key={g.key} className="day-group mt">
+                                    <div key={g.key} className="day-group work-day mt">
                                         <div className="day-head">
                                             <h4>{relDay(g.at)}</h4>
                                             <span className="muted" style={{ fontSize: "11.5px" }}>{fmtDayDateY(g.at)}</span>

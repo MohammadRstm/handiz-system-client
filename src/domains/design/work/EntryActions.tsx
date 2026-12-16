@@ -9,7 +9,7 @@ export default function EntryActions({ entry, onDelete }: { entry: WorkEntry; on
     // a row that opens its entry on a click stays shut: the menu's clicks and keys (its items too) stop here
     return (
         <span onClick={(ev) => ev.stopPropagation()} onKeyDown={(ev) => ev.stopPropagation()}>
-            <MenuButton icon="dots" label="Entry actions" width={170}>
+            <MenuButton icon="dotsV" label="Entry actions" width={170}>
                 {(close) => (
                     <div>
                         <button className="pop-item" onClick={() => { close(); openLogWork({ edit: entry }); }}><Icon name="edit" />Edit entry</button>

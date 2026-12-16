@@ -71,7 +71,7 @@ export default function SiteWork({ userId, joinedOn }: { userId: number | null; 
                     <div className="panel-head"><div><div className="panel-title">Recent activity</div><div className="panel-sub">Newest entries, grouped by day.</div></div></div>
                     <div className="panel-body" style={{ paddingTop: 2 }}>
                         {!r ? <SkeletonLines lines={6} /> : r.recent.length === 0 ? <Empty art="time" title="No activity recorded yet" /> : groupByDay(r.recent).map((g) => (
-                            <div key={g.key} className="day-group">
+                            <div key={g.key} className="day-group work-day">
                                 <div className="day-head">
                                     <h4>{relDay(g.at)}</h4>
                                     <span className="muted" style={{ fontSize: "11.5px" }}>{fmtDayDateY(g.at)}</span>

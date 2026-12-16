@@ -589,6 +589,11 @@ table { line-height: normal; font-weight: normal; }
 .hc-cell.today { border-color: var(--now); box-shadow: inset 0 0 0 1px var(--now); }
 .hc-cell.click { cursor: pointer; }
 .hc-cell.click:hover, .hc-cell.click:focus-visible { border-color: var(--accent); outline: none; box-shadow: var(--shadow-1); }
+/* the employee home's week: a day's bar and name open its logs */
+.week-day { border-radius: 6px; padding-bottom: 2px; }
+.week-day.click { cursor: pointer; }
+.week-day.click:hover, .week-day.click:focus-visible { background: var(--surface-2); outline: none; }
+.week-day.click:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
 .hc-cell-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .hc-hrs { font-size: 10px; padding: 1px 5px; border-radius: 99px; }
 .hc-line-item { font-size: 10.5px; color: var(--ink-2); }
@@ -674,6 +679,13 @@ table { line-height: normal; font-weight: normal; }
 .alert-group-head:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .alert-group-count { min-width: 18px; padding: 0 6px; border-radius: 99px; background: color-mix(in srgb, currentColor 15%, transparent); font-size: 11px; font-weight: 650; text-align: center; }
 .alert-group-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px 13px 11px; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.alert-group { overflow: hidden; }
+.alert-group-item { touch-action: pan-y; user-select: none; transition: transform .18s ease, opacity .18s ease; }
+.alert-group-item.swiping:not(.leaving) { transition: none; cursor: grabbing; }
+.alert-dismiss { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; margin: -2px -4px 0 0; border: 0; border-radius: 6px;
+  background: none; color: inherit; opacity: .6; cursor: pointer; }
+.alert-dismiss:hover, .alert-dismiss:focus-visible { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); outline: none; }
+.alert-dismiss svg { width: 14px; height: 14px; }
 
 /* Calendar: the meetings a person can see, a month at a time (the history calendar's month cells, with meetings in them) */
 .mcal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
@@ -690,6 +702,11 @@ table { line-height: normal; font-weight: normal; }
 .mcal-mtg .t { font-family: var(--mono); color: var(--ink-2); margin-right: 4px; }
 .mcal-mtg .tp { font-weight: 600; }
 .mcal-mtg .w { display: block; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Proton's follow-ups among a day's meetings: a dashed grey mark, the warning colour when late, greyed once over */
+.mcal-fu { border-left-style: dashed; border-left-color: var(--ink-3); background: color-mix(in srgb, var(--ink-3) 8%, var(--surface)); }
+.mcal-fu:hover, .mcal-fu:focus-visible { background: color-mix(in srgb, var(--ink-3) 15%, var(--surface)); }
+.mcal-fu.late { border-left-color: var(--warn-mark); }
+.mcal-fu.closed { opacity: .55; }
 .mcal-more { border: 0; background: none; padding: 0 2px; font: inherit; font-size: 10.5px; color: var(--accent-ink); cursor: pointer; text-align: left; }
 .mcal-day-list { display: flex; flex-direction: column; gap: 6px; }
 .mcal-day-list .mcal-mtg { font-size: 12.5px; padding: 6px 9px; }
@@ -2238,3 +2255,19 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 /* a meeting's notes, under it in the meeting lists */
 .mtg-notes { margin-top: 6px; }
 .mtg-notes-text { white-space: pre-wrap; font-size: 12.5px; padding: 6px 8px; border-left: 2px solid var(--line-2); background: var(--surface-2); border-radius: 0 var(--r1) var(--r1) 0; }
+
+/* Home: no requirements assigned */
+.home-no-reqs { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 22px 0 16px; color: var(--ink-2); font-size: 13.5px; text-align: center; }
+.home-no-reqs-emoji { font-size: 34px; line-height: 1; }
+
+/* Home: the days short of their hours */
+.short-days-month { min-width: 116px; text-align: center; font-size: 13px; font-weight: 650; }
+.short-days-none { margin: 8px 0 4px; font-size: 13px; }
+.short-day { display: flex; align-items: center; gap: 14px; padding: 9px 4px; border-top: 1px solid var(--line); }
+.short-day:first-child { border-top: 0; }
+.short-day.click { cursor: pointer; border-radius: 6px; }
+.short-day.click:hover, .short-day.click:focus-visible { background: var(--surface-2); outline: none; }
+.short-day-date { width: 74px; flex: none; display: flex; flex-direction: column; font-size: 12px; line-height: 1.3; }
+.short-day-date b { font-size: 13px; }
+.short-day-text { font-size: 12.5px; color: var(--ink-2); margin-bottom: 5px; }
+.short-day-gap { flex: none; font-size: 13px; font-weight: 700; color: var(--now); }

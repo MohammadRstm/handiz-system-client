@@ -63,6 +63,8 @@ describe("Help's content", () => {
         const article = ARTICLE_BY_ID.get("holidays")!;
         expect(linksOf(article.blocks, ctxOf("superAdmin")).map((l) => l.label)).toEqual(["Open the company calendar"]);
         expect(linksOf(article.blocks, ctxOf("designEmployee")).map((l) => l.label)).toEqual(["Open your calendar"]);
+        // admins have their own Calendar too, holidays on it, but no company calendar
+        expect(linksOf(article.blocks, ctxOf("designAdmin")).map((l) => l.label)).toEqual(["Open your calendar"]);
         expect(top(ctxOf("designEmployee"), "public holidays")[0]).toBe("holidays");
     });
 

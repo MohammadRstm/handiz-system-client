@@ -6,7 +6,6 @@ import { P } from "@/app/permissions/codes";
 import { fmtDayDateY } from "@/shared/format/time";
 import { projectHandlers } from "@/test/fixtures";
 import { companyHandlers } from "@/test/fixtures/company";
-import { work, workHandlers } from "@/test/fixtures/work";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import type { Holiday } from "../../shared/holidays/holidaysApi";
@@ -140,21 +139,5 @@ describe("Company holidays for the staff", () => {
         renderApp("/design/calendar?month=2027-05", personas.designEmployee, listed({ id: 6, name: "Eid al-Adha", days: ["2027-05-16"], starts: [] }),
             http.get("/api/meetings", () => HttpResponse.json([])), ...projectHandlers);
         expect(await screen.findByRole("group", { name: `${fmtDayDateY("2027-05-16")}, Eid al-Adha` })).toHaveTextContent("Eid al-Adha");
-    });
-
-    it("tells them on the day that nothing is expected", async () => {
-        vi.setSystemTime(new Date("2026-12-25T08:00:00Z"));
-        renderApp("/design/log-hours", personas.designEmployee,
-            http.get("/api/me/schedule", ({ request }) => HttpResponse.json({
-                ...work.schedule,
-                day: {
-                    ...work.schedule.day, date: new URL(request.url).searchParams.get("date"), isWorkingDay: false, startMinute: null, endMinute: null,
-                    requiredMinutes: 0, expectedMinutes: 0, paidBreakMinutes: 0, leftMinutes: 0, holiday: "Christmas",
-                },
-            })),
-            http.get("/api/me/time-off", () => HttpResponse.json([])),
-            ...workHandlers);
-        expect(await screen.findByText(/Today is a holiday \(Christmas\)/)).toBeInTheDocument();
-        expect(screen.queryByText(/Nothing logged yet today/)).not.toBeInTheDocument();
     });
 });

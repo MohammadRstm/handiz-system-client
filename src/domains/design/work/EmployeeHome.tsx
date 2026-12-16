@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
+import { useCurrentUser } from "@/app/session/useSession";
 import { canOpen } from "@/app/routing/routeTable";
 import { Delta } from "@/shared/components/Charts/Bars";
 import { Bar, ProjectTile } from "@/shared/components/Data/Bits";
@@ -13,18 +14,20 @@ import Select from "@/shared/components/Forms/Select";
 import { SearchInput } from "@/shared/components/Forms/Filters";
 import { Avatars } from "@/shared/components/Identity/People";
 import { tip } from "@/shared/components/Overlays/tip";
-import { addDays, DAYS, dayKey, daysBetween, fmtDate, fmtDayDate, fmtDur, fmtH, fmtMonthY, monthKey, partsOf, relTime, startOfWeek } from "@/shared/format/time";
+import { addDays, addMonths, DAYS, dayKey, daysBetween, fmtDate, fmtDayDate, fmtDur, fmtH, fmtMonthY, monthKey, partsOf, relTime, startOfWeek } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import type { IconName } from "@/shared/icons/icons";
 import GreetingHead from "../../shared/projects/GreetingHead";
 import { timeOffOn, useMyTimeOff } from "../../shared/timeOff/timeOffApi";
 import { companyNow, workHoursOf } from "./day";
 import { openLogWork } from "./logWorkStore";
-import OvertimePanel from "./OvertimePanel";
-import TodayPanel from "./TodayPanel";
-import { useDomainSettings, useMyHours, useMyProjects, useMySchedule, useMyWorkSummary, type MyProject } from "./workApi";
+import { useDomainSettings, useMyHours, useMyProjects, useMySchedule, useMyShortDays, useMyWorkSummary, type MyProject } from "./workApi";
 import { clickable } from "@/shared/utils/clickable";
+import { cx } from "@/shared/utils/cx";
 import { loadFailed } from "@/api/queryState";
+import Panel from "@/shared/components/Data/Panel";
+import { MyRequirementRow } from "@/domains/shared/requirements/MyDeadlines";
+import { useMyRequirements } from "@/domains/shared/requirements/requirementsApi";
 
 /*
  * The parts of a Design person's own work (the prototype's P.EmpProjects): their week, today, overtime and hours,
@@ -37,8 +40,8 @@ type LastWorked = "any" | "week" | "month" | "older" | "never";
 const firstName = (name: string) => name.split(" ")[0];
 
 /**
- * A Design employee's start page: the greeting with Log work, what needs their attention (folded under one Alert
- * heading), their week, today's timeline and overtime. Their hours balance is on their profile.
+ * A Design employee's start page (Home): the greeting with Log work, what needs their attention (folded under one
+ * Alert heading), their week and their open requirements. Overtime and their hours balance are on their profile.
  */
 export function LogHoursPage() {
     const permissions = usePermissions();
@@ -61,27 +64,110 @@ export function MyLogButtons() {
     return <button className="btn btn-primary btn-lg" onClick={() => openLogWork()}><Icon name="plus" />Log work</button>;
 }
 
-/** The alerts (folded under one heading), their week, today's timeline and overtime. */
+/** The alerts (folded under one heading), their week, the days they were short and their open requirements. */
 export function MyWorkBand() {
     const permissions = usePermissions();
     const { today } = companyNow();
     const summary = useMyWorkSummary();
-    const canLog = permissions.has(P.WORK_ENTRY_CREATE);
     return (
         <>
             <AlertGroup alerts={useAlerts()} />
             <WeekPanel summary={summary.data} error={loadFailed(summary) ? summary.error : null} retry={() => summary.refetch()} today={today} />
-            {canLog && <TodayPanel />}
-            <OvertimePanel />
+            <ShortDaysPanel today={today} />
+            {permissions.has(P.REQUIREMENT_VIEW) && <MyRequirementsPanel />}
         </>
     );
 }
 
+/**
+ * The working days of a month short of their required hours (this month first, back a month at a time), each with
+ * what it asked for and what was logged; a click opens Log work on that day. Only for whoever keeps an hours balance.
+ */
+function ShortDaysPanel({ today }: { today: string }) {
+    const permissions = usePermissions();
+    const thisMonth = monthKey(today);
+    const [month, setMonth] = useState(thisMonth);
+    const query = useMyShortDays(month);
+    const data = query.data;
+    if (data && !data.applies) return null;
+    const days = data?.days ?? [];
+    const missing = days.reduce((t, d) => t + d.shortMinutes, 0);
+    const canLog = permissions.has(P.WORK_ENTRY_CREATE);
+    const ongoing = month === thisMonth;
+
+    return (
+        <Panel className="mt short-days" title="Days you were short"
+            sub={loadFailed(query) ? undefined : !data || query.isPlaceholderData ? "…" : days.length
+                ? `${days.length === 1 ? "1 day" : `${days.length} days`} · ${fmtDur(missing)} missing${ongoing ? " so far, up to yesterday" : ""}`
+                : ongoing ? "Up to yesterday" : undefined}
+            tools={
+                <div className="row" style={{ gap: 2 }}>
+                    <button className="icon-btn" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}><Icon name="chevronLeft" /></button>
+                    <span className="short-days-month">{fmtMonthY(month)}</span>
+                    <button className="icon-btn" aria-label="Next month" disabled={ongoing} onClick={() => setMonth(addMonths(month, 1))}><Icon name="chevronRight" /></button>
+                </div>
+            }
+            bodyStyle={{ paddingTop: 4 }}>
+            {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the days you were short" />
+                : !data ? <SkeletonLines lines={3} />
+                    : days.length === 0 ? (
+                        <p className="muted short-days-none">{ongoing ? "No day short of its hours this month so far." : `Every working day of ${fmtMonthY(month)} had its hours.`}</p>
+                    ) : days.map((d) => {
+                        const open = canLog ? () => openLogWork({ date: d.date, fixedDay: true }) : undefined;
+                        return (
+                            <div key={d.date} className={cx("short-day", open && "click")} {...clickable(open, "button")}
+                                aria-label={`${fmtDayDate(d.date)}: ${fmtDur(d.workedMinutes)} of ${fmtDur(d.expectedMinutes)} logged, ${fmtDur(d.shortMinutes)} short${open ? ". Open its logs" : ""}`}>
+                                <div className="short-day-date">
+                                    <b>{DAYS[partsOf(d.date).weekday]}</b>
+                                    <span className="muted">{fmtDate(d.date)}</span>
+                                </div>
+                                <div className="grow" style={{ minWidth: 0 }}>
+                                    <div className="short-day-text">
+                                        {/* once the break counts, a day with work has its break counted with it */}
+                                        {d.workedMinutes
+                                            ? <>Logged <b className="mono">{fmtDur(d.workedMinutes)}</b>{d.breakMinutes > 0 && <> + {fmtDur(d.breakMinutes)} break</>} of {fmtDur(d.expectedMinutes)}</>
+                                            : <>Nothing logged of {fmtDur(d.expectedMinutes)}</>}
+                                    </div>
+                                    <Bar value={Math.round(((d.workedMinutes + d.breakMinutes) / d.expectedMinutes) * 100)} tone="warn" hideValue />
+                                </div>
+                                <div className="short-day-gap mono">−{fmtDur(d.shortMinutes)}</div>
+                            </div>
+                        );
+                    })}
+        </Panel>
+    );
+}
+
+/** The open requirements assigned to them, the ones due soonest first; each opens its project's Requirements. */
+function MyRequirementsPanel() {
+    const navigate = useNavigate();
+    const query = useMyRequirements();
+    const items = [...(query.data?.items ?? [])].sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"));
+    const overdue = query.data?.overdue ?? 0;
+    return (
+        <Panel className="mt" title="Your requirements"
+            sub={query.data ? (items.length ? `${items.length} open${overdue ? ` · ${overdue} overdue` : ""}, the soonest due first` : undefined) : undefined}
+            tools={items.length > 0 && <button className="btn btn-sm" onClick={() => navigate("/design/requirements")}>See all</button>}
+            bodyStyle={{ paddingTop: 2 }}>
+            {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="your requirements" />
+                : !query.data ? <SkeletonLines lines={3} />
+                    : items.length ? items.map((r) => <MyRequirementRow key={r.id} requirement={r} />)
+                        : (
+                            <div className="home-no-reqs">
+                                <span className="home-no-reqs-emoji" role="img" aria-label="Celebrating">🎉</span>
+                                <div>You don't have any assigned requirements.</div>
+                            </div>
+                        )}
+        </Panel>
+    );
+}
+
+/** One alert; its key names that alert once (this month, that day, that time off), so a dismissed one stays gone. */
 type Alert = { key: string; icon: IconName; text: ReactNode };
 
 /**
  * What needs their attention: hours they owe (behind this month, or last month closed short, in hours only since
- * employees don't see their pay), nothing logged today late in the day, and their time off.
+ * employees don't see their pay), nothing logged today once their working day is over, and their time off.
  */
 function useAlerts(): Alert[] {
     const permissions = usePermissions();
@@ -100,7 +186,7 @@ function useAlerts(): Alert[] {
     if (current?.status === "behind") {
         const asked = current.expectedMinutes - current.excusedMinutes;
         alerts.push({
-            key: "behind", icon: "clock",
+            key: `behind:${current.month}`, icon: "clock",
             text: <><b>You're {fmtH(current.shortMinutes)} behind on your hours this month.</b> Up to yesterday your schedule asked for {fmtDur(asked)} and
                 you've covered {fmtDur(asked - current.shortMinutes)} of it. Log any time you missed, or work overtime to make it up
                 before {fmtMonthY(current.month).split(" ")[0]} ends.</>,
@@ -108,42 +194,89 @@ function useAlerts(): Alert[] {
     }
     if (last?.status === "short") {
         alerts.push({
-            key: "short", icon: "clock",
+            key: `short:${last.month}`, icon: "clock",
             text: <><b>{fmtMonthY(last.month)} closed {fmtH(last.shortMinutes)} short.</b> Unless it's excused, the month stays marked short.</>,
         });
     }
     // a day of time off asks for nothing, so no reminder to log it
     const offToday = timeOffOn(requests, today) != null;
-    if (settings?.logReminder && workHours && !offToday && nowMin >= 15 * 60 && summary && !summary.todayMinutes && permissions.has(P.WORK_ENTRY_CREATE)) {
+    // only once their working day is over: a 9 to 5 hears it from 5 PM
+    if (settings?.logReminder && workHours && !offToday && nowMin >= workHours.e && summary && !summary.todayMinutes && permissions.has(P.WORK_ENTRY_CREATE)) {
         alerts.push({
-            key: "today", icon: "bell",
-            text: <><b>Nothing logged today yet.</b> Add what you worked on before you finish: Log work takes a few seconds.</>,
+            key: `today:${today}`, icon: "bell",
+            text: <><b>Nothing logged today yet.</b> Your working day is over: add what you worked on today, Log work takes a few seconds.</>,
         });
     }
     if (permissions.has(P.TIME_OFF_REQUEST)) {
         const approved = (requests ?? []).filter((r) => r.status === "approved" && r.lastDay >= today);
         const now = approved.find((r) => r.firstDay <= today);
         const next = approved.filter((r) => r.firstDay > today).sort((a, b) => a.firstDay.localeCompare(b.firstDay))[0];
-        if (now) alerts.push({ key: "off", icon: "sun", text: <><b>You're off until {fmtDate(now.lastDay)}.</b> Hours you log on your time off wait for a super admin's approval.</> });
-        else if (next) alerts.push({ key: "off", icon: "sun", text: <><b>Time off from {fmtDate(next.firstDay)} to {fmtDate(next.lastDay)}.</b> It is approved.</> });
+        if (now) alerts.push({ key: `off:${now.id}`, icon: "sun", text: <><b>You're off until {fmtDate(now.lastDay)}.</b> Hours you log on your time off wait for a super admin's approval.</> });
+        else if (next) alerts.push({ key: `next-off:${next.id}`, icon: "sun", text: <><b>Time off from {fmtDate(next.firstDay)} to {fmtDate(next.lastDay)}.</b> It is approved.</> });
     }
     return alerts;
 }
 
-/** The alerts together at the top, folded under one "Alert" heading until it is opened. */
+/** The alerts they dismissed, for this person on this device, so each shows once. */
+function useDismissedAlerts(): [Set<string>, (key: string) => void] {
+    const storageKey = `idi.dismissedAlerts.${useCurrentUser().id}`;
+    const [dismissed, setDismissed] = useState(() => {
+        try { return new Set<string>(JSON.parse(localStorage.getItem(storageKey) ?? "[]")); } catch { return new Set<string>(); }
+    });
+    const dismiss = (key: string) => setDismissed((was) => {
+        const next = new Set(was).add(key);
+        // the newest 200 are plenty: old months and days never come back
+        try { localStorage.setItem(storageKey, JSON.stringify([...next].slice(-200))); } catch { /* storage full or off: gone for this visit only */ }
+        return next;
+    });
+    return [dismissed, dismiss];
+}
+
+/** The alerts together at the top, folded under one "Alert" heading until it is opened; each can be swiped away. */
 function AlertGroup({ alerts }: { alerts: Alert[] }) {
     const [open, setOpen] = useState(false);
-    if (!alerts.length) return null;
+    const [dismissed, dismiss] = useDismissedAlerts();
+    const shown = alerts.filter((a) => !dismissed.has(a.key));
+    if (!shown.length) return null;
     return (
         <div className="banner attn alert-group" role="region" aria-label="Alert">
             <button type="button" className="alert-group-head" aria-expanded={open} onClick={() => setOpen(!open)}
-                aria-label={`Alert: ${alerts.length === 1 ? "1 thing needs" : `${alerts.length} things need`} your attention`}>
-                <Icon name="alert" /><b>Alert</b><span className="alert-group-count" aria-hidden="true">{alerts.length}</span>
+                aria-label={`Alert: ${shown.length === 1 ? "1 thing needs" : `${shown.length} things need`} your attention`}>
+                <Icon name="alert" /><b>Alert</b><span className="alert-group-count" aria-hidden="true">{shown.length}</span>
                 <span className="grow" /><Icon name={open ? "chevronUp" : "chevronDown"} />
             </button>
-            {open && alerts.map((a) => (
-                <div key={a.key} className="alert-group-item"><Icon name={a.icon} /><div className="grow">{a.text}</div></div>
-            ))}
+            {open && shown.map((a) => <AlertItem key={a.key} alert={a} onDismiss={() => dismiss(a.key)} />)}
+        </div>
+    );
+}
+
+/** One alert: swiped left or right past a third of its width (or its ✕) it slides out and is gone for good. */
+function AlertItem({ alert: a, onDismiss }: { alert: Alert; onDismiss: () => void }) {
+    const start = useRef<{ x: number; id: number } | null>(null);
+    const [dx, setDx] = useState(0);
+    const [leaving, setLeaving] = useState<0 | 1 | -1>(0);
+    const leave = (side: 1 | -1) => { setLeaving(side); window.setTimeout(onDismiss, 180); };
+    const down = (e: PointerEvent<HTMLDivElement>) => {
+        if ((e.target as HTMLElement).closest("button")) return;
+        start.current = { x: e.clientX, id: e.pointerId };
+        e.currentTarget.setPointerCapture(e.pointerId);
+    };
+    const move = (e: PointerEvent<HTMLDivElement>) => { if (start.current?.id === e.pointerId) setDx(e.clientX - start.current.x); };
+    const up = (e: PointerEvent<HTMLDivElement>) => {
+        if (start.current?.id !== e.pointerId) return;
+        start.current = null;
+        if (Math.abs(dx) > e.currentTarget.offsetWidth / 3) leave(dx > 0 ? 1 : -1);
+        else setDx(0);
+    };
+    const x = leaving ? `${leaving * 110}%` : `${dx}px`;
+    return (
+        <div className={cx("alert-group-item", (dx !== 0 || leaving !== 0) && "swiping", leaving !== 0 && "leaving")}
+            style={{ transform: `translateX(${x})`, opacity: leaving ? 0 : 1 - Math.min(0.6, Math.abs(dx) / 400) }}
+            onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { start.current = null; setDx(0); }}>
+            <Icon name={a.icon} /><div className="grow">{a.text}</div>
+            <button type="button" className="alert-dismiss" aria-label="Dismiss this alert" title="Dismiss (or swipe it away)" onClick={() => leave(1)}>
+                <Icon name="x" />
+            </button>
         </div>
     );
 }
@@ -233,10 +366,11 @@ export function MyProjectCards() {
 
 type Summary = ReturnType<typeof useMyWorkSummary>["data"];
 
-/** "Your week so far": the total, against last week, and a bar a day. */
+/** "Your week so far": the total, against last week, and a bar a day; a click on a day opens its logs. */
 function WeekPanel({ summary: s, error, retry, today }: { summary: Summary; error: unknown; retry: () => void; today: string }) {
     const navigate = useNavigate();
     const permissions = usePermissions();
+    const canLog = permissions.has(P.WORK_ENTRY_CREATE);
     const maxDay = Math.max(60, ...(s?.week ?? []).map((d) => d.minutes));
     return (
         <div className="panel">
@@ -256,11 +390,14 @@ function WeekPanel({ summary: s, error, retry, today }: { summary: Summary; erro
                                     const isToday = d.day === today, future = d.day > today;
                                     const h = d.minutes ? Math.max(4, (d.minutes / maxDay) * 64) : 2;
                                     const said = d.minutes ? `${fmtDur(d.minutes)} logged` : future ? "still to come" : "nothing logged";
+                                    // a past day or today opens Log work on it, its logs there to edit
+                                    const open = canLog && !future ? () => { tip.hide(); openLogWork({ date: d.day, fixedDay: true }); } : undefined;
                                     return (
-                                        <div key={d.day} className="grow" style={{ textAlign: "center" }}
-                                            role="listitem" aria-label={`${fmtDayDate(d.day)}${isToday ? " (today)" : ""}: ${said}`}
-                                            onMouseMove={(e) => tip.show(e, [{ big: fmtDayDate(d.day) }, { k: "Logged", v: d.minutes ? fmtDur(d.minutes) : "nothing yet" }])}
-                                            onMouseLeave={tip.hide}>
+                                        <div key={d.day} className="grow" role="listitem">
+                                            <div className={cx("week-day", open && "click")} style={{ textAlign: "center" }} {...clickable(open, "button")}
+                                                aria-label={`${fmtDayDate(d.day)}${isToday ? " (today)" : ""}: ${said}${open ? ". Open its logs" : ""}`}
+                                                onMouseMove={(e) => tip.show(e, [{ big: fmtDayDate(d.day) }, { k: "Logged", v: d.minutes ? fmtDur(d.minutes) : "nothing yet" }, open ? "Click to see or edit its logs" : null])}
+                                                onMouseLeave={tip.hide}>
                                             <div className="mono" style={{ fontSize: 11.5, fontWeight: 600, color: "var(--ink-2)", marginBottom: 4 }}>{d.minutes ? (d.minutes / 60).toFixed(1) : ""}</div>
                                             <div style={{
                                                 height: h, borderRadius: "3px 3px 0 0",
@@ -269,6 +406,7 @@ function WeekPanel({ summary: s, error, retry, today }: { summary: Summary; erro
                                             }} />
                                             <div style={{ fontSize: "11px", marginTop: 4, color: isToday ? "var(--accent-ink)" : "var(--ink-3)", fontWeight: isToday ? 700 : 400 }}>
                                                 {DAYS[partsOf(d.day).weekday]}
+                                            </div>
                                             </div>
                                         </div>
                                     );
