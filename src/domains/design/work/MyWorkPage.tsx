@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { Delta } from "@/shared/components/Charts/Bars";
-import DayRuler from "@/shared/components/Charts/DayRuler";
 import { CalendarHeat } from "@/shared/components/Charts/Heat";
 import { KpiStrip } from "@/shared/components/Data/Kpi";
 import { PageHead } from "@/shared/components/Data/Panel";
@@ -15,12 +14,11 @@ import { SearchInput, Segmented } from "@/shared/components/Forms/Filters";
 import { tip } from "@/shared/components/Overlays/tip";
 import useDebounce from "@/shared/hooks/useDebounce";
 import { quarterLabel, quarterOf, quarterStart } from "@/shared/format/periods";
-import { addDays, DAYS, dayKey, fmtDate, fmtDateY, fmtDayDateY, fmtDur, fmtDurShort, fmtH, fmtNumber, fmtRange, fmtTime, formatSettings, minutesOfDay, monthKey, partsOf, relDay, startOfWeek } from "@/shared/format/time";
+import { addDays, DAYS, dayKey, fmtDate, fmtDateY, fmtDur, fmtDurShort, fmtH, fmtNumber, fmtRange, fmtTime, formatSettings, minutesOfDay, monthKey, partsOf, startOfWeek } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { companyNow } from "./day";
-import EntryActions from "./EntryActions";
+import DayLogCard from "./DayLogCard";
 import { useDeleteWithUndo } from "./useDeleteWithUndo";
-import EntryRow from "./EntryRow";
 import { openLogWork } from "./logWorkStore";
 import ReopenedMonthsBanner from "./ReopenedMonthsBanner";
 import { useMyEntries, useMyProjects, useMyWorkSummary, type WorkEntry } from "./workApi";
@@ -114,31 +112,18 @@ export default function MyWorkPage() {
             </div>
 
             {view === "list" ? (
-                <div className="panel">
-                    <div className="panel-body" style={{ paddingTop: 4 }}>
-                        {loadFailed(entries) ? <LoadError error={entries.error} retry={() => entries.refetch()} what="your entries" />
-                            : !entries.data ? <SkeletonLines lines={6} />
-                                : groups.slice(0, 20).map((g) => (
-                                    <div key={g.key} className="day-group">
-                                        <div className="day-head">
-                                            <h4>{relDay(g.key)}</h4>
-                                            <span className="muted" style={{ fontSize: "11.5px" }}>{fmtDayDateY(g.key)}</span>
-                                            <span className="day-total mono">{fmtDur(g.minutes)}</span>
-                                        </div>
-                                        <DayRuler blocks={g.items.map((e) => ({ start: e.startedAt, end: e.endedAt, color: e.project.tint ?? undefined }))} scale={false} />
-                                        <div style={{ marginTop: 6 }}>
-                                            {g.items.map((e) => <EntryRow key={e.id} entry={e} canAttach right={canLog ? <EntryActions entry={e} onDelete={del} /> : null} />)}
-                                        </div>
-                                    </div>
-                                ))}
-                        {entries.data && groups.length === 0 && (
+                // each day in a container of its own
+                <div className="work-days">
+                    {loadFailed(entries) ? <div className="panel"><div className="panel-body"><LoadError error={entries.error} retry={() => entries.refetch()} what="your entries" /></div></div>
+                        : !entries.data ? <div className="panel"><div className="panel-body"><SkeletonLines lines={6} /></div></div>
+                            : groups.slice(0, 20).map((g) => <DayLogCard key={g.key} day={g.key} entries={g.items} canLog={canLog} onDelete={del} />)}
+                    {entries.data && groups.length === 0 && (
+                        <div className="panel">
                             <Empty art="time" title="Nothing logged in this range" text="Change the filters above, or log the work you did."
                                 action={canLog && <button className="btn btn-primary" onClick={() => openLogWork()}>Log work</button>} />
-                        )}
-                    </div>
-                    {groups.length > 20 && (
-                        <div className="panel-foot"><span className="muted">Showing the 20 most recent days · {entries.data?.totalCount} entries in range</span></div>
+                        </div>
                     )}
+                    {groups.length > 20 && <p className="muted" style={{ fontSize: 12, textAlign: "center" }}>Showing the 20 most recent days · {entries.data?.totalCount} entries in range</p>}
                 </div>
             ) : <WeekCalendar anchor={weekAnchor} setAnchor={setWeekAnchor} today={today} />}
         </div>

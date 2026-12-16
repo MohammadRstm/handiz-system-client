@@ -72,6 +72,8 @@ export const shellHandlers = [
     })),
     // Proton has nothing to offer unless a test says so
     http.post("/api/proton/offers/next", () => HttpResponse.json({ offer: null })),
+    // nor anything it keeps track of on the person's Calendar
+    http.get("/api/proton/follow-ups/calendar", () => HttpResponse.json({ commitments: [], scheduled: [] })),
     ...nothingLogged,
 ];
 

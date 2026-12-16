@@ -48,6 +48,17 @@ export const workHandlers = [
     }),
     http.get("/api/me/overtime", () => HttpResponse.json(work.overtime)),
     http.get("/api/me/hours", () => HttpResponse.json(work.hours)),
+    // September 2026 had two short days; any other month none
+    http.get("/api/me/short-days", ({ request }) => {
+        const month = new URL(request.url).searchParams.get("month") ?? "2026-09";
+        return HttpResponse.json({
+            month: `${month}-01`, inProgress: month === "2026-09", applies: true,
+            days: month === "2026-09" ? [
+                { date: "2026-09-21", expectedMinutes: 420, workedMinutes: 300, breakMinutes: 0, shortMinutes: 120 },
+                { date: "2026-09-24", expectedMinutes: 420, workedMinutes: 0, breakMinutes: 0, shortMinutes: 420 },
+            ] : [],
+        });
+    }),
     http.get("/api/me/work-entries", () => HttpResponse.json(work.entries)),
     http.get("/api/me/requirements", () => HttpResponse.json(work.requirements)),
     http.post("/api/me/overtime-preview", () => HttpResponse.json(work.preview)),

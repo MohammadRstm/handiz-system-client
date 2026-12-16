@@ -235,6 +235,8 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
                 : c.page === "reports" && has(REPORT_TABS, c.tab) ? `?tab=${c.tab}`
                 : c.page === "pocket" && has(POCKET_TABS, c.tab) ? `?tab=${c.tab}`
                 : c.page === "help" && has(HELP_TOPICS, c.helpTopic) ? `?topic=${c.helpTopic}`
+                // the person's own Calendar opens on the month Proton names
+                : c.page === "calendar" && isYear(c.year) && isMonth(c.month) ? `?month=${monthKey(c.year, c.month)}`
                 // what Proton changed is a view of its own page
                 : c.page === "proton_changes" ? "?view=changes"
                 // one notification: the page opens what it is about, as clicking it would

@@ -26,6 +26,8 @@ export type ProtonCommitment = Schemas["ProtonCommitmentResponse"];
 export type ProtonCommitmentChange = Schemas["ProtonCommitmentChange"];
 /** A change the person confirmed for a later time, still waiting for it. */
 export type ProtonScheduledChange = Schemas["ProtonScheduledChangeResponse"];
+/** A change confirmed for a later time on the person's Calendar: waiting for it, or what became of it. */
+export type ProtonCalendarChange = Schemas["ProtonCalendarChangeResponse"];
 
 /**
  * A question, or one of the buttons of the last reply, with the page the person is on. A button sends only what it
@@ -213,6 +215,18 @@ export function useProtonFollowUps(enabled: boolean) {
     return useQuery({
         queryKey: followUpsKey,
         queryFn: async () => (await http.get<Schemas["ProtonFollowUpsResponse"]>("/proton/follow-ups")).data,
+        enabled,
+    });
+}
+
+/**
+ * What the person's Calendar shows of Proton on some company days (`from` to `to`, both included, at most 62): their
+ * commitments due then, open or closed, and the changes they confirmed for then. Read again with the list.
+ */
+export function useProtonCalendar(from: string, to: string, enabled: boolean) {
+    return useQuery({
+        queryKey: [...followUpsKey, "calendar", from, to],
+        queryFn: async () => (await http.get<Schemas["ProtonCalendarResponse"]>("/proton/follow-ups/calendar", { params: { from, to } })).data,
         enabled,
     });
 }

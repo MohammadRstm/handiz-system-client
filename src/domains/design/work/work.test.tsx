@@ -27,30 +27,66 @@ afterEach(() => {
 const logWindow = () => screen.findByRole("dialog", { name: /log work/i });
 
 describe("the Design employee home", () => {
-    it("is Log hours: their week, today, overtime and how many projects they have", async () => {
+    it("is Home: their week, their open requirements and how many projects they have", async () => {
         renderApp("/design/log-hours", sarah, ...workHandlers);
         expect(await screen.findByRole("heading", { name: "Good evening, Sarah" })).toBeInTheDocument();
         const active = work.myProjects.filter((p) => p.status === "active").length;
         expect(await screen.findByText(new RegExp(`${active} active projects`))).toBeInTheDocument();
-        expect(screen.getByText(/^Today · /)).toBeInTheDocument();
-        expect(screen.getByText("Overtime")).toBeInTheDocument();
-        // overtime is logged with Log work, like any work
-        expect(screen.queryByRole("button", { name: "Log overtime" })).toBeNull();
-        // the hours balance is on their profile
+        expect(screen.getByText("Your week so far")).toBeInTheDocument();
+        expect(screen.getByText("Your requirements")).toBeInTheDocument();
+        expect(await screen.findByText(work.requirements.items[0].text)).toBeInTheDocument();
+        // today's timeline and overtime are no longer on it; overtime and the hours balance are on their profile
+        expect(screen.queryByText(/^Today · /)).toBeNull();
+        expect(screen.queryByText("Overtime")).toBeNull();
         expect(screen.queryByText("Hours balance")).toBeNull();
     });
 
-    it("says from 1 December that 7h are logged and the break hour is added, 8h in all", async () => {
-        const december = http.get("/api/me/schedule", ({ request }) => HttpResponse.json({
-            ...work.schedule,
-            day: {
-                ...work.schedule.day, date: new URL(request.url).searchParams.get("date"),
-                requiredMinutes: 420, expectedMinutes: 480, paidBreakMinutes: 60, loggedMinutes: 300, insideMinutes: 300, overtimeMinutes: 0, leftMinutes: 120,
-            },
-        }));
-        renderApp("/design/log-hours", sarah, december, ...workHandlers);
-        expect(await screen.findByText(/left to log of your 7h/)).toBeInTheDocument();
-        expect(screen.getByText(/the 1h break is added: 8h in all/)).toBeInTheDocument();
+    it("says so on Home when no requirement is assigned to them", async () => {
+        renderApp("/design/log-hours", sarah, http.get("/api/me/requirements", () => HttpResponse.json({ ...work.requirements, items: [], overdue: 0 })), ...workHandlers);
+        expect(await screen.findByText("You don't have any assigned requirements.")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "See all" })).toBeNull();
+    });
+
+    it("reminds them to log only once their working day is over, and a dismissed alert stays gone", async () => {
+        const nothingToday = http.get("/api/me/work-summary", () => HttpResponse.json({ ...work.summary, todayMinutes: 0 }));
+        // 7 PM in Beirut, after their 9 to 5
+        const first = renderApp("/design/log-hours", sarah, nothingToday, ...workHandlers);
+        await userEvent.click(await screen.findByRole("button", { name: /^Alert/ }));
+        const reminder = (await screen.findByText("Nothing logged today yet.")).closest(".alert-group-item") as HTMLElement;
+        await userEvent.click(within(reminder).getByRole("button", { name: "Dismiss this alert" }));
+        await waitFor(() => expect(screen.queryByText("Nothing logged today yet.")).toBeNull());
+        first.unmount();
+
+        // back on Home later: still gone
+        renderApp("/design/log-hours", sarah, nothingToday, ...workHandlers);
+        await screen.findByText(work.requirements.items[0].text);
+        const alerts = screen.queryByRole("button", { name: /^Alert/ });
+        if (alerts) await userEvent.click(alerts);
+        expect(screen.queryByText("Nothing logged today yet.")).toBeNull();
+    });
+
+    it("doesn't remind them to log before their working day is over", async () => {
+        vi.setSystemTime(new Date("2026-09-28T12:00:00Z"));
+        renderApp("/design/log-hours", sarah, http.get("/api/me/work-summary", () => HttpResponse.json({ ...work.summary, todayMinutes: 0 })), ...workHandlers);
+        await screen.findByText(work.requirements.items[0].text);
+        const alerts = screen.queryByRole("button", { name: /^Alert/ });
+        if (alerts) await userEvent.click(alerts);
+        expect(screen.queryByText("Nothing logged today yet.")).toBeNull();
+    });
+
+    it("lists the days they were short this month, goes back a month, and opens Log work on a day", async () => {
+        renderApp("/design/log-hours", sarah, ...workHandlers);
+        const panel = (await screen.findByText("Days you were short")).closest(".panel") as HTMLElement;
+        expect(await within(panel).findByText("2 days · 9h 00m missing so far, up to yesterday")).toBeInTheDocument();
+        expect(within(panel).getByText("Nothing logged of 7h 00m")).toBeInTheDocument();
+        expect(within(panel).getByRole("button", { name: "Next month" })).toBeDisabled();
+
+        await userEvent.click(within(panel).getByRole("button", { name: "Previous month" }));
+        expect(await within(panel).findByText("Every working day of August 2026 had its hours.")).toBeInTheDocument();
+        await userEvent.click(within(panel).getByRole("button", { name: "Next month" }));
+
+        await userEvent.click(await within(panel).findByRole("button", { name: /^Mon, Sep 21: 5h 00m of 7h 00m logged, 2h 00m short/ }));
+        expect(await logWindow()).toBeInTheDocument();
     });
 
     it("offers New project to an employee given project:create, and opens it on the Projects page", async () => {
@@ -391,14 +427,9 @@ describe("deleting a logged task on the Log work timeline", () => {
         await waitFor(() => expect(body).toMatchObject({ description: "The guest house the client added", outsideScope: true }));
     });
 
-    it("opens Log work from the home page's Add logs, and from a click on its day", async () => {
+    it("opens Log work on a day from a click on its bar in the home page's week", async () => {
         renderApp("/design/log-hours", sarah, ...workHandlers);
-        await userEvent.click(await screen.findByRole("button", { name: "Add logs" }));
-        await userEvent.click(within(await logWindow()).getByRole("button", { name: "Cancel" }));
-        await waitFor(() => expect(screen.queryByRole("dialog", { name: /log work/i })).toBeNull());
-        // the day stays a preview: a click on it opens the same window
-        expect(screen.queryByText(/^Add logs · /)).toBeNull();
-        await userEvent.click(screen.getByTitle("Log work for today"));
+        await userEvent.click(await screen.findByRole("button", { name: /\(today\).*Open its logs/ }));
         expect(await logWindow()).toBeInTheDocument();
     });
 

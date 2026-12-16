@@ -14918,6 +14918,46 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/proton/follow-ups/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonCalendarResponse"];
+                        "text/json": components["schemas"]["ProtonCalendarResponse"];
+                        "text/plain": components["schemas"]["ProtonCalendarResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proton/memories": {
         parameters: {
             query?: never;
@@ -26168,6 +26208,21 @@ export interface components {
             /** Format: int64 */
             projectId: number;
         };
+        ProtonCalendarChangeResponse: {
+            changes: components["schemas"]["ProtonChange"][];
+            /** Format: uuid */
+            id: string;
+            message: null | string;
+            /** Format: date-time */
+            runAt: string;
+            status: components["schemas"]["ProtonActionStatus"];
+            title: string;
+            tool: string;
+        };
+        ProtonCalendarResponse: {
+            commitments: components["schemas"]["ProtonCommitmentResponse"][];
+            scheduled: components["schemas"]["ProtonCalendarChangeResponse"][];
+        };
         ReceiptPersonResponse: {
             /** Format: date-time */
             at?: null | string;
@@ -26512,6 +26567,25 @@ export interface components {
             companyWeek: components["schemas"]["WorkingTimePolicyResponse"];
             day: components["schemas"]["MyScheduleDayResponse"];
             schedule: components["schemas"]["PersonScheduleResponse"];
+        };
+        MyShortDayResponse: {
+            /** Format: int32 */
+            breakMinutes: number;
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            expectedMinutes: number;
+            /** Format: int32 */
+            shortMinutes: number;
+            /** Format: int32 */
+            workedMinutes: number;
+        };
+        MyShortDaysResponse: {
+            applies: boolean;
+            days: components["schemas"]["MyShortDayResponse"][];
+            inProgress: boolean;
+            /** Format: date */
+            month: string;
         };
         MySiteResponse: {
             /** Format: date-time */

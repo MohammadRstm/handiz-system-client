@@ -103,6 +103,15 @@ export function useMyOvertime(month: string, userId: number | null = null) {
     });
 }
 
+/** Their working days in a month (YYYY-MM) short of their required hours, oldest first; up to yesterday while it runs. */
+export function useMyShortDays(month: string) {
+    return useQuery({
+        queryKey: [...keys.work.hours, "short-days", month],
+        queryFn: async () => (await http.get<Schemas["MyShortDaysResponse"]>("/me/short-days", { params: { month } })).data,
+        placeholderData: keepPreviousData,
+    });
+}
+
 /** Their hours balance, month by month: what each month asked for and what was covered. */
 export function useMyHours(enabled = true) {
     return useQuery({

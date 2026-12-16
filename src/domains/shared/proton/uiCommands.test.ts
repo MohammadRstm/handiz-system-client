@@ -271,6 +271,20 @@ describe("Proton opening forms and windows", () => {
         expect(stepOf(command({ type: "open_page", page: "my_pay", domain: "design" }), designer, "design")).toBeNull();
     });
 
+    it("opens the person's own Calendar, on the month asked for, for employees, admins and super admins", () => {
+        const designer = permissionsOf(personas.designEmployee);
+        const calendar = (p: typeof designer, domain: string, fields: Record<string, unknown> = {}) =>
+            stepOf(command({ type: "open_page", page: "calendar", domain, ...fields }), p, domain as "design" | "execution");
+        expect(calendar(designer, "design")).toMatchObject({ path: "/design/calendar" });
+        expect(calendar(designAdmin, "design", { year: 2027, month: 2 })).toMatchObject({ path: "/design/calendar?month=2027-02" });
+        expect(calendar(superAdmin, "execution", { year: 2026, month: 12 })).toMatchObject({ path: "/execution/calendar?month=2026-12" });
+        // a month needs its year, and nothing else is taken
+        expect(calendar(designer, "design", { month: 2 })).toMatchObject({ path: "/design/calendar" });
+        expect(calendar(designer, "design", { year: "2027&x=1", month: 2 })).toMatchObject({ path: "/design/calendar" });
+        // an admin has no Calendar in a business they don't see
+        expect(calendar(designAdmin, "execution")).toBeNull();
+    });
+
     it("opens the Website area for those who may enter it", () => {
         const webEditor = permissionsOf(personas.websiteAdmin);
         expect(stepOf(command({ type: "open_page", page: "website_projects" }), superAdmin, "design")).toMatchObject({ path: "/website/projects" });

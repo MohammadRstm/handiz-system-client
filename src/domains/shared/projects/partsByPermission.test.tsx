@@ -45,7 +45,7 @@ describe("the projects list, by permission", () => {
         renderApp("/design/projects", sarah, ...projectHandlers);
         expect(await screen.findByRole("heading", { name: "Projects" })).toBeInTheDocument();
         const row = (await screen.findByText("Haddad Holdings HQ fit-out")).closest("tr") as HTMLElement;
-        // their own week and today are on Log hours
+        // their own week is on Home
         expect(screen.queryByRole("heading", { name: /^Good / })).toBeNull();
         expect(screen.getByRole("columnheader", { name: "Progress" })).toBeInTheDocument();
         for (const name of ["Revenue", "Hours", "Activity", "Team"]) expect(screen.queryByRole("columnheader", { name })).toBeNull();

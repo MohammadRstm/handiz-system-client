@@ -52,7 +52,7 @@ const PAGE_SIZE = 50;
  * The projects page, for everyone, its parts by permission: the table of the business's projects (the prototype's
  * P.AdminProjects), with its money, hours and activity for whoever may see them. Execution people who record on sites
  * without overseeing them are greeted and get the cards of their sites instead. A Design employee's own week, today
- * and overtime are on their Log hours page.
+ * and overtime are on their Home page and profile.
  */
 export default function ProjectsPage() {
     const domain = useDomain();

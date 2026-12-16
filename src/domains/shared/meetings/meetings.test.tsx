@@ -3,11 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Schemas } from "@/api/types";
+import { P } from "@/app/permissions/codes";
 import { fixtures, projectHandlers } from "@/test/fixtures";
 import { companyHandlers } from "@/test/fixtures/company";
 import { overviewHandlers } from "@/test/fixtures/overview";
 import { settings } from "@/test/fixtures/settings";
-import { personas } from "@/test/personas";
+import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 
 type Row = Schemas["EmployeeSummaryResponse"];
@@ -256,6 +257,108 @@ describe("The calendar", () => {
 
         await userEvent.click(screen.getByRole("button", { name: "Today" }));
         expect(await screen.findByText("September 2026")).toBeInTheDocument();
+    });
+
+    describe("with Proton", () => {
+        type Commitment = Schemas["ProtonCommitmentResponse"];
+        type Change = Schemas["ProtonCalendarChangeResponse"];
+        const fitOut = { type: "project" as const, id: 1, name: "Haddad Holdings HQ fit-out", domain: "design" };
+        const commitment = (fields: Partial<Commitment> & Pick<Commitment, "id" | "kind" | "text" | "dueAt">): Commitment => ({
+            overdue: false, status: "open", createdAt: "2026-09-20T07:00:00Z", project: null, client: null, person: null, ...fields,
+        });
+        // Thursday 1 October, 10 AM in Beirut: still to come
+        const reminder = commitment({ id: 11, kind: "reminder", text: "Call the plasterer", dueAt: "2026-10-01T07:00:00Z" });
+        // Tuesday 29 September at noon: past its time and still open
+        const promise = commitment({ id: 12, kind: "promise", text: "Send the lighting plan", dueAt: "2026-09-29T09:00:00Z", overdue: true, project: fitOut });
+        const dropped = commitment({ id: 13, kind: "waiting_on", text: "The client's tile choice", dueAt: "2026-09-28T08:00:00Z", status: "dropped" });
+        const hold: Change = {
+            id: "6f1c2b9e-0d4a-4c1e-9a77-2f5b8c3d1e01", tool: "change_project_status", title: "Put Haddad Holdings HQ fit-out on hold",
+            changes: [{ label: "Status", before: "Active", after: "On hold" }], runAt: "2026-10-02T05:00:00Z", status: "scheduled", message: null,
+        };
+        const missed: Change = {
+            id: "6f1c2b9e-0d4a-4c1e-9a77-2f5b8c3d1e02", tool: "change_project_status", title: "Complete Villa Mansour",
+            changes: [{ label: "Status", before: "Active", after: "Completed" }], runAt: "2026-09-25T06:00:00Z", status: "failed",
+            message: "The project has unpaid invoices.",
+        };
+        const followUps = (asked: URLSearchParams[] = []) =>
+            http.get("/api/proton/follow-ups/calendar", ({ request }) => {
+                asked.push(new URL(request.url).searchParams);
+                return HttpResponse.json({ commitments: [reminder, promise, dropped], scheduled: [hold, missed] });
+            });
+
+        it("puts the person's follow-ups on their days among the meetings, greyed once over, and closes or cancels one", async () => {
+            const asked: URLSearchParams[] = [];
+            const closed: unknown[] = [];
+            const cancelled: string[] = [];
+            renderApp("/design/calendar", personas.designEmployee,
+                http.get("/api/meetings", () => HttpResponse.json([invited])),
+                followUps(asked),
+                http.post("/api/proton/commitments/:id/close", async ({ params, request }) => {
+                    closed.push({ id: Number(params.id), ...(await request.json() as object) });
+                    return HttpResponse.json({ ...reminder, status: "done" });
+                }),
+                http.post("/api/proton/scheduled/:id/cancel", ({ params }) => {
+                    cancelled.push(String(params.id));
+                    return HttpResponse.json({ cancelled: true });
+                }),
+                ...projectHandlers);
+            expect(await screen.findByText("The meetings you can see in Design and what Proton keeps track of for you, a month at a time")).toBeInTheDocument();
+            expect(await screen.findByText("0 meetings and 3 follow-ups in September")).toBeInTheDocument();
+            // the same days as the meetings: the whole grid
+            expect(asked.some((q) => q.get("from") === "2026-08-31" && q.get("to") === "2026-10-04")).toBe(true);
+
+            const late = within(screen.getByRole("group", { name: "Tuesday, September 29, 2026" })).getByRole("button", { name: /Send the lighting plan.*Open, past its time/ });
+            expect(late).toHaveClass("late");
+            expect(late).not.toHaveClass("closed");
+            expect(within(screen.getByRole("group", { name: "Monday, September 28, 2026" })).getByRole("button", { name: /The client's tile choice.*Dropped/ })).toHaveClass("closed");
+
+            // one that is over only shows what became of it
+            await userEvent.click(within(screen.getByRole("group", { name: "Friday, September 25, 2026" })).getByRole("button", { name: /Complete Villa Mansour/ }));
+            let details = await screen.findByRole("dialog", { name: "Complete Villa Mansour" });
+            expect(within(details).getByText("Not done")).toBeInTheDocument();
+            expect(within(details).getByText("The project has unpaid invoices.")).toBeInTheDocument();
+            expect(within(details).queryByRole("button", { name: "Cancel the change" })).not.toBeInTheDocument();
+            await userEvent.click(within(details).getAllByRole("button", { name: "Close" }).at(-1)!);
+
+            // an open one is marked done from its details
+            await userEvent.click(within(screen.getByRole("group", { name: "Thursday, October 1, 2026" })).getByRole("button", { name: /Call the plasterer/ }));
+            details = await screen.findByRole("dialog", { name: "Reminder" });
+            expect(within(details).getByText("Open")).toBeInTheDocument();
+            await userEvent.click(within(details).getByRole("button", { name: "Mark done" }));
+            await waitFor(() => expect(closed).toEqual([{ id: 11, done: true }]));
+            expect(await screen.findByText("Marked done")).toBeInTheDocument();
+            await waitFor(() => expect(screen.queryByRole("dialog", { name: "Reminder" })).not.toBeInTheDocument());
+
+            // a change waiting for its time can be cancelled
+            await userEvent.click(within(screen.getByRole("group", { name: "Friday, October 2, 2026" })).getByRole("button", { name: /Put Haddad Holdings HQ fit-out on hold/ }));
+            details = await screen.findByRole("dialog", { name: "Put Haddad Holdings HQ fit-out on hold" });
+            expect(details).toHaveTextContent("StatusActive → On hold");
+            expect(within(details).getByText("Waiting for its time")).toBeInTheDocument();
+            await userEvent.click(within(details).getByRole("button", { name: "Cancel the change" }));
+            await waitFor(() => expect(cancelled).toEqual([hold.id]));
+            expect(await screen.findByText("Change cancelled")).toBeInTheDocument();
+        });
+
+        it("is admins' page too, with what Proton keeps track of for them", async () => {
+            renderApp("/design/calendar", personas.designAdmin,
+                http.get("/api/meetings", () => HttpResponse.json([])),
+                followUps(),
+                ...projectHandlers);
+            expect(await screen.findByRole("heading", { name: "Calendar" })).toBeInTheDocument();
+            expect(await screen.findByText("0 meetings and 3 follow-ups in September")).toBeInTheDocument();
+            expect(within(screen.getByRole("group", { name: "Tuesday, September 29, 2026" })).getByRole("button", { name: /Send the lighting plan/ })).toBeInTheDocument();
+        });
+
+        it("isn't asked for by someone who doesn't use Proton", async () => {
+            const asked: URLSearchParams[] = [];
+            renderApp("/design/calendar", withPermissions(personas.designEmployee, { revoke: [P.PROTON_USE] }),
+                http.get("/api/meetings", () => HttpResponse.json([invited])),
+                followUps(asked),
+                ...projectHandlers);
+            expect(await screen.findByText("The meetings you can see in Design, a month at a time")).toBeInTheDocument();
+            expect(await screen.findByText("0 meetings in September")).toBeInTheDocument();
+            expect(asked).toEqual([]);
+        });
     });
 
     it("is site staff's too, for the meetings of Execution", async () => {

@@ -36,6 +36,7 @@ export const icons = {
   // two chevrons: show more of a list
   chevronsDown: '<path d="M7 6.8 12 11.8l5-5"/><path d="M7 12.4 12 17.4l5-5"/>',
   dots: '<circle class="f" cx="6" cy="12" r="1.5"/><circle class="f" cx="12" cy="12" r="1.5"/><circle class="f" cx="18" cy="12" r="1.5"/>',
+  dotsV: '<circle class="f" cx="12" cy="6" r="1.5"/><circle class="f" cx="12" cy="12" r="1.5"/><circle class="f" cx="12" cy="18" r="1.5"/>',
   filter: '<path d="M4.2 5.8h15.6l-6 7.2v5.4l-3.6-1.9v-3.5z"/>',
   arrowUp: '<path d="M12 19V5.6"/><path d="M6.6 11 12 5.6 17.4 11"/>',
   arrowDown: '<path d="M12 5v13.4"/><path d="M6.6 13 12 18.4 17.4 13"/>',

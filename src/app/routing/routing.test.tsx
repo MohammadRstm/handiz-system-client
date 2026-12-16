@@ -22,16 +22,16 @@ describe("the route table", () => {
 
     it("builds each persona's sidebar from what they may open", () => {
         expect(navLabels(personas.designAdmin, "design"))
-            .toEqual(["Overview", "Projects", "Clients", "Employees", "Activity", "Reports", "Settings"]);
+            .toEqual(["Overview", "Projects", "Clients", "Employees", "Calendar", "Activity", "Reports", "Settings"]);
         // Execution runs on site, not on a clock: no Employees list, Activity or Reports.
         expect(navLabels(personas.executionAdmin, "execution"))
-            .toEqual(["Dashboard", "Projects", "Clients", "Daily logs", "Settings"]);
+            .toEqual(["Dashboard", "Projects", "Clients", "Daily logs", "Calendar", "Settings"]);
         // everyone has Settings: the theme and Contact the developer
-        expect(navLabels(personas.designEmployee, "design")).toEqual(["Log hours", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Profile", "Settings"]);
+        expect(navLabels(personas.designEmployee, "design")).toEqual(["Home", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Profile", "Settings"]);
         // site staff: what happens on their sites, the sites themselves, and the meetings they can see
         expect(navLabels(personas.executionEmployee, "execution")).toEqual(["Daily log", "My sites", "Calendar", "Profile", "Settings"]);
         expect(navLabels(personas.superAdmin, "execution"))
-            .toEqual(["Dashboard", "Pocket money", "Projects", "Clients", "Daily logs", "Financials", "Settings"]);
+            .toEqual(["Dashboard", "Pocket money", "Projects", "Clients", "Daily logs", "Financials", "Calendar", "Settings"]);
         expect(companyNav(permissionsOf(personas.superAdmin)).map((i) => i.label))
             .toEqual(["Overview", "Calendar", "Reports", "Expenses", "Salaries", "Project pay", "Schedules", "Time off", "Proton", "Higgsfield", "Settings"]);
         expect(companyNav(permissionsOf(personas.designAdmin))).toEqual([]);
@@ -66,7 +66,7 @@ describe("the route table", () => {
 
     it("lists the BOQs page for whoever writes BOQ drafts but doesn't manage the pricing, in their own business", () => {
         const designAuthor = withPermissions(personas.designEmployee, { grant: [P.BOQ_CREATE] });
-        expect(navLabels(designAuthor, "design")).toEqual(["Log hours", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "BOQs", "Profile", "Settings"]);
+        expect(navLabels(designAuthor, "design")).toEqual(["Home", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "BOQs", "Profile", "Settings"]);
         // boq:create no longer opens Execution
         expect(permissionsOf(designAuthor).canSeeDomain("execution")).toBe(false);
         expect(navLabels(withPermissions(personas.executionEmployee, { grant: [P.BOQ_CREATE] }), "execution")).toEqual(["Daily log", "My sites", "Calendar", "BOQs", "Profile", "Settings"]);
@@ -89,7 +89,7 @@ describe("the route table", () => {
         expect(navLabels(noActivity, "design")).not.toContain("Activity");
         // an employee given activity:view gets the page, and loses it again when it is taken back
         const watcher = withPermissions(personas.designEmployee, { grant: [P.ACTIVITY_VIEW] });
-        expect(navLabels(watcher, "design")).toEqual(["Log hours", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Activity", "Profile", "Settings"]);
+        expect(navLabels(watcher, "design")).toEqual(["Home", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Activity", "Profile", "Settings"]);
         expect(navLabels(withPermissions(watcher, { revoke: [P.ACTIVITY_VIEW] }), "design")).not.toContain("Activity");
         expect(navLabels(withPermissions(personas.executionEmployee, { grant: [P.ACTIVITY_VIEW] }), "execution")).not.toContain("Activity");
     });
@@ -97,7 +97,7 @@ describe("the route table", () => {
     it("gives an employee each admin page as soon as a permission opens it, and takes it away again", () => {
         const employee = personas.designEmployee;
         const plus = (...grant: (typeof P)[keyof typeof P][]) => navLabels(withPermissions(employee, { grant }), "design");
-        expect(plus(P.REPORT_VIEW)).toEqual(["Log hours", "Overview", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Reports", "Profile", "Settings"]);
+        expect(plus(P.REPORT_VIEW)).toEqual(["Home", "Overview", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Reports", "Profile", "Settings"]);
         expect(plus(P.CLIENT_VIEW)).toContain("Clients");
         expect(plus(P.FINANCIAL_VIEW)).toContain("Financials");
         // the Employees list, with everyone's hours once they may see them
@@ -108,7 +108,7 @@ describe("the route table", () => {
         // with everything, the admin's pages and their own
         const all = withPermissions(employee, { grant: Object.values(P) });
         expect(navLabels(all, "design")).toEqual(
-            ["Log hours", "Overview", "Projects", "Clients", "Employees", "Financials", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Activity", "Reports", "Profile", "Settings"]);
+            ["Home", "Overview", "Projects", "Clients", "Employees", "Financials", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Activity", "Reports", "Profile", "Settings"]);
         expect(navLabels(withPermissions(all, { revoke: [P.FINANCIAL_VIEW, P.CLIENT_VIEW] }), "design")).not.toContain("Clients");
     });
 
@@ -198,7 +198,9 @@ describe("the guards", () => {
         // employees never see their own pay
         expect(within(nav).queryByText("My pay")).not.toBeInTheDocument();
         expect(within(nav).queryByText("Financials")).not.toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Home" })).not.toBeInTheDocument();
+        // their start page is called Home in the list; the launcher's Home below it is for whoever has several areas
+        expect(within(nav).getByRole("button", { name: "Home" })).toBeInTheDocument();
+        expect(screen.getAllByRole("button", { name: "Home" }).filter((b) => !nav.contains(b))).toEqual([]);
     });
 
     it("keeps Home at the bottom of the sidebar for whoever has several areas, and it opens the start screen", async () => {
