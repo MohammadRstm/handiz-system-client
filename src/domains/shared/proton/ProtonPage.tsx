@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { errorMessage } from "@/api/errors";
 import { useArea } from "@/app/shell/useArea";
 import Icon from "@/shared/icons/Icon";
 import { relTime } from "@/shared/format/time";
 import { cx } from "@/shared/utils/cx";
 import { STILL_LOOKING_AFTER_MS } from "./blob/protonMood";
+import ProtonChanges from "./ProtonChanges";
 import ProtonComposer from "./ProtonComposer";
+import ProtonFollowUps from "./ProtonFollowUps";
 import ProtonThread from "./ProtonThread";
 import ProtonVoiceBar from "./ProtonVoiceBar";
 import { useDeleteChat, useProtonChats, useRenameChat } from "./protonApi";
@@ -27,6 +29,11 @@ export default function ProtonPage() {
     const areaKey = assistantAreaOf(area);
     const input = useRef<HTMLTextAreaElement>(null);
     const [listOpen, setListOpen] = useState(false);
+    // a follow-up's notification opens what Proton keeps track of, in place of the chat
+    const [params, setParams] = useSearchParams();
+    const followUps = params.get("view") === "follow-ups";
+    // what Proton changed for the person, each with Undo where a card can put it back
+    const changes = params.get("view") === "changes";
     const [problem, setProblem] = useState<string | null>(null);
     const current = proton.chat.conversationId;
     const stillLooking = useStillLooking(proton.askedAt);
@@ -70,15 +77,17 @@ export default function ProtonPage() {
             {/* the page's heading for screen readers: the chat itself fills the screen */}
             <h1 className="sr-only">Proton</h1>
             <aside className={cx("proton-page-list", listOpen && "open")} aria-label="Your chats with Proton">
-                <ChatList current={current} onPick={pick} onNew={startNew} />
+                <ChatList current={current} onPick={pick} onNew={startNew} onChanges={() => { setListOpen(false); setParams({ view: "changes" }); }} />
             </aside>
             <section className="proton-page-chat" aria-label="Proton">
                 <ChatHead current={current} onList={() => setListOpen((o) => !o)} onDeleted={startNew} />
                 <div className="proton-page-body proton-scroll">
                     <div className="proton-page-column">
                         {problem && <div className="banner attn" role="alert">{problem}</div>}
-                        <ProtonThread wide chat={proton.chat} conversation={conversation} linkOf={linkOf} draft={proton.draft?.text ?? null}
-                            status={proton.status} stillLooking={stillLooking} />
+                        {followUps ? <ProtonFollowUps onBack={() => setParams({}, { replace: true })} />
+                            : changes ? <ProtonChanges onBack={() => setParams({}, { replace: true })} />
+                            : <ProtonThread wide chat={proton.chat} conversation={conversation} linkOf={linkOf} draft={proton.draft?.text ?? null}
+                            status={proton.status} stillLooking={stillLooking} />}
                     </div>
                 </div>
                 <div className="proton-page-foot">
@@ -110,7 +119,9 @@ function useStillLooking(askedAt: number | null) {
     return askedAt != null && now - askedAt >= STILL_LOOKING_AFTER_MS;
 }
 
-function ChatList({ current, onPick, onNew }: { current: string | null; onPick: (id: string) => void; onNew: () => void }) {
+type ChatListProps = { current: string | null; onPick: (id: string) => void; onNew: () => void; onChanges: () => void };
+
+function ChatList({ current, onPick, onNew, onChanges }: ChatListProps) {
     const [search, setSearch] = useState("");
     const chats = useProtonChats(search.trim());
     const items = chats.data?.items ?? [];
@@ -120,6 +131,7 @@ function ChatList({ current, onPick, onNew }: { current: string | null; onPick: 
                 <button className="btn btn-primary btn-sm" onClick={onNew}><Icon name="plus" /> New chat</button>
                 <input className="input" type="search" placeholder="Search chats" aria-label="Search chats" value={search}
                     onChange={(e) => setSearch(e.target.value)} />
+                <button className="btn btn-quiet btn-sm" onClick={onChanges}><Icon name="refresh" /> What I changed</button>
             </div>
             <nav className="proton-page-chats">
                 {chats.isError && <p className="muted proton-page-empty">Your chats couldn't be loaded.</p>}

@@ -131,6 +131,21 @@ export function useSavePost(id: number | null) {
     });
 }
 
+/**
+ * Sets Instagram's AI label on a post (social:manage): on, off, or null to leave it to the media (on while any picture
+ * was made with AI). A scheduled post changed by someone who doesn't publish waits for approval again.
+ */
+export function useSetAiLabel(id: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (on: boolean | null) => (await http.put<SocialPost>(`${POSTS}/${id}/ai-label`, { on })).data,
+        onSuccess: (post) => changed(queryClient, post),
+    });
+}
+
+/** Whether the saved post goes to Instagram, the only platform with an AI label. */
+export const goesToInstagram = (post: Pick<SocialPost, "targets">) => post.targets.some((t) => t.platform === "instagram");
+
 /** Removes a draft or a failed post (social:manage). */
 export function useDeletePost(id: number) {
     const queryClient = useQueryClient();

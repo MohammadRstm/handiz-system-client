@@ -4,7 +4,7 @@ import { keys, useInvalidate } from "@/api/keys";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
 import { plural } from "@/shared/format/labels";
 import Icon from "@/shared/icons/Icon";
-import { planActive, useCurrentPlanRun, useStopPlanRun, type PlanRun, type PlanRunCampaign } from "./planApi";
+import { mediaText, planActive, useCurrentPlanRun, useStopPlanRun, type PlanRun, type PlanRunCampaign } from "./planApi";
 
 const HIDDEN_KEY = "hourline.social.planRun.hidden";
 
@@ -96,6 +96,7 @@ export default function PlanStrip() {
             <Icon name={run.status === "done" ? "checkCircle" : "alert"} />
             <div className="grow" style={{ display: "grid", gap: 4 }}>
                 <div>{outcome(run)}</div>
+                {details && mediaText(run) && <div className="muted">{mediaText(run)}</div>}
                 {details && (
                     <ul className="stack" style={{ gap: 6, listStyle: "none", margin: 0, padding: 0 }} aria-label="Each campaign">
                         {run.campaigns.map((c) => (

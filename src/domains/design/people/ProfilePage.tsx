@@ -48,6 +48,7 @@ import PersonActions from "./PersonActions";
 import { useEmployee, useLabourCost, usePayHistory, usePersonEntries, usePersonHours, usePersonWorkSummary } from "./peopleWorkApi";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
+import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 
 type Extra = {
     online?: boolean; lastSeenAt?: string | null; joinedOn?: string | null; leftOn?: string | null; status?: string; role?: string; isJoker?: boolean;
@@ -105,7 +106,8 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
         if (params.has("edit")) { params.delete("edit"); setParams(params, { replace: true }); }
     };
     const [permissionsOpen, setPermissionsOpen] = useState(false);
-    const [viewingMine, setViewingMine] = useState(false);
+    // one's own permissions have their own link (?access=1), so Proton or a shared link can open them
+    const [accessLinked, setViewingMine] = useUrlFlag("access");
     const name = fullNameOf(person);
     const first = name.split(" ")[0];
     const execution = person.domain === "execution";
@@ -116,6 +118,7 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
     // an admin can reach their own profile here too; the API lets nobody message themselves or change their own permissions
     const me = useCurrentUser();
     const own = person.id === me.id;
+    const viewingMine = accessLinked && (self || own);
 
     async function exportTimesheet() {
         const { today } = companyNow();

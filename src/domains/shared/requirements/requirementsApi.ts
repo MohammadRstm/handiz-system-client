@@ -25,6 +25,20 @@ export function useMyRequirements() {
     });
 }
 
+export type HandedOut = Schemas["HandedOutResponse"];
+export type HandedOutItem = HandedOut["items"][number];
+
+/**
+ * The work the person handed out in one business: the requirements they added for others, late first, then due soon,
+ * the rest open, then what was done in the last two weeks. The API orders and counts them.
+ */
+export function useHandedOut(domain: string) {
+    return useQuery({
+        queryKey: keys.requirements.handedOut(domain),
+        queryFn: async () => (await http.get<HandedOut>("/me/handed-out", { params: { domain } })).data,
+    });
+}
+
 /** Adding, editing, ticking or removing a requirement moves the project's progress too. */
 function useRequirementChange<T>(projectId: number, request: (arg: T) => Promise<unknown>) {
     const invalidate = useInvalidate();

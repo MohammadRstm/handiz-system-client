@@ -169,6 +169,30 @@ describe("Overview", () => {
         expect(await screen.findByRole("heading", { name: "Not logged this week" })).toBeInTheDocument();
     });
 
+    it("opens the workload: who is overloaded and who has room", async () => {
+        const workload = {
+            domain: "design", today: "2026-09-30", hoursFrom: "2026-09-03", hoursTo: "2026-09-30", aheadTo: "2026-10-13",
+            counts: { overloaded: 0, busy: 0, steady: 0, hasRoom: 0 }, people: [], basis: { method: "Stated rules.", assumptions: [], leftOut: [] },
+        };
+        renderApp("/design/overview", personas.designAdmin,
+            http.get("/api/teams", () => HttpResponse.json([])),
+            http.get("/api/reports/workload/design", () => HttpResponse.json(workload)),
+            ...overviewHandlers);
+        await userEvent.click(await screen.findByRole("button", { name: "Workload" }));
+        await waitFor(() => expect(window.location.pathname).toBe("/design/overview/workload"));
+        expect(await screen.findByRole("heading", { name: "Workload" })).toBeInTheDocument();
+    });
+
+    it("opens the work handed out, for those who hand out requirements", async () => {
+        const handedOut = { today: "2026-09-30", days: 14, items: [], open: 0, overdue: 0, dueSoon: 0, done: 0, projects: 0 };
+        renderApp("/design/overview", personas.designAdmin,
+            http.get("/api/me/handed-out", () => HttpResponse.json(handedOut)),
+            ...overviewHandlers);
+        await userEvent.click(await screen.findByRole("button", { name: "Handed out" }));
+        await waitFor(() => expect(window.location.pathname).toBe("/design/overview/handed-out"));
+        expect(await screen.findByRole("heading", { name: "Handed out" })).toBeInTheDocument();
+    });
+
     it("needs report:view", async () => {
         renderApp("/design/overview", withPermissions(nadia, { revoke: [P.REPORT_VIEW] }), ...overviewHandlers);
         expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument();

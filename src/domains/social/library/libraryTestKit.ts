@@ -10,7 +10,7 @@ export const assetOf = (id: number, name: string, change: Partial<SocialAsset> =
     id, kind: "photo", durationSeconds: null, status: "ready", failureNote: null, source: "upload", name, width: 1200, height: 800,
     originalBytes: 2_500_000, storedBytes: 400_000, hasOriginal: false, note: null, credit: null,
     uploadedBy: { id: 7, name: "Maya" }, createdAt: "2026-12-01T09:00:00Z", deletesOn: "2027-03-03",
-    inUse: false, thumbnailUrl: `/api/content-store/thumbnails/${id}`,
+    inUse: false, thumbnailUrl: `/api/content-store/thumbnails/${id}`, madeFrom: null,
     ...change,
 });
 

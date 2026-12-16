@@ -43,6 +43,7 @@ import {
     ProjectRoute,
     ProjectsPage,
     ProtonBudgetPage,
+    HiggsfieldBudgetPage,
     ReportsPage,
     SalariesPage,
     SchedulesPage,
@@ -76,6 +77,8 @@ import {
     WebsiteSettingsPage,
     WebsiteSitePage,
     WebsiteStaffPage,
+    WorkloadPage,
+    HandedOutPage,
 } from "./pages";
 import MovedWebsite from "./MovedWebsite";
 
@@ -155,6 +158,18 @@ export const domainRoutes: DomainRoute[] = [
         path: "overview/not-logging",
         navKey: "overview",
         admin: { element: <NotLoggingPage />, access: designOnly(all(P.REPORT_VIEW)) },
+    },
+    {
+        // who is overloaded and who has room, by the API's rules, reached from the Overview (Execution's Dashboard)
+        path: "overview/workload",
+        navKey: "overview",
+        admin: { element: <WorkloadPage />, access: all(P.REPORT_VIEW) },
+    },
+    {
+        // the requirements the person added and gave to someone, late first, reached from the Overview (Execution's Dashboard)
+        path: "overview/handed-out",
+        navKey: "overview",
+        admin: { element: <HandedOutPage />, access: all(P.REQUIREMENT_MANAGE) },
     },
     {
         // money set aside from sites by hand, paid back to sites that run short
@@ -315,6 +330,7 @@ export const companyRoutes: CompanyRoute[] = [
     { path: "website", element: <MovedWebsite />, access: () => true },
     // the assistant's cost and budget: super admins only, everyone else sees just their question allowance
     { path: "proton", nav: { label: "Proton", icon: "compass", section: "workspace" }, element: <ProtonBudgetPage />, access: (p) => p.has(P.PROTON_BUDGET_MANAGE) },
+    { path: "higgsfield", nav: { label: "Higgsfield", icon: "palette", section: "workspace" }, element: <HiggsfieldBudgetPage />, access: (p) => p.has(P.HIGGSFIELD_BUDGET_MANAGE) },
     // the company's own settings and each business's, for whoever reaches the company area
     { path: "settings", nav: { label: "Settings", icon: "settings", section: "workspace" }, element: <CompanySettingsPage />, access: (p) => p.has(P.COMPANY_VIEW) },
     { path: "profile", element: <CompanyProfilePage />, access: () => true },

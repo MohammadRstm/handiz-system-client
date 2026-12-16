@@ -45,6 +45,91 @@ describe("Proton's UI commands", () => {
         expect(stepOf(command({ type: "refresh" }), designAdmin, "design")).toEqual({ kind: "refresh" });
     });
 
+    it("open the pages added for a super admin, each by its own route's access", () => {
+        const go = (fields: Record<string, unknown>, who = superAdmin, current: "design" | null = null) => stepOf(command({ type: "open_page", ...fields }), who, current);
+        expect(go({ page: "not_logging", domain: "design" }, superAdmin, "design")).toMatchObject({ path: "/design/overview/not-logging" });
+        expect(go({ page: "handed_out", domain: "design" }, superAdmin, "design")).toMatchObject({ path: "/design/overview/handed-out" });
+        expect(go({ page: "proton_changes", domain: "design" }, superAdmin, "design")).toMatchObject({ path: "/design/assistant?view=changes" });
+        expect(go({ page: "reports", domain: "design", tab: "money" }, superAdmin, "design")).toMatchObject({ path: "/design/reports?tab=money" });
+        expect(go({ page: "time_off" })).toMatchObject({ path: "/company/time-off" });
+        expect(go({ page: "my_advances", domain: "design" })).toMatchObject({ path: "/design/advances" });
+        expect(go({ page: "assistant", domain: "design" })).toMatchObject({ path: "/design/assistant" });
+        expect(go({ page: "change_password" })).toMatchObject({ path: "/change-password" });
+        expect(go({ page: "website_settings" })).toMatchObject({ path: "/website/settings" });
+        expect(go({ page: "talent_staff" })).toMatchObject({ path: "/talent/staff" });
+        expect(go({ page: "talent_settings" })).toMatchObject({ path: "/talent/settings" });
+        expect(go({ page: "talent_jobs", id: 7 })).toMatchObject({ path: "/talent/jobs/7" });
+        // the company's reports and calendar, on the period asked for
+        expect(go({ page: "company_reports", tab: "annual", year: 2025 })).toMatchObject({ path: "/company/reports?kind=annual&year=2025" });
+        expect(go({ page: "company_reports", year: 2026, month: 3 })).toMatchObject({ path: "/company/reports?year=2026&month=2026-03" });
+        expect(go({ page: "company_calendar", year: 2026, month: 11 })).toMatchObject({ path: "/company/calendar?month=2026-11" });
+        expect(go({ page: "company_calendar", day: "2026-11-04" })).toMatchObject({ path: "/company/calendar?month=2026-11&day=2026-11-04" });
+        expect(go({ page: "company_calendar", year: 2025 })).toMatchObject({ path: "/company/calendar?year=2025" });
+        // a period that isn't one is left out, never passed through
+        expect(go({ page: "company_calendar", day: "2026-11-04&x=1", year: "2026" })).toMatchObject({ path: "/company/calendar" });
+        // the company's own pages stay closed to a Design admin
+        expect(go({ page: "company_reports" }, designAdmin, "design")).toBeNull();
+        expect(go({ page: "time_off" }, designAdmin, "design")).toBeNull();
+    });
+
+    it("open the tabs, topics and sections a page has, and none it doesn't", () => {
+        const go = (fields: Record<string, unknown>, who = superAdmin, current: "design" | "execution" | null = null) => stepOf(command(fields), who, current);
+        expect(go({ type: "open_page", page: "social_analytics", tab: "audience" })).toMatchObject({ path: "/social/analytics/audience" });
+        expect(go({ type: "open_page", page: "social_analytics", tab: "overview" })).toMatchObject({ path: "/social/analytics" });
+        expect(go({ type: "open_page", page: "pocket", domain: "execution", tab: "transactions" }, superAdmin, "execution")).toMatchObject({ path: "/execution/pocket?tab=transactions" });
+        expect(go({ type: "open_page", page: "help", domain: "design", helpTopic: "money" }, superAdmin, "design")).toMatchObject({ path: "/design/help?topic=money" });
+        expect(go({ type: "open_page", page: "help", domain: "design", helpTopic: "../x" }, superAdmin, "design")).toMatchObject({ path: "/design/help" });
+        expect(go({ type: "open_project", id: 4, domain: "design", section: "boa" }, superAdmin, "design")).toMatchObject({ path: "/design/projects/4?tab=boa" });
+        expect(go({ type: "open_surface", surface: "company_overview_tab", companyTab: "meetings" })).toMatchObject({ path: "/company/overview?tab=meetings" });
+        expect(go({ type: "open_surface", surface: "company_overview_tab", companyTab: "forecast" })).toMatchObject({ path: "/company/overview?tab=forecast" });
+        expect(go({ type: "open_surface", surface: "company_overview_tab", companyTab: "pipeline" })).toMatchObject({ path: "/company/overview?tab=pipeline" });
+        // settings: in a business its own; outside one the company's, on the business asked for; media in the Social media area
+        expect(go({ type: "open_surface", surface: "settings_section", domain: "design", settingsSection: "types" }, superAdmin, "design"))
+            .toMatchObject({ path: "/design/settings?section=types" });
+        expect(go({ type: "open_surface", surface: "settings_section", domain: "execution", settingsSection: "finance" }))
+            .toMatchObject({ path: "/company/settings?section=finance&domain=execution" });
+        expect(go({ type: "open_surface", surface: "settings_section", domain: "social", settingsSection: "media" }))
+            .toMatchObject({ path: "/social/settings?section=media" });
+        expect(go({ type: "open_surface", surface: "settings_section", domain: "design", settingsSection: "x" }, superAdmin, "design")).toBeNull();
+        expect(go({ type: "open_surface", surface: "settings_section", domain: "social", settingsSection: "media" }, designAdmin, "design")).toBeNull();
+    });
+
+    it("open one notification through the notifications page's own link", () => {
+        expect(stepOf(command({ type: "open_page", page: "notifications", domain: "design", itemId: 275 }), superAdmin, "design"))
+            .toMatchObject({ kind: "go", path: "/design/notifications?open=275" });
+        expect(stepOf(command({ type: "open_page", page: "notifications", domain: "design", itemId: "275" }), superAdmin, "design"))
+            .toMatchObject({ kind: "go", path: "/design/notifications" });
+    });
+
+    it("open a project's windows on their own links, and the new post form in the Social media area", () => {
+        const go = (fields: Record<string, unknown>, who = superAdmin) => stepOf(command({ type: "open_surface", domain: "design", id: 4, ...fields }), who, "design");
+        expect(go({ surface: "view_invoice", itemId: 12 })).toMatchObject({ path: "/design/projects/4?invoice=12" });
+        expect(go({ surface: "send_invoice", itemId: 12 })).toMatchObject({ path: "/design/projects/4?send=12" });
+        expect(go({ surface: "record_payment", itemId: 12 })).toMatchObject({ path: "/design/projects/4?pay=12" });
+        expect(go({ surface: "record_payment" })).toMatchObject({ path: "/design/projects/4?pay=1" });
+        expect(go({ surface: "view_receipt", itemId: 31 })).toMatchObject({ path: "/design/projects/4?receipt=31" });
+        expect(go({ surface: "auto_invoice" })).toMatchObject({ path: "/design/projects/4?invoice=auto" });
+        expect(go({ surface: "blocked_change", itemId: 8 })).toMatchObject({ path: "/design/projects/4?blocked=8" });
+        expect(go({ surface: "project_progress" })).toMatchObject({ path: "/design/projects/4?progress=1" });
+        expect(go({ surface: "project_about" })).toMatchObject({ path: "/design/projects/4?about=1" });
+        expect(go({ surface: "payment_history" })).toMatchObject({ path: "/design/projects/4?money=history" });
+        expect(go({ surface: "project_client" })).toMatchObject({ path: "/design/projects/4?money=client" });
+        expect(go({ surface: "message_group", id: null, itemId: 5 })).toMatchObject({ path: "/design/messages?custom=5" });
+        expect(go({ surface: "announcements", id: null })).toMatchObject({ path: "/design/messages?announcements=1" });
+        expect(go({ surface: "new_social_post", domain: "social", id: null, day: "2026-12-20", itemId: 3 }))
+            .toMatchObject({ path: "/social/posts/new?day=2026-12-20&campaign=3" });
+        expect(go({ surface: "project_budget" })).toMatchObject({ path: "/design/projects/4?tab=financials&budget=set" });
+        expect(go({ surface: "budget_history", domain: "execution" })).toMatchObject({ path: "/execution/projects/4?tab=financials&part=overview&budget=history" });
+        expect(go({ surface: "new_design_vo" })).toMatchObject({ path: "/design/projects/4?tab=vos&vo=new" });
+        expect(go({ surface: "send_design_vo", itemId: 6 })).toMatchObject({ path: "/design/projects/4?tab=vos&vo=6" });
+        expect(go({ surface: "supervision_taken", domain: "execution" })).toMatchObject({ path: "/execution/projects/4?tab=financials&part=supervision&supervision=record" });
+        expect(go({ surface: "supervision_taken" })).toBeNull();
+        expect(go({ surface: "my_access", id: null })).toMatchObject({ path: "/company/profile?access=1" });
+        // a window that needs its record opens nothing without it; a Design admin has no social media
+        expect(go({ surface: "view_invoice" })).toBeNull();
+        expect(go({ surface: "new_social_post", domain: "social", id: null }, designAdmin)).toBeNull();
+    });
+
     it("reject what they don't know, can't parse, or the person may not open", () => {
         const refused = [
             command({ type: "navigate_to_url", url: "javascript:alert(1)" }),
@@ -305,5 +390,7 @@ describe("Proton opening forms and windows", () => {
         expect(stepOf(command({ type: "open_page", page: "launcher" }), designAdmin, "design")).toMatchObject({ path: "/company" });
         expect(stepOf(command({ type: "open_page", page: "salaries" }), designAdmin, "design")).toBeNull();
         expect(stepOf(command({ type: "open_page", page: "proton_budget" }), superAdmin, "design")).toMatchObject({ path: "/company/proton" });
+        expect(stepOf(command({ type: "open_page", page: "higgsfield_budget" }), superAdmin, "design")).toMatchObject({ path: "/company/higgsfield" });
+        expect(stepOf(command({ type: "open_page", page: "higgsfield_budget" }), designAdmin, "design")).toBeNull();
     });
 });

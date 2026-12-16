@@ -63,6 +63,18 @@ export function useSetProtonFiles() {
     });
 }
 
+/**
+ * Whether daily logs' voice notes are written out in words, which sends each recording to OpenAI
+ * (company_settings:manage).
+ */
+export function useSetVoiceTranscripts() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (enabled: boolean) => (await http.put<CompanySettings>("/company/voice-transcripts", { enabled })).data,
+        onSuccess: (saved) => queryClient.setQueryData(companySettingsKey, saved),
+    });
+}
+
 /** Whether Proton suggests replies in the discussions with clients, for everyone (company_settings:manage). */
 export function useSetProtonSuggestions() {
     const queryClient = useQueryClient();
@@ -77,6 +89,15 @@ export function useSetMyProtonSuggestions() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: async (enabled: boolean) => (await http.put<Schemas["CurrentUserResponse"]>("/me/proton-suggestions", { enabled })).data,
+        onSuccess: (me) => queryClient.setQueryData(ME_KEY, me),
+    });
+}
+
+/** The person's own choice of whether Proton may ask them if they want to hear something. */
+export function useSetMyProtonOffers() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (enabled: boolean) => (await http.put<Schemas["CurrentUserResponse"]>("/me/proton-offers", { enabled })).data,
         onSuccess: (me) => queryClient.setQueryData(ME_KEY, me),
     });
 }

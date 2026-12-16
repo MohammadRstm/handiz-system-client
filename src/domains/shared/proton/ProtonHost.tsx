@@ -13,10 +13,11 @@ import { clearOf, loadPrefs, MARGIN, placeOf, savePrefs, snapOf, type BlobPrefs,
 import { moodName, moodOf, STILL_LOOKING_AFTER_MS, WORKING_AFTER_MS } from "./blob/protonMood";
 import { useBlobDrag } from "./blob/useBlobDrag";
 import ProtonPanel, { type PanelLayout } from "./ProtonPanel";
-import { useProtonUsage, type ProtonUsage } from "./protonApi";
+import { useAnswerProtonOffer, useProtonOffer, useProtonUsage, type ProtonUsage } from "./protonApi";
 import { newestCards } from "./protonChat";
 import { closeProton, dismissPeek, openProton, orbSignalAt, startFor, useProton, voiceAt, type ProtonState } from "./protonStore";
 import { useProtonShared } from "./protonContext";
+import { useProtonPageContext } from "./useProtonPageContext";
 import { useVoice, voiceActive } from "./protonVoice";
 
 const BLOB = 64;
@@ -50,6 +51,13 @@ function ProtonDock() {
     const [unfoldedFor, setUnfoldedFor] = useState(proton.navigations);
     const blob = useRef<HTMLButtonElement>(null);
     const now = useMoodClock(proton);
+    const page = useProtonPageContext();
+    // Proton asks before it speaks: only of someone it can answer, who hasn't turned its offers off
+    const offer = useProtonOffer(
+        page?.entityType === "project" ? page.entityId ?? null : null,
+        usage?.available === true && user.protonSpeaksFirst && proton.userId === user.id && !proton.onPage,
+    ).data;
+    const answerOffer = useAnswerProtonOffer();
 
     const change = (next: Partial<BlobPrefs>) => setPrefs((current) => {
         const merged = { ...current, ...next };
@@ -94,6 +102,15 @@ function ProtonDock() {
         composing: composing || voiceActive(voice.status),
     }, now);
     const still = reduced || prefs.calm;
+    // the note waits its turn: never over a reply's preview, a card to answer, a question being typed or answered, or a voice conversation
+    const offered = offer && !proton.open && !proton.peek && !cardOpen && proton.askedAt == null && !composing && !voiceActive(voice.status) ? offer : null;
+    const hear = () => {
+        if (!offered) return;
+        answerOffer.mutate({ id: offered.id, answer: "accepted" });
+        open();
+        // the offer's own question, asked for them like one they typed
+        conversation.question(offered.ask);
+    };
     const at = drag.dragAt ?? { x: place.x, y: clearY ?? place.y };
 
 
@@ -142,6 +159,15 @@ function ProtonDock() {
                     <button className="icon-btn" onClick={dismissPeek} aria-label="Dismiss"><Icon name="x" /></button>
                 </div>
             )}
+            {offered && (
+                <div className="proton-peek proton-offer" role="group" aria-label="Proton asks" style={{ top: at.y - 4, [prefs.side]: BLOB + 28 }}>
+                    <div className="proton-offer-text">{offered.text}</div>
+                    <div className="proton-offer-actions">
+                        <button className="btn btn-sm btn-primary" onClick={hear}>Yes</button>
+                        <button className="btn btn-sm" onClick={() => answerOffer.mutate({ id: offered.id, answer: "declined" })}>Not now</button>
+                    </div>
+                </div>
+            )}
             <button
                 ref={blob}
                 className={cx("proton-blob", prefs.look === "orb" && "is-orb", prefs.tucked && !proton.open && "tucked", still && "still", drag.dragAt && "dragging")}
@@ -159,7 +185,7 @@ function ProtonDock() {
                 {proton.unseen > 0 && <span className="proton-unseen" aria-hidden="true">{proton.unseen}</span>}
             </button>
             {/* read out once a reply is in, never while it is still being written */}
-            <div className="sr" aria-live="polite">{proton.announce ?? ""}</div>
+            <div className="sr" aria-live="polite">{offered ? offered.text : proton.announce ?? ""}</div>
         </div>,
         document.body,
     );

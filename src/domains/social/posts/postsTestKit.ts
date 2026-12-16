@@ -38,7 +38,7 @@ export const mediaOf = (assetId: number, name: string, change: Partial<SocialPos
     thumbnailUrl: `/api/content-store/thumbnails/${assetId}`, workingUrl: `/api/content-store/previews/${assetId}`,
     feed: { x: 0, y: 0, cropWidth: 1200, cropHeight: 800, width: 1200, height: 800 },
     vertical: { x: 346, y: 0, cropWidth: 450, cropHeight: 800, width: 450, height: 800 },
-    feedRender: null, verticalRender: null,
+    feedRender: null, verticalRender: null, madeFrom: null,
     ...change,
 });
 
@@ -64,6 +64,7 @@ export const postOf = (id: number, change: Partial<SocialPost> = {}): SocialPost
     byProton: false, scheduledWithNotice: false, campaign: null, createdBy: { id: 7, name: "Maya" },
     createdAt: "2026-12-01T09:00:00Z", updatedAt: "2026-12-02T10:30:00Z",
     submittedBy: null, submittedAt: null, approvedBy: null, approvedAt: null, linksExpireAt: "2099-01-01T00:00:00Z",
+    aiLabel: { on: false, automatic: true, setBy: null, setAt: null },
     ...change,
 });
 

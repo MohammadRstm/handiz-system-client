@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { http } from "@/api/http";
 import { keys } from "@/api/keys";
@@ -11,8 +12,18 @@ export type WebsitePicturesProject = Schemas["WebsitePicturesProjectResponse"];
 export type WebsitePicture = Schemas["WebsitePictureResponse"];
 export type ProjectPictures = Schemas["ProjectPicturesResponse"];
 export type ProjectPicture = Schemas["ProjectPictureResponse"];
+export type SocialAssetOrigin = Schemas["SocialAssetOriginResponse"];
+export type SocialGenerations = Schemas["SocialGenerationsResponse"];
+export type SocialGeneration = Schemas["SocialGenerationResponse"];
+export type SocialGenerationKind = Schemas["SocialGenerationKind"];
+export type SocialGenerationEstimate = Schemas["SocialGenerationEstimateResponse"];
+export type SocialGenerationBody = Schemas["CreateSocialGenerationRequest"];
+export type SocialPrompt = Schemas["SocialPromptResponse"];
+export type SocialPromptBody = Schemas["CreateSocialPromptRequest"];
 
 export const ASSETS = "/social/assets";
+export const GENERATIONS = "/social/generations";
+export const PROMPTS = "/social/prompts";
 
 /** Items on a page of the library. */
 export const LIBRARY_PAGE_SIZE = 60;
@@ -29,7 +40,17 @@ export const ASSET_LIMITS = { name: 200, note: 500, credit: 150 };
 /** Waits in milliseconds, so a test can shorten them: how often the list is asked again while an item is being prepared. */
 export const LIBRARY_MS = { poll: 3000 };
 
-export type LibrarySource = "all" | "upload" | "website" | "project";
+/** How often what Higgsfield is making is asked again, in milliseconds, while anything is being made. */
+export const GENERATION_MS = { poll: 10_000 };
+
+/** The longest a note to Higgsfield may be (the API's limit). */
+export const GENERATION_NOTE_MAX = 300;
+
+/** The preset of a job made from the person's own prompt, and the longest that prompt and a saved one's name may be (the API's). */
+export const OWN_PROMPT = "own";
+export const PROMPT_LIMITS = { text: 1000, name: 80 };
+
+export type LibrarySource = "all" | "upload" | "website" | "project" | "generated";
 
 /** Which kind of item a list shows: both, only pictures or only videos. */
 export type LibraryKind = "all" | "photo" | "video";
@@ -54,7 +75,7 @@ export type LibraryQuery = {
     ready?: boolean;
 };
 
-type ListParams = { search?: string; source?: "upload" | "website" | "project"; kind?: "photo" | "video"; status?: "ready"; page: number; pageSize: number };
+type ListParams = { search?: string; source?: Exclude<LibrarySource, "all">; kind?: "photo" | "video"; status?: "ready"; page: number; pageSize: number };
 
 const paramsOf = ({ search, source, kind = "all", page, ready }: LibraryQuery): ListParams => ({
     ...(search ? { search } : {}),
@@ -185,11 +206,98 @@ export function useImportProjectPictures() {
 export function showUploaded(queryClient: QueryClient, asset: SocialAsset) {
     for (const cached of queryClient.getQueryCache().findAll({ queryKey: keys.social.assets.lists })) {
         const params = cached.queryKey[3] as ListParams;
-        if (params.page !== 1 || params.search || params.status || params.source === "website" || params.source === "project") continue;
+        if (params.page !== 1 || params.search || params.status || (params.source && params.source !== "upload")) continue;
         if (params.kind && params.kind !== asset.kind) continue;
         queryClient.setQueryData<SocialAssets>(cached.queryKey, (list) => list && !list.items.some((i) => i.id === asset.id)
             ? { ...list, items: [asset, ...list.items].slice(0, list.pageSize), totalCount: list.totalCount + 1 }
             : list);
     }
     void queryClient.invalidateQueries({ queryKey: keys.social.assets.lists });
+}
+
+/** A job Higgsfield hasn't finished: waiting to be sent, or being made. */
+export const isMaking = (job: SocialGeneration) => job.status === "queued" || job.status === "running";
+
+/**
+ * What Higgsfield is making and made lately, what can be made, and the month's spending for those who see prices (any
+ * social media permission). While anything is being made it is asked again every few seconds.
+ */
+export function useSocialGenerations() {
+    return useQuery({
+        queryKey: keys.social.generations.list,
+        queryFn: async () => (await http.get<SocialGenerations>(GENERATIONS)).data,
+        refetchInterval: (q) => (q.state.data?.items.some(isMaking) ? GENERATION_MS.poll : false),
+    });
+}
+
+/** What making it would cost, and whether it fits the month (social:manage). A video's price depends on its length. */
+export function useGenerationEstimate(kind: SocialGenerationKind, durationSeconds: number | null) {
+    return useQuery({
+        queryKey: keys.social.generations.estimate(kind, durationSeconds),
+        queryFn: async () => (await http.get<SocialGenerationEstimate>(`${GENERATIONS}/estimate`, {
+            params: { kind, ...(durationSeconds != null ? { durationSeconds } : {}) },
+        })).data,
+        // Higgsfield not being reachable is shown in the window: asking again at once changes nothing
+        retry: false,
+    });
+}
+
+/** Asks Higgsfield to make something from a library picture (social:manage). It is made in the background. */
+export function useMakeSocialMedia() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (body: SocialGenerationBody) => (await http.post<SocialGeneration>(GENERATIONS, body)).data,
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: keys.social.generations.all });
+        },
+    });
+}
+
+/** The prompts people saved for one recipe, by name (any social media permission). */
+export function useSavedPrompts(kind: SocialGenerationKind) {
+    return useQuery({
+        queryKey: keys.social.prompts.list(kind),
+        queryFn: async () => (await http.get<SocialPrompt[]>(PROMPTS, { params: { kind } })).data,
+    });
+}
+
+/** Saves a prompt to pick again, under a name its recipe doesn't use yet (social:manage). Never done on its own. */
+export function useSavePrompt() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (body: SocialPromptBody) => (await http.post<SocialPrompt>(PROMPTS, body)).data,
+        onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.social.prompts.all }),
+    });
+}
+
+/** A saved prompt's new name and text (social:manage). What was made from it keeps the text it was sent. */
+export function useUpdatePrompt() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ id, name, text }: { id: number; name: string; text: string }) =>
+            (await http.put<SocialPrompt>(`${PROMPTS}/${id}`, { name, text })).data,
+        onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.social.prompts.all }),
+    });
+}
+
+/** Deletes a saved prompt for everyone (social:manage). */
+export function useDeletePrompt() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (id: number) => { await http.delete(`${PROMPTS}/${id}`); },
+        onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.social.prompts.all }),
+    });
+}
+
+/** When a job Higgsfield was making ends, what it made is in the library: the library's lists are asked again. */
+export function useLibraryFollowsMaking(jobs: SocialGeneration[] | undefined) {
+    const queryClient = useQueryClient();
+    const making = useRef<Set<number> | null>(null);
+    useEffect(() => {
+        if (!jobs) return;
+        const now = new Set(jobs.filter(isMaking).map((j) => j.id));
+        const ended = making.current != null && [...making.current].some((id) => !now.has(id));
+        making.current = now;
+        if (ended) void queryClient.invalidateQueries({ queryKey: keys.social.assets.lists });
+    }, [jobs, queryClient]);
 }

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { resetSessionState } from "@/app/session/sessionReset";
-import { clearChats, emptyChat, loadChat, saveChat, type ProtonChat } from "./protonChat";
+import type { ProtonSavedChat } from "./protonApi";
+import { chatOf, clearChats, emptyChat, loadChat, saveChat, type ProtonChat } from "./protonChat";
 
 const action = {
     id: "a1", tool: "propose_change_project_status", risk: "medium" as const, expiresAt: "2099-01-01T00:00:00Z",
@@ -29,6 +30,18 @@ describe("Proton's kept chat", () => {
         expect(back.conversationId).toBe("c1");
         expect(back.actions).toEqual({ a1: { kind: "closed" } });
         expect(loadChat(3)).toEqual(emptyChat);
+    });
+
+    it("shows what Proton saved to its memory in a chat opened again, and nothing for one from before the memory file", () => {
+        const saved = { kind: "saved" as const, noteId: "k7x2", text: "Works from the site office on Tuesdays.", replaced: [] };
+        const message = { seq: 2, role: "proton" as const, origin: null, text: "Noted.", refs: [], sources: [], cards: [], blocks: [], createdAt: "2026-12-14T09:00:00Z" };
+        const stored = (memory?: (typeof saved)[]) => ({
+            id: "c1", title: "Where I work", createdAt: "2026-12-14T09:00:00Z", updatedAt: "2026-12-14T09:00:00Z", canContinue: true, hidden: null,
+            messages: [memory ? { ...message, memory } : message],
+        }) as unknown as ProtonSavedChat;
+
+        expect(chatOf(stored([saved])).turns[0]).toMatchObject({ from: "proton", memory: [saved] });
+        expect(chatOf(stored()).turns[0]).toMatchObject({ from: "proton", memory: [] });
     });
 
     it("keeps a decided card as it was", () => {

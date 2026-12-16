@@ -479,6 +479,14 @@
     ]
   },
   {
+    "code": "proton_memory:use",
+    "description": "Have Proton keep a memory file about them: notes it takes from what they tell it, to use in later chats",
+    "domain": null,
+    "defaultFor": [
+      "super_admin"
+    ]
+  },
+  {
     "code": "website:view",
     "description": "View the company website's content",
     "domain": "website",

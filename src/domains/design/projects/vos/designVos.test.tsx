@@ -35,6 +35,16 @@ describe("a Design project's variation orders", () => {
         expect(within(rows[1]).getByText(/Architecture/)).toBeInTheDocument();
     });
 
+    it("open the new window from its link, as Proton does", async () => {
+        renderApp(`${path}?tab=vos&vo=new`, rana, ...projectWorkHandlers);
+        expect(await screen.findByRole("dialog", { name: "New variation order" })).toBeInTheDocument();
+    });
+
+    it("open the send window of one variation order from its link", async () => {
+        renderApp(`${path}?tab=vos&vo=${pending.id}`, rana, http.get("/api/clients/:id", () => HttpResponse.json(fixtures.client)), ...projectWorkHandlers);
+        expect(await screen.findByRole("dialog", { name: `Send ${pending.number}` })).toBeInTheDocument();
+    });
+
     it("print a variation order's PDF from its menu", async () => {
         vi.mocked(printFile).mockClear();
         renderApp(`${path}?tab=vos`, rana, ...projectWorkHandlers);

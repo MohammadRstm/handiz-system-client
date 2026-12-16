@@ -116,7 +116,7 @@ describe("the library page", () => {
         await waitFor(() => expect(last().get("search")).toBe("lobby"));
 
         const source = screen.getByRole("group", { name: "Source" });
-        expect(within(source).getAllByRole("button").map((b) => b.textContent)).toEqual(["All", "Uploaded", "From the website", "From a project"]);
+        expect(within(source).getAllByRole("button").map((b) => b.textContent)).toEqual(["All", "Uploaded", "From the website", "From a project", "Made with AI"]);
         await userEvent.click(within(source).getByRole("button", { name: "From the website" }));
         await waitFor(() => expect(last().get("source")).toBe("website"));
         expect(last().get("search")).toBe("lobby");

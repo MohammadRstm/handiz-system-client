@@ -16,6 +16,7 @@ import { FieldError } from "@/shared/components/Forms/Field";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { useCampaign } from "../campaigns/campaignsApi";
+import AiLabelField from "./AiLabelField";
 import CampaignField from "./CampaignField";
 import ClosingLineButton from "./ClosingLineButton";
 import PicturePicker from "./PicturePicker";
@@ -31,7 +32,7 @@ import PictureEditor from "./editor/PictureEditor";
 import UndoEditWindow from "./editor/UndoEditWindow";
 import VideoCutWindow from "./video/VideoCutWindow";
 import { POST_STATUS, bodyOf, draftOf, emptyDraft, sameDraft, type Draft, type DraftPicture } from "./postRules";
-import { usePost, usePostOptions, useSavePost, type SocialPost, type SocialPostOptions } from "./postsApi";
+import { goesToInstagram, usePost, usePostOptions, useSavePost, type SocialPost, type SocialPostOptions } from "./postsApi";
 import type { SocialAsset } from "../library/libraryApi";
 import { useSocialSettings } from "../socialApi";
 import { companyToday } from "@/shared/format/time";
@@ -217,6 +218,8 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
                             <TargetPicker accounts={options.accounts} limits={limits} targets={draft.targets} error={refusedFor("targets")} closingLine={closingLine}
                                 onChange={(targets) => edit({ targets })} />
                         </div>
+
+                        {post && goesToInstagram(post) && <AiLabelField post={post} canChange={post.canEdit} />}
                         {save.error != null && unplaced && <div className="err" role="alert"><Icon name="alert" /><ErrorMessage error={save.error} /></div>}
                         {held && post && post.problems.length > 0 && (
                             <div className="err" role="alert"><Icon name="alert" />It can't go out yet. The problems are listed under "Before this can go out".</div>

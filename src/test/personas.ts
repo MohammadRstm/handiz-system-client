@@ -12,7 +12,7 @@ const ALL = Object.values(P) as PermissionCode[];
 const COMPANY_ONLY: PermissionCode[] = [
     P.COMPANY_VIEW, P.OVERHEAD_MANAGE, P.SALARY_VIEW, P.COMPANY_SETTINGS_MANAGE, P.WORKING_TIME_MANAGE,
     P.SCHEDULE_MANAGE, P.HOURS_EXCUSE, P.TIME_OFF_DECIDE, P.SALARY_ADVANCE_MANAGE, P.EMPLOYEE_INVITE_SUPER_ADMIN, P.PERMISSION_MANAGE, P.EXCHANGE_RATE_MANAGE,
-    P.OVERHEAD_CATEGORY_MANAGE, P.SESSION_MANAGE, P.EMPLOYEE_CHANGE_EMAIL, P.PROTON_BUDGET_MANAGE,
+    P.OVERHEAD_CATEGORY_MANAGE, P.SESSION_MANAGE, P.EMPLOYEE_CHANGE_EMAIL, P.PROTON_BUDGET_MANAGE, P.HIGGSFIELD_BUDGET_MANAGE,
 ];
 /** The website's own: its staff hold them, and anyone else only when granted (which opens the Website area). */
 const WEBSITE: PermissionCode[] = [P.WEBSITE_VIEW, P.WEBSITE_MANAGE, P.WEBSITE_ANALYTICS_VIEW];
@@ -35,6 +35,8 @@ const SUPER_ADMIN_ONLY: PermissionCode[] = [
     P.FINANCIAL_VIEW, P.FINANCIAL_WRITE, P.INVOICE_CREATE, P.INVOICE_SEND, P.INVOICE_VOID, P.PAYMENT_RECORD, P.PAYMENT_VOID,
     P.BILLING_SETTINGS_MANAGE, P.EXPENSE_MANAGE, P.PROJECT_PRICING_MANAGE, P.BOQ_CREATE,
     P.EMPLOYEE_INVITE, P.EMPLOYEE_PAY_MANAGE, P.MESSAGE_ANNOUNCE, P.MESSAGE_MANAGE_GROUPS, P.PROJECT_DELETE, P.BOA_MANAGE,
+    // Proton keeps a memory file for the people who run the company first
+    P.PROTON_MEMORY_USE,
 ];
 const DESIGN_ONLY: PermissionCode[] = [
     P.FINANCIAL_WRITE, P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, P.TIME_OFF_REQUEST, P.WORK_ENTRY_VIEW_ALL, P.WORK_ENTRY_COMMENT, P.CLIENT_ACCESS_MANAGE, P.CLIENT_PORTAL_MANAGE, P.PROJECT_FILES_MANAGE, P.BOA_MANAGE,
@@ -66,6 +68,7 @@ function user(id: number, first: string, role: string, domain: string | null, pe
         isJoker: false,
         visibleDomains: domain ? [domain] : ["design", "execution", "website", "social", "leads", "talent"],
         protonReplySuggestions: true,
+        protonSpeaksFirst: true,
     };
 }
 

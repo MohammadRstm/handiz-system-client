@@ -68,6 +68,22 @@ describe("the Company overview", () => {
         expect(keeps).toHaveTextContent("Advertising is what the company's Facebook and Instagram ads spent");
     });
 
+    it("leaves AI media out of the expenses while Higgsfield charged nothing", async () => {
+        renderApp("/company/overview", rana, ...companyHandlers);
+        const keeps = (await screen.findByText("What the company keeps")).closest(".panel") as HTMLElement;
+        await userEvent.click(await within(keeps).findByRole("button", { name: "Show what the expenses are made of" }));
+        expect(within(keeps).queryByText("AI media (Higgsfield)")).not.toBeInTheDocument();
+    });
+
+    it("shows AI media under the expenses when Higgsfield charged something", async () => {
+        const made = { ...o, aiMedia: 12.4 };
+        renderApp("/company/overview", rana, http.get("/api/company/overview", () => HttpResponse.json(made)), ...companyHandlers);
+        const keeps = (await screen.findByText("What the company keeps")).closest(".panel") as HTMLElement;
+        await userEvent.click(await within(keeps).findByRole("button", { name: "Show what the expenses are made of" }));
+        expect(within(keeps).getByText("AI media (Higgsfield)").closest(".co-line")).toHaveTextContent(money.fmt(12.4));
+        expect(keeps).toHaveTextContent("AI media is what Higgsfield charged");
+    });
+
     it("folds the expenses away again each time the page opens", async () => {
         const first = renderApp("/company/overview", rana, ...companyHandlers);
         await userEvent.click(await screen.findByRole("button", { name: "Show what the expenses are made of" }));

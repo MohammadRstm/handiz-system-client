@@ -15,9 +15,14 @@ import Select from "@/shared/components/Forms/Select";
 import useDebounce from "@/shared/hooks/useDebounce";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import { dayKey, fmtDayDateY, fmtTime, relDay } from "@/shared/format/time";
+import MediaLightbox from "@/shared/components/Overlays/MediaLightbox";
+import { useFileUrl } from "@/shared/files/useFileUrl";
 import Icon from "@/shared/icons/Icon";
+import { clickable } from "@/shared/utils/clickable";
 import VoicePlayer from "@/shared/voice/VoicePlayer";
+import LogPhotosField from "./LogPhotosField";
 import { SITE_LOG_EMPTY, SITE_LOG_MAX, useEditSiteLog, useSiteLogs, useWriteSiteLog, type SiteLog } from "./siteLogsApi";
+import { useLogPhotos } from "./useLogPhotos";
 import { useVoiceNote } from "./useVoiceNote";
 import VoiceNoteField from "./VoiceNoteField";
 
@@ -25,30 +30,34 @@ const PAGE_SIZE = 25;
 
 type Option = { value: string; label: string; disabled?: boolean };
 
-/** "What happened on site today": the site it is about, the words and/or a voice note, saved as a log of its own. */
+/** "What happened on site today": the site it is about, words, a voice note and photos (any of them), saved as a log of its own. */
 export function WriteSiteLog({ sites, fixedSiteId }: { sites: Option[]; fixedSiteId?: number }) {
     const write = useWriteSiteLog();
     const first = sites.find((s) => !s.disabled)?.value ?? "";
     const [siteId, setSiteId] = useState(fixedSiteId ? String(fixedSiteId) : first);
     const [body, setBody] = useState("");
     const voice = useVoiceNote();
+    const photos = useLogPhotos();
     const errors = useFormErrors();
     const chosen = fixedSiteId ? String(fixedSiteId) : sites.some((s) => s.value === siteId && !s.disabled) ? siteId : first;
     const closed = sites.filter((s) => s.disabled).length;
     const siteError = !chosen && "Choose the site this is about.";
-    const bodyError = !body.trim() && !voice.hasVoice ? SITE_LOG_EMPTY : body.trim().length > SITE_LOG_MAX && `At most ${SITE_LOG_MAX} characters.`;
+    const bodyError = !body.trim() && !voice.hasVoice && !photos.photos.length ? SITE_LOG_EMPTY
+        : body.trim().length > SITE_LOG_MAX && `At most ${SITE_LOG_MAX} characters.`;
+    const busy = write.isPending || voice.uploading || photos.uploading;
 
     async function submit(e?: FormEvent) {
         e?.preventDefault();
-        if (write.isPending || voice.uploading) return;
+        if (busy) return;
         if (siteError || bodyError) return errors.tried();
         let voiceFileId: number | null;
         try { voiceFileId = await voice.resolve(); } catch { return; } // the field shows why the upload failed
-        write.mutate({ projectId: +chosen, body: body.trim(), voiceFileId }, {
+        write.mutate({ projectId: +chosen, body: body.trim(), voiceFileId, photoIds: photos.ids }, {
             onSuccess: (log) => {
                 toast({ text: "Log saved", sub: `${log.project.title} · ${fmtTime(log.createdAt)}`, icon: "checkCircle" });
                 setBody("");
                 voice.reset();
+                photos.reset();
             },
         });
     }
@@ -69,12 +78,13 @@ export function WriteSiteLog({ sites, fixedSiteId }: { sites: Option[]; fixedSit
                     <AutoGrowTextarea id="sl-body" className="input" minRows={3} maxRows={12} maxLength={SITE_LOG_MAX} value={body}
                         placeholder="e.g. The concrete shipment arrived with 3 bags missing." onChange={(e) => setBody(e.target.value)} onBlur={errors.touch("body")} />
                     <VoiceNoteField voice={voice} />
+                    <LogPhotosField photos={photos} />
                     <FieldError message={errors.show("body", bodyError)} />
-                    <div className="hint">Each log is kept on its own, with the time it was written. You can change it until the end of the day.</div>
+                    <div className="hint">Each log is kept on its own, with the time it was written, and up to 10 photos. You can change it until the end of the day.</div>
                 </div>
                 <div className="row mt" style={{ gap: 10 }}>
                     <span className="grow">{write.error != null && <span className="err"><Icon name="alert" /><ErrorMessage error={write.error} /></span>}</span>
-                    <button type="submit" className="btn btn-primary" disabled={write.isPending || voice.uploading}><Icon name="plus" />{write.isPending || voice.uploading ? "Saving…" : "Save log"}</button>
+                    <button type="submit" className="btn btn-primary" disabled={busy}><Icon name="plus" />{busy ? "Saving…" : "Save log"}</button>
                 </div>
             </div>
         </form>
@@ -163,12 +173,20 @@ function LogRow({ log, showPerson, showSite }: { log: SiteLog; showPerson: boole
     const [editing, setEditing] = useState(false);
     const [body, setBody] = useState(log.body);
     const voice = useVoiceNote(log.voiceNote);
-    const error = !body.trim() && !voice.hasVoice ? SITE_LOG_EMPTY : body.trim().length > SITE_LOG_MAX && `At most ${SITE_LOG_MAX} characters.`;
+    const photos = useLogPhotos(log.photos);
+    const error = !body.trim() && !voice.hasVoice && !photos.photos.length ? SITE_LOG_EMPTY
+        : body.trim().length > SITE_LOG_MAX && `At most ${SITE_LOG_MAX} characters.`;
 
     async function save() {
         let voiceFileId: number | null;
         try { voiceFileId = await voice.resolve(); } catch { return; } // the field shows why the upload failed
-        edit.mutate({ id: log.id, body: body.trim(), voiceFileId }, { onSuccess: () => setEditing(false) });
+        edit.mutate({ id: log.id, body: body.trim(), voiceFileId, photoIds: photos.ids }, { onSuccess: () => setEditing(false) });
+    }
+
+    function cancel() {
+        voice.reset(log.voiceNote);
+        photos.reset(log.photos);
+        setEditing(false);
     }
 
     return (
@@ -181,7 +199,7 @@ function LogRow({ log, showPerson, showSite }: { log: SiteLog; showPerson: boole
                     {log.updatedAt && <> · edited</>}
                 </span>
                 {log.canEdit && !editing && (
-                    <button className="btn btn-sm btn-quiet" onClick={() => { setBody(log.body); voice.reset(log.voiceNote); setEditing(true); }}><Icon name="edit" />Edit</button>
+                    <button className="btn btn-sm btn-quiet" onClick={() => { setBody(log.body); voice.reset(log.voiceNote); photos.reset(log.photos); setEditing(true); }}><Icon name="edit" />Edit</button>
                 )}
             </div>
             {editing ? (
@@ -189,19 +207,46 @@ function LogRow({ log, showPerson, showSite }: { log: SiteLog; showPerson: boole
                     <AutoGrowTextarea className="input" minRows={2} maxRows={12} maxLength={SITE_LOG_MAX} value={body} aria-label="Change the log"
                         onChange={(e) => setBody(e.target.value)} />
                     <VoiceNoteField voice={voice} />
+                    <LogPhotosField photos={photos} />
                     <FieldError message={error || (edit.error != null ? errorMessage(edit.error) : undefined)} />
                     <div className="row mt-s" style={{ gap: 6, justifyContent: "flex-end" }}>
-                        <button className="btn btn-sm" onClick={() => { voice.reset(log.voiceNote); setEditing(false); }}>Cancel</button>
-                        <button className="btn btn-sm btn-primary" disabled={!!error || edit.isPending || voice.uploading} onClick={() => void save()}>Save</button>
+                        <button className="btn btn-sm" onClick={cancel}>Cancel</button>
+                        <button className="btn btn-sm btn-primary" disabled={!!error || edit.isPending || voice.uploading || photos.uploading} onClick={() => void save()}>Save</button>
                     </div>
                 </div>
             ) : (
                 <>
                     {log.body && <div style={{ whiteSpace: "pre-wrap", marginTop: 2 }}>{log.body}</div>}
                     {log.voiceNote && <VoicePlayer fileId={log.voiceNote.id} />}
+                    {log.voiceTranscript && (
+                        <div className="log-transcript muted" aria-label="The voice note in words">
+                            <Icon name="mic" /><span>{log.voiceTranscript}</span>
+                        </div>
+                    )}
+                    {log.photos.length > 0 && <LogPhotoStrip photos={log.photos} />}
                 </>
             )}
         </li>
+    );
+}
+
+/** A log's photos as small pictures; one opens large. */
+function LogPhotoStrip({ photos }: { photos: SiteLog["photos"] }) {
+    const [open, setOpen] = useState<SiteLog["photos"][number] | null>(null);
+    return (
+        <div className="log-photos" role="group" aria-label={`${photos.length} ${photos.length === 1 ? "photo" : "photos"}`}>
+            {photos.map((p) => <LogPhotoThumb key={p.id} photo={p} onOpen={() => setOpen(p)} />)}
+            {open && <MediaLightbox file={open} onClose={() => setOpen(null)} />}
+        </div>
+    );
+}
+
+function LogPhotoThumb({ photo, onOpen }: { photo: SiteLog["photos"][number]; onOpen: () => void }) {
+    const { url } = useFileUrl(photo.id, 160);
+    return (
+        <span className="log-photo" title="View photo" {...clickable(onOpen, "button")}>
+            {url ? <img src={url} alt={photo.name} /> : <span className="sr-only">{photo.name}</span>}
+        </span>
     );
 }
 

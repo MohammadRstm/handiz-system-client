@@ -33,7 +33,7 @@ describe("the route table", () => {
         expect(navLabels(personas.superAdmin, "execution"))
             .toEqual(["Dashboard", "Pocket money", "Projects", "Clients", "Daily logs", "Financials", "Settings"]);
         expect(companyNav(permissionsOf(personas.superAdmin)).map((i) => i.label))
-            .toEqual(["Overview", "Calendar", "Reports", "Expenses", "Salaries", "Project pay", "Schedules", "Time off", "Proton", "Settings"]);
+            .toEqual(["Overview", "Calendar", "Reports", "Expenses", "Salaries", "Project pay", "Schedules", "Time off", "Proton", "Higgsfield", "Settings"]);
         expect(companyNav(permissionsOf(personas.designAdmin))).toEqual([]);
         // the website is an area of its own: its pages, and its staff for whoever may see people
         const website = (u: typeof personas.superAdmin) => websiteNav(permissionsOf(u)).map((i) => i.label);

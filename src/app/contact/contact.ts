@@ -77,24 +77,5 @@ export function whatsAppLink(number: string, text?: string): string {
     return `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
-const BANNER_KEY = "hourline.contact-banner";
-
-/** Whether this person has seen the Contact banner on this device (closed it or opened it). */
-export function contactBannerSeen(userId: number): boolean {
-    try {
-        return localStorage.getItem(`${BANNER_KEY}.${userId}`) === "seen";
-    } catch {
-        return false;
-    }
-}
-
-export function putContactBannerAway(userId: number) {
-    try {
-        localStorage.setItem(`${BANNER_KEY}.${userId}`, "seen");
-    } catch {
-        // private window: it stays away for this visit only
-    }
-}
-
 // a message being written belongs to the person who started it
 onSessionReset(closeContact);

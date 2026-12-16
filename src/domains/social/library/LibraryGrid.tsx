@@ -36,6 +36,7 @@ function ReadyTile({ asset, onOpen, onImageFailed }: { asset: SocialAsset; onOpe
                 {asset.kind === "video" && <VideoMark seconds={asset.durationSeconds} />}
                 {asset.source === "website" && <span className="badge lib-source">Website</span>}
                 {asset.source === "project" && <span className="badge lib-source">Project</span>}
+                {asset.source === "generated" && <span className="badge lib-source">Made with AI</span>}
             </button>
             <div className="lib-body">
                 <div className="lib-name trunc" title={asset.name}>{asset.name}</div>

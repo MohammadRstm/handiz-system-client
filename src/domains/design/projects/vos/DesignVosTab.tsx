@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { errorMessage } from "@/api/errors";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
@@ -29,8 +30,21 @@ const STATUS: Record<DesignVo["status"], { label: string; cls: string }> = {
 export default function DesignVosTab({ project }: { project: Project }) {
     const writes = usePermissions().has(P.FINANCIAL_WRITE) && !project.money?.isLocked;
     const vos = useDesignVos(project.id);
-    const [creating, setCreating] = useState(false);
-    const [sending, setSending] = useState<DesignVo | null>(null);
+    // the new and send windows have their own link (?vo=new, ?vo=<id> to send one), so Proton or a shared link can open them
+    const [params, setParams] = useSearchParams();
+    const asked = params.get("vo");
+    const creating = writes && asked === "new";
+    // the one just made is sent at once, before the list has it
+    const [made, setMade] = useState<DesignVo | null>(null);
+    const sending: DesignVo | null = !writes ? null
+        : [...(vos.data ?? []), ...(made ? [made] : [])].find((v) => String(v.id) === asked && v.status !== "cancelled") ?? null;
+    const show = (vo: "new" | number | null) => {
+        if (vo != null) params.set("vo", String(vo));
+        else params.delete("vo");
+        setParams(params, { replace: vo == null });
+    };
+    const setCreating = (open: boolean) => show(open ? "new" : null);
+    const setSending = (vo: DesignVo | null) => show(vo ? vo.id : null);
 
     return (
         <div className="panel">
@@ -53,7 +67,7 @@ export default function DesignVosTab({ project }: { project: Project }) {
                             </ol>
                         )}
             </div>
-            {creating && <NewDesignVoModal project={project} onClose={() => setCreating(false)} onSend={(vo) => { setCreating(false); setSending(vo); }} />}
+            {creating && <NewDesignVoModal project={project} onClose={() => setCreating(false)} onSend={(vo) => { setMade(vo); setSending(vo); }} />}
             {sending && <SendDesignVoModal project={project} vo={sending} onClose={() => setSending(null)} />}
         </div>
     );

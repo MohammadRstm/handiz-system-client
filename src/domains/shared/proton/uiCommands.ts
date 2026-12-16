@@ -37,7 +37,7 @@ const DOMAINS: readonly Domain[] = ["design", "execution"];
 /** A project page's tabs Proton may name; the page itself falls back to the person's first tab for one they don't have. */
 const SECTIONS = {
     financials: "financials", payments: "payments", vos: "vos", insights: "insights", overview: "overview", analytics: "analytics", contributors: "contributors",
-    requirements: "requirements", timeline: "timeline", meetings: "meetings", files: "files", portal: "portal",
+    requirements: "requirements", timeline: "timeline", meetings: "meetings", files: "files", portal: "portal", boa: "boa",
 } as const;
 /** The parts of the files and client portal tabs: their sections, and on the portal the client's access and the discussion. */
 const FILE_PARTS = ["presentation", "model", "drawing"] as const;
@@ -46,8 +46,15 @@ const PORTAL_PARTS = [...FILE_PARTS, "access", "discussion"] as const;
 const SITE_PARTS = ["overview", "payments", "accounts", "boqs", "supervision", "expenses", "labour", "staff"] as const;
 /** The Financials page's tabs. */
 const TABS = ["overview", "projects", "clients", "billing", "costs", "insights"] as const;
-/** The Reports page's tabs Proton may open by name: its others are all about the period picked there. */
-const REPORT_TABS = ["utilization"] as const;
+/** The Design Reports page's tabs; the page falls back to its overview for one the person doesn't have. */
+const REPORT_TABS = ["overview", "projects", "people", "utilization", "money", "entries"] as const;
+/** Social media analytics' tabs (each its own address) and the pocket money's; the pages fall back to their first. */
+const SOCIAL_ANALYTICS_TABS = ["overview", "content", "audience", "publishing", "campaigns", "paid"] as const;
+const POCKET_TABS = ["transactions"] as const;
+/** Help's topics, as its own list names them. */
+const HELP_TOPICS = ["start", "work", "projects", "clients", "billing", "people", "company", "website", "social", "talent", "settings", "pay", "money"] as const;
+/** The first year the company's reports and calendar go back to. */
+const FIRST_YEAR = 2000;
 
 /** The values object each form takes in a fill: a fill naming one form with another's values is dropped. */
 const FILLS: Record<FormFill["form"], keyof FormFill> = {
@@ -72,24 +79,37 @@ const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?
     meetings: { path: "meetings" },
     activity: { path: "activity" },
     reports: { path: "reports" },
+    not_logging: { path: "overview/not-logging" },
+    workload: { path: "overview/workload" },
+    handed_out: { path: "overview/handed-out" },
     company_overview: { path: "overview", company: true },
     company_expenses: { path: "overhead", company: true },
     settings: { path: "settings" },
     notifications: { path: "notifications" },
     messages: { path: "messages" },
     help: { path: "help" },
+    my_advances: { path: "advances" },
+    assistant: { path: "assistant" },
+    proton_changes: { path: "assistant" },
+    // the app's own page, outside every area
+    change_password: { path: "change-password" },
     schedules: { path: "schedules", company: true },
     salaries: { path: "salaries", company: true },
     project_pay: { path: "project-pay", company: true },
     proton_budget: { path: "proton", company: true },
+    higgsfield_budget: { path: "higgsfield", company: true },
     company_settings: { path: "settings", company: true },
     company_profile: { path: "profile", company: true },
     // the start page, where every signed-in person may go
     launcher: { path: "", company: true },
+    time_off: { path: "time-off", company: true },
+    company_reports: { path: "reports", company: true },
+    company_calendar: { path: "calendar", company: true },
     // the person's own pages, in their domain
     my_work: { path: "my-work" },
     my_profile: { path: "profile" },
     calendar: { path: "calendar" },
+    my_time_off: { path: "time-off" },
     // Execution's own: the pocket money and everyone's daily logs, a site staff member's daily log and sites
     pocket: { path: "pocket" },
     site_logs: { path: "site-logs" },
@@ -103,6 +123,7 @@ const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?
     website_contact: { path: "contact", website: true },
     website_site: { path: "site", website: true },
     website_staff: { path: "staff", website: true },
+    website_settings: { path: "settings", website: true },
     // the Social media area: no business of its own either
     social_calendar: { path: "calendar", social: true },
     social_posts: { path: "posts", social: true },
@@ -119,9 +140,29 @@ const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?
     lead_search_setup: { path: "setup", leads: true },
     talent_jobs: { path: "jobs", talent: true },
     talent_applicants: { path: "applicants", talent: true },
+    talent_staff: { path: "staff", talent: true },
+    talent_settings: { path: "settings", talent: true },
 };
 
 const isId = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v > 0;
+const isYear = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= FIRST_YEAR && v <= 9999;
+const isMonth = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 12;
+const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const monthKey = (year: number, month: number) => `${year}-${String(month).padStart(2, "0")}`;
+
+/** The query a company page opens on: the reports' kind and period, the calendar's year, month or day. */
+function companyQuery(c: Record<string, unknown>): string {
+    const month = isYear(c.year) && isMonth(c.month) ? monthKey(c.year, c.month) : null;
+    if (c.page === "company_reports") {
+        const kind = c.tab === "annual" ? "kind=annual" : null;
+        return [kind, isYear(c.year) ? `year=${c.year}` : null, kind ? null : month && `month=${month}`].filter(Boolean).join("&");
+    }
+    if (c.page === "company_calendar") {
+        if (isDay(c.day)) return `month=${c.day.slice(0, 7)}&day=${c.day}`;
+        return month ? `month=${month}` : isYear(c.year) ? `year=${c.year}` : "";
+    }
+    return "";
+}
 const has = <T extends string>(list: readonly T[] | Record<T, unknown>, v: unknown): v is T =>
     typeof v === "string" && (Array.isArray(list) ? list.includes(v as T) : Object.hasOwn(list, v));
 
@@ -160,21 +201,27 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
             if (!has(PAGES, c.page)) return null;
             const page = PAGES[c.page];
             if (c.page === "launcher") return { kind: "go", path: "/company", label };
+            if (c.page === "change_password") return { kind: "go", path: "/change-password", label };
             if (page.website) {
                 return p.hasWebsiteArea && websiteRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/website/${page.path}`, label } : null;
             }
             if (page.social) {
-                return p.hasSocialArea && socialRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/social/${page.path}`, label } : null;
+                // an analytics tab is its own address, behind the page's own access
+                const path = c.page === "social_analytics" && has(SOCIAL_ANALYTICS_TABS, c.tab) && c.tab !== "overview" ? `analytics/${c.tab}` : page.path;
+                return p.hasSocialArea && socialRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/social/${path}`, label } : null;
             }
             if (page.leads) {
                 const path = c.page === "lead_search_leads" && isId(c.id) ? `leads/${c.id}` : page.path;
                 return p.hasLeadsArea && leadsRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/leads/${path}`, label } : null;
             }
             if (page.talent) {
-                return p.hasTalentArea && talentRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/talent/${page.path}`, label } : null;
+                // the jobs page opens one job when Proton gives its id
+                const [route, path] = c.page === "talent_jobs" && isId(c.id) ? ["jobs/:id", `jobs/${c.id}`] : [page.path, page.path];
+                return p.hasTalentArea && talentRoutes.find((r) => r.path === route)?.access(p) ? { kind: "go", path: `/talent/${path}`, label } : null;
             }
             if (page.company) {
-                return companyRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/company/${page.path}`, label } : null;
+                const query = companyQuery(c);
+                return companyRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/company/${page.path}${query ? `?${query}` : ""}`, label } : null;
             }
             if (!visible(c.domain)) return null;
             // admins keep meetings on their Overview's tab, super admins on the company overview's
@@ -186,20 +233,28 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
             const query = c.page === "projects" && isId(c.clientId) ? `?client=${c.clientId}`
                 : c.page === "financials" && has(TABS, c.tab) ? `?tab=${c.tab}`
                 : c.page === "reports" && has(REPORT_TABS, c.tab) ? `?tab=${c.tab}`
+                : c.page === "pocket" && has(POCKET_TABS, c.tab) ? `?tab=${c.tab}`
+                : c.page === "help" && has(HELP_TOPICS, c.helpTopic) ? `?topic=${c.helpTopic}`
+                // what Proton changed is a view of its own page
+                : c.page === "proton_changes" ? "?view=changes"
+                // one notification: the page opens what it is about, as clicking it would
+                : c.page === "notifications" && isId(c.itemId) ? `?open=${c.itemId}`
                 : "";
             return domainPath(c.domain, `${page.path}${query}`);
         }
         case "open_surface": {
             if (!has(SURFACES, c.surface)) return null;
-            // the Website area is no business: its surfaces check it themselves, and a business's never opens there
+            // the Website and Social media areas are no business: their surfaces check them themselves, and a business's never opens there
             const website = c.domain === "website";
-            const domain = c.domain == null || website ? null : visible(c.domain) ? c.domain : undefined;
-            if (domain === undefined || (website && !p.hasWebsiteArea)) return null;
+            const social = c.domain === "social";
+            const domain = c.domain == null || website || social ? null : visible(c.domain) ? c.domain : undefined;
+            if (domain === undefined || (website && !p.hasWebsiteArea) || (social && !p.hasSocialArea)) return null;
             const target = SURFACES[c.surface]({
-                p, domain: website ? null : domain ?? current, id: isId(c.id) ? c.id : null,
+                p, domain: website || social ? null : domain ?? current, current, id: isId(c.id) ? c.id : null,
                 section: typeof c.settingsSection === "string" ? c.settingsSection : null,
                 tab: typeof c.companyTab === "string" ? c.companyTab : null,
                 itemId: isId(c.itemId) ? c.itemId : null,
+                day: isDay(c.day) ? c.day : null,
             });
             if (!target) return null;
             return target.kind === "go" ? { kind: "go", path: target.path, label }

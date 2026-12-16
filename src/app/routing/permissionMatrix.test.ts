@@ -29,6 +29,7 @@ const PATHS = [
     "overview", "projects", "projects/:id", "clients", "clients/:id", "people", "people/:id", "financials",
     "my-work", "meetings", "calendar", "activity", "reports", "profile", "settings", "notifications", "messages", "assistant/:chatId?", "help",
     "daily-log", "sites", "site-logs", "pocket", "time-off", "boq-sites", "boq-sites/:id", "advances", "log-hours", "requirements", "overview/not-logging",
+    "overview/workload", "overview/handed-out",
 ] as const;
 
 // one letter per path, in PATHS order: o open, h home, d denied (everyone here has Proton, so its page opens in their business)
@@ -36,19 +37,19 @@ const PATHS = [
 // the Calendar is every employee's, in either business; Log hours is a Design employee's start page
 // Settings are everyone's: the theme and Contact the developer, and the sections each person may change
 const MATRIX: Record<PersonaName, Record<Domain, string>> = {
-    superAdmin:        { design: "oooooooohhhoohooooo hhdd h dd o hh o", execution: "ooooodoohhhddhooooo hhoo h dd o hh d" },
+    superAdmin:        { design: "oooooooohhhoohooooo hhdd h dd o hh o o o", execution: "ooooodoohhhddhooooo hhoo h dd o hh d o o" },
     // admins: no Financials until a super admin hands them the money
-    designAdmin:       { design: "ooooooodhhhoohooooo hhdd h dd o hh o", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
-    executionAdmin:    { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "ooooododhhhddhooooo hhod h dd o hh d" },
-    designEmployee:    { design: "doodddddoooddoooooo dddd o dd o oo d", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
+    designAdmin:       { design: "ooooooodhhhoohooooo hhdd h dd o hh o o o", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h" },
+    executionAdmin:    { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h", execution: "ooooododhhhddhooooo hhod h dd o hh d o o" },
+    designEmployee:    { design: "doodddddoooddoooooo dddd o dd o oo d d d", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h" },
     // site staff: their daily log and their sites, which open from My sites, not the project list
-    executionEmployee: { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "ddodddddddoddoooooo oodd d dd o dd d" },
+    executionEmployee: { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h", execution: "ddodddddddoddoooooo oodd d dd o dd d d d" },
     // the website's staff belong to no business
-    websiteAdmin:      { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
+    websiteAdmin:      { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h" },
     // so do social media's
-    socialAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
+    socialAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h" },
     // and Talent's
-    talentAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
+    talentAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h" },
 };
 
 const LETTER: Record<string, Outcome> = { o: "open", h: "home", d: "denied" };
@@ -91,10 +92,10 @@ describe("the permission matrix", () => {
             Object.fromEntries(companyRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
         // a domain admin has Settings in their business: the company's need the company area
         const onlyInbox = {
-            overview: "denied", calendar: "denied", reports: "denied", overhead: "denied", salaries: "denied", "project-pay": "denied", schedules: "denied", "time-off": "denied", website: "open", proton: "denied", settings: "denied",
+            overview: "denied", calendar: "denied", reports: "denied", overhead: "denied", salaries: "denied", "project-pay": "denied", schedules: "denied", "time-off": "denied", website: "open", proton: "denied", higgsfield: "denied", settings: "denied",
             profile: "open", advances: "open", notifications: "open", messages: "open", "assistant/:chatId?": "open", help: "open",
         };
-        expect(company("superAdmin")).toEqual({ ...onlyInbox, overview: "open", calendar: "open", reports: "open", overhead: "open", salaries: "open", "project-pay": "open", schedules: "open", "time-off": "open", proton: "open", settings: "open" });
+        expect(company("superAdmin")).toEqual({ ...onlyInbox, overview: "open", calendar: "open", reports: "open", overhead: "open", salaries: "open", "project-pay": "open", schedules: "open", "time-off": "open", proton: "open", higgsfield: "open", settings: "open" });
         for (const name of ["designAdmin", "executionAdmin", "designEmployee", "executionEmployee"] as PersonaName[]) {
             expect(company(name), name).toEqual(onlyInbox);
         }

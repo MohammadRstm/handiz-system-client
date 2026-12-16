@@ -11,5 +11,6 @@
   "updatedAt": "2026-09-30T04:51:22.215Z",
   "protonReadsFiles": false,
   "protonReplySuggestions": true,
+  "voiceTranscripts": false,
   "branding": { "theme": "default", "orbStyle": "colour", "signInPictureFileId": null, "backgroundMarkFileId": null }
 }

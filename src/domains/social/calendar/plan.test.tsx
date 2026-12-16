@@ -29,6 +29,7 @@ const campaignOfRun = (campaignId: number, name: string, change: Partial<PlanRun
 const runOf = (change: Partial<PlanRun> = {}): PlanRun => ({
     id: 4, status: "running", from: "2026-12-11", to: "2027-01-09", startedBy: { id: 1, name: "Rana" },
     createdAt: "2026-12-10T07:00:00Z", startedAt: "2026-12-10T07:00:05Z", finishedAt: null, postsScheduled: 0, usd: null,
+    mediaLimitUsd: 0, mediaSpentUsd: 0,
     campaigns: [
         campaignOfRun(1, "Villa Beirut opening", { status: "done", postsScheduled: 4, summary: "Four posts on the pool and the lobby." }),
         campaignOfRun(2, "Office fit-out", { status: "running" }),
@@ -38,18 +39,23 @@ const runOf = (change: Partial<PlanRun> = {}): PlanRun => ({
 });
 
 const estimateOf = (change: Partial<PlanEstimate> = {}): PlanEstimate => ({
-    campaigns: 1, questions: 3, questionsLeft: 47, usd: null, basedOnRuns: 12, ...change,
+    campaigns: 1, questions: 3, questionsLeft: 47, usd: null, basedOnRuns: 12, mediaLeftUsd: null, ...change,
 });
 
 /** The plan runs as the API would answer them: the current run, the estimate, and what Start and Stop were sent. */
-function livePlan(current: PlanRun | null = null, estimate: (ids: number[]) => PlanEstimate = (ids) => estimateOf({ campaigns: ids.length })) {
-    const box = { current, started: [] as PlanRunBody[], stopped: [] as number[], estimates: [] as number[][] };
+function livePlan(
+    current: PlanRun | null = null,
+    estimate: (ids: number[], withMedia: boolean) => PlanEstimate = (ids) => estimateOf({ campaigns: ids.length }),
+) {
+    const box = { current, started: [] as PlanRunBody[], stopped: [] as number[], estimates: [] as number[][], withMedia: [] as boolean[] };
     const handlers = [
         http.get(`${planPath}/current`, () => (box.current ? HttpResponse.json(box.current) : new HttpResponse(null, { status: 204 }))),
         http.get(`${planPath}/estimate`, ({ request }) => {
-            const ids = new URL(request.url).searchParams.getAll("campaignIds").map(Number);
+            const search = new URL(request.url).searchParams;
+            const ids = search.getAll("campaignIds").map(Number);
             box.estimates.push(ids);
-            return HttpResponse.json(estimate(ids));
+            box.withMedia.push(search.get("withMedia") === "true");
+            return HttpResponse.json(estimate(ids, search.get("withMedia") === "true"));
         }),
         http.post(planPath, async ({ request }) => {
             const body = (await request.json()) as PlanRunBody;
@@ -180,8 +186,38 @@ describe("Plan with Proton", () => {
         await waitFor(() => expect(start).toBeEnabled());
         await userEvent.click(start);
         await waitFor(() => expect(screen.queryByRole("dialog", { name: "Plan with Proton" })).not.toBeInTheDocument());
-        expect(plan.box.started).toEqual([{ campaignIds: [2, 1], from: "2026-12-11", to: "2027-01-09" }]);
+        expect(plan.box.started).toEqual([{ campaignIds: [2, 1], from: "2026-12-11", to: "2027-01-09", mediaLimitUsd: 0 }]);
         expect(await screen.findByText("Proton is planning — campaign 1 of 2: Campaign 2")).toBeInTheDocument();
+    });
+
+    it("offers money for media only where Higgsfield is set up, holds it to the month's rest, and sends it", async () => {
+        const { unmount } = renderApp("/social/calendar", boss, ...livePlan().handlers, ...liveCalendar().handlers);
+        let dialog = await openWindow();
+        await pick(dialog, "Villa Beirut opening");
+        await within(dialog).findByText(/Proton questions/);
+        expect(within(dialog).queryByLabelText("Money for media")).not.toBeInTheDocument();
+        unmount();
+
+        const plan = livePlan(null, (ids, withMedia) => estimateOf({ campaigns: ids.length, questions: ids.length * (withMedia ? 2 : 1), mediaLeftUsd: 12.5 }));
+        renderApp("/social/calendar", boss, ...plan.handlers, ...liveCalendar().handlers);
+        dialog = await openWindow();
+        await pick(dialog, "Villa Beirut opening");
+        const field = await within(dialog).findByLabelText("Money for media");
+        expect(within(dialog).getByText(/up to \$12\.50 is left of this month's cap/)).toBeInTheDocument();
+
+        await userEvent.type(field, "20");
+        expect(await within(dialog).findByText("Only $12.50 of this month's Higgsfield cap is left.")).toBeInTheDocument();
+        expect(within(dialog).getByRole("button", { name: "Start planning" })).toBeDisabled();
+
+        await userEvent.clear(field);
+        await userEvent.type(field, "5");
+        // the estimate is asked again with two questions a campaign
+        await waitFor(() => expect(plan.box.withMedia.at(-1)).toBe(true));
+        const start = within(dialog).getByRole("button", { name: "Start planning" });
+        await waitFor(() => expect(start).toBeEnabled());
+        await userEvent.click(start);
+        await waitFor(() => expect(plan.box.started).toHaveLength(1));
+        expect(plan.box.started[0].mediaLimitUsd).toBe(5);
     });
 
     it("says so when Proton is already planning", async () => {
@@ -232,6 +268,7 @@ describe("Proton's planning on the calendar", () => {
         expect(within(list).getByText("Nine posts on the pool and the lobby.")).toBeInTheDocument();
         expect(within(list).getByText(/The project has no pictures\./)).toBeInTheDocument();
         expect(within(list).getByText(/0 posts/)).toBeInTheDocument();
+        expect(screen.queryByText(/spent on media/)).not.toBeInTheDocument();
 
         await userEvent.click(screen.getByRole("button", { name: "Hide" }));
         expect(screen.queryByText(/Proton scheduled 9 posts/)).not.toBeInTheDocument();
@@ -241,5 +278,15 @@ describe("Proton's planning on the calendar", () => {
         expect(await screen.findByRole("heading", { name: "Calendar" })).toBeInTheDocument();
         await screen.findByText("0 posts");
         expect(screen.queryByText(/Proton scheduled 9 posts/)).not.toBeInTheDocument();
+    });
+
+    it("says in the details what a run's media took against what it was given", async () => {
+        const done = runOf({
+            status: "done", postsScheduled: 2, finishedAt: "2026-12-10T07:10:00Z", mediaLimitUsd: 5, mediaSpentUsd: 0.61,
+            campaigns: [campaignOfRun(1, "Villa Beirut opening", { status: "done", postsScheduled: 2 })],
+        });
+        renderApp("/social/calendar", boss, ...livePlan(done).handlers, ...liveCalendar().handlers);
+        await userEvent.click(await screen.findByRole("button", { name: "Details" }));
+        expect(screen.getByText("$0.61 of $5.00 spent on media made with Higgsfield.")).toBeInTheDocument();
     });
 });

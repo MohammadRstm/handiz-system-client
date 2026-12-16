@@ -8,6 +8,10 @@ import { fillEmpty, fillForm, setDraft, useProtonForm, type FormFill } from "./f
 
 // a fill gives one form's values: the other slots are left out
 const fill = (fields: Partial<FormFill>): FormFill => ({ form: "client", id: null, ...fields }) as FormFill;
+/** A client fill with nothing in it: each test names what Proton gave. */
+const blank = {
+    name: null, note: null, organisation: null, email: null, phone: null, label: null, countryCode: null, source: null, phoneOnWhatsapp: null, contactLabel: null,
+};
 
 function ClientForm({ recordId = null, onSubmit }: { recordId?: number | null; onSubmit: () => void }) {
     const [name, setName] = useState("");
@@ -33,7 +37,7 @@ function ClientForm({ recordId = null, onSubmit }: { recordId?: number | null; o
 describe("Proton filling a form", () => {
     it("fills only the empty fields, says so, and waits for a form that opens just after", () => {
         // the fill arrives before the form opens (Proton opened it in the same answer)
-        expect(fillForm(fill({ client: { name: "Acme", note: "From Proton", organisation: null, email: null, phone: null } }))).toMatch(/as it opens/);
+        expect(fillForm(fill({ client: { ...blank, name: "Acme", note: "From Proton" } }))).toMatch(/as it opens/);
         render(<ClientForm onSubmit={() => {}} />);
 
         expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Acme");
@@ -44,7 +48,7 @@ describe("Proton filling a form", () => {
     it("leaves a form open for another record alone", () => {
         render(<ClientForm recordId={4} onSubmit={() => {}} />);
         let said = "";
-        act(() => { said = fillForm(fill({ id: 9, client: { name: "Acme", note: null, organisation: null, email: null, phone: null } })); });
+        act(() => { said = fillForm(fill({ id: 9, client: { ...blank, name: "Acme" } })); });
         expect(said).toMatch(/something else/);
         expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("");
     });
@@ -52,7 +56,7 @@ describe("Proton filling a form", () => {
     it("never submits: Enter in a filled form does nothing until the person touches it", async () => {
         const submit = vi.fn();
         render(<ClientForm onSubmit={submit} />);
-        act(() => { fillForm(fill({ client: { name: "Acme", note: null, organisation: null, email: null, phone: null } })); });
+        act(() => { fillForm(fill({ client: { ...blank, name: "Acme" } })); });
 
         fireEvent.keyDown(screen.getByRole("textbox", { name: "Name" }), { key: "Enter" });
         expect(submit).not.toHaveBeenCalled();
@@ -66,7 +70,7 @@ describe("Proton filling a form", () => {
     it("doesn't count moving through the form as touching it: Tab then Enter still sends nothing", async () => {
         const submit = vi.fn();
         render(<ClientForm onSubmit={submit} />);
-        act(() => { fillForm(fill({ client: { name: "Acme", note: null, organisation: null, email: null, phone: null } })); });
+        act(() => { fillForm(fill({ client: { ...blank, name: "Acme" } })); });
 
         act(() => screen.getByRole("textbox", { name: "Name" }).focus());
         const user = userEvent.setup();
@@ -81,7 +85,7 @@ describe("Proton filling a form", () => {
 });
 
 describe("Proton filling a form after opening it in the same answer", () => {
-    const acme = () => fill({ client: { name: "Acme", note: null, organisation: null, email: null, phone: null } });
+    const acme = () => fill({ client: { ...blank, name: "Acme" } });
 
     it("leaves the form the move is closing alone, and fills the one that opens, saying so", () => {
         vi.useFakeTimers();

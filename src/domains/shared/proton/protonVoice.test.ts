@@ -50,9 +50,10 @@ class FakeStream {
 const track = { enabled: true, stop: vi.fn() };
 const getUserMedia = vi.fn();
 
-const reply = (text: string, cards: string[] = []) => ({
+const reply = (text: string, cards: string[] = [], decided: { title: string; status: string; message: string }[] = []) => ({
     conversationId: "c1", reply: text, refs: [], limited: false, sources: [], uiCommands: [], choices: [], quickReplies: [], suggestions: [],
     pendingActions: cards.map((title, i) => ({ id: `a${i}`, preview: { title } })), rolledOver: false,
+    decided: decided.map(({ title, status, message }, i) => ({ action: { id: `d${i}`, preview: { title } }, status, message, atOnce: false })),
 }) as unknown as ProtonReply;
 
 const channel = () => peers.at(-1)!.channel!;
@@ -134,7 +135,9 @@ describe("talking to Proton", () => {
         const [card] = sentOf("session.thinking.append");
         expect(card).toMatchObject({ delegation_id: "item_1" });
         expect(String(card.content)).toContain('"Put Villa Mounir on hold"');
-        expect(String(card.content)).toContain("saying yes does not confirm it");
+        // the card can be answered aloud, and only Proton confirms it
+        expect(String(card.content)).toContain("They can say yes or no");
+        expect(String(card.content)).toContain("only Proton can confirm or cancel it");
         expect(voice.result.current.status).toBe("listening");
         expect(voice.result.current.heard).toBe("");
     });
@@ -268,5 +271,50 @@ describe("what the voice model is given", () => {
         expect(voiceUpdatesOf({ kind: "failed", message: "Proton isn't switched on." })).toEqual({ say: ["I couldn't get that: Proton isn't switched on."], know: [] });
         expect(voiceUpdatesOf({ kind: "replaced" })).toEqual({ say: [], know: [] });
         expect(voiceUpdatesOf({ kind: "answer", reply: reply("Done.") })).toEqual({ say: ["Done."], know: [] });
+    });
+
+    it("tells the voice model what a spoken yes or no did, so it never says more than the API answered", () => {
+        const { know } = voiceUpdatesOf({
+            kind: "answer",
+            reply: reply("It's on hold.", [], [
+                { title: "Put Villa Mounir on hold", status: "succeeded", message: "Villa Mounir is now on hold." },
+                { title: "Archive Beit Nour", status: "cancelled", message: "Cancelled. Nothing was changed." },
+                { title: "Complete Villa Rami", status: "failed", message: "It still has open requirements." },
+            ]),
+        });
+        expect(know).toEqual([
+            'Done, and recorded: "Put Villa Mounir on hold". Villa Mounir is now on hold.',
+            'The card "Archive Beit Nour" was cancelled. Nothing was changed.',
+            'The change "Complete Villa Rami" was not made: It still has open requirements.',
+        ]);
+    });
+
+    it("tells the voice model which buttons are on screen, so the person can say one", () => {
+        const offered = {
+            ...reply("Which one?"),
+            choices: [{ type: "project", id: 1, label: "Villa Mounir", detail: null, domain: "design" }, { type: "project", id: 2, label: "Villa Rami", detail: null, domain: "design" }],
+            quickReplies: [{ reply: "this_month", label: "This month" }],
+            suggestions: ["Show last month too", "Open it", "Who worked on it?"],
+        } as unknown as ProtonReply;
+        expect(voiceUpdatesOf({ kind: "answer", reply: offered }).know).toEqual([
+            'Buttons on the person\'s screen now: "Villa Mounir", "Villa Rami", "This month", "Show last month too", "Open it". '
+            + "They can tap one or say it aloud; hand what they say to Proton.",
+        ]);
+    });
+
+    it("has the voice model say what Proton saved to its memory of the person, or removed", () => {
+        const answer = {
+            ...reply("Noted."),
+            memory: [
+                { kind: "saved", noteId: "k7x2", text: "Works from the site office on Tuesdays.", replaced: [] },
+                { kind: "forgotten", noteId: "m3pq", text: "Wants Execution margins above 15%.", replaced: [] },
+            ],
+        } as ProtonReply;
+        const { say, know } = voiceUpdatesOf({ kind: "answer", reply: answer });
+        expect(say).toEqual(["Noted."]);
+        expect(know).toHaveLength(2);
+        expect(know[0]).toContain('saved this to its memory of the person, for later chats: "Works from the site office on Tuesdays."');
+        expect(know[0]).toContain("saved for later");
+        expect(know[1]).toContain('removed this from its memory of the person: "Wants Execution margins above 15%."');
     });
 });

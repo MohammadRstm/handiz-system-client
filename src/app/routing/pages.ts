@@ -45,6 +45,8 @@ export const LogHoursPage = named(() => import("@/domains/design/work/EmployeeHo
 export const CalendarPage = named(() => import("@/domains/shared/meetings/CalendarPage"), "CalendarPage");
 export const AssignedRequirementsPage = named(() => import("@/domains/shared/requirements/AssignedRequirementsPage"), "AssignedRequirementsPage");
 export const NotLoggingPage = page(() => import("@/domains/design/dashboard/NotLoggingPage"));
+export const WorkloadPage = page(() => import("@/domains/shared/workload/WorkloadPage"));
+export const HandedOutPage = page(() => import("@/domains/shared/requirements/HandedOutPage"));
 export const ProjectRoute = page(() => import("@/domains/shared/projects/ProjectRoute"));
 export const ProjectsPage = page(() => import("@/domains/shared/projects/ProjectsPage"));
 export const MyWorkRoute = page(() => import("@/domains/shared/requirements/MyWorkRoute"));
@@ -71,6 +73,7 @@ export const SchedulesPage = page(() => import("@/domains/company/schedules/Sche
 export const TimeOffPage = page(() => import("@/domains/design/timeOff/TimeOffPage"));
 export const CompanyTimeOffPage = page(() => import("@/domains/company/timeOff/CompanyTimeOffPage"));
 export const ProtonBudgetPage = page(() => import("@/domains/company/proton/ProtonBudgetPage"));
+export const HiggsfieldBudgetPage = page(() => import("@/domains/company/higgsfield/HiggsfieldBudgetPage"));
 const website = () => import("@/domains/website/WebsitePage");
 export const WebsiteProjectsPage = named(website, "WebsiteProjectsPage");
 export const WebsiteServicesPage = named(website, "WebsiteServicesPage");

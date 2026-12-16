@@ -18,7 +18,8 @@ import { cx } from "@/shared/utils/cx";
 import AssetWindow from "./AssetWindow";
 import LibraryGrid from "./LibraryGrid";
 import LibraryUploadQueue from "./LibraryUploadQueue";
-import { KINDS, LIBRARY_PAGE_SIZE, useSocialAssets, type LibraryKind, type LibrarySource } from "./libraryApi";
+import { KINDS, LIBRARY_PAGE_SIZE, useLibraryFollowsMaking, useSocialAssets, useSocialGenerations, type LibraryKind, type LibrarySource } from "./libraryApi";
+import MakingStrip from "./MakingStrip";
 import { useUploads } from "./useUploads";
 import ProjectPicturesWindow from "./ProjectPicturesWindow";
 import WebsitePicturesWindow from "./WebsitePicturesWindow";
@@ -28,6 +29,7 @@ const SOURCES: { value: LibrarySource; label: string }[] = [
     { value: "upload", label: "Uploaded" },
     { value: "website", label: "From the website" },
     { value: "project", label: "From a project" },
+    { value: "generated", label: "Made with AI" },
 ];
 
 const MAX_TIMER_MS = 2 ** 31 - 1;
@@ -53,6 +55,10 @@ export default function LibraryPage() {
     const canTakeFromProjects = permissions.canSeeDomain("design") && permissions.has(P.SOCIAL_MANAGE);
     const query = useSocialAssets({ search, source, kind, page });
     const uploads = useUploads();
+    // what Higgsfield is making: when a job ends, what it made is in the library
+    const generations = useSocialGenerations();
+    useLibraryFollowsMaking(generations.data?.items);
+    const canMake = !!generations.data?.available && generations.data.canMake;
     const top = useRef<HTMLDivElement>(null);
     const chooser = useRef<HTMLInputElement>(null);
     // dragging over a child fires enter and leave on the way: the zone counts how deep the pointer is
@@ -160,6 +166,7 @@ export default function LibraryPage() {
                                     {videos && <ChipGroup value={kind} aria-label="Kind" options={KINDS} onChange={(v) => { setKind(v); setPage(1); }} />}
                                 </div>
                                 <LibraryUploadQueue rows={uploads.rows} onCancel={uploads.cancel} onRetry={uploads.retry} onDismiss={uploads.dismiss} />
+                                {generations.data && <MakingStrip jobs={generations.data.items} />}
                                 {data.items.length > 0 ? (
                                     <LibraryGrid items={data.items} canManage={data.canManage} onOpen={open} onImageFailed={imageFailed} />
                                 ) : filtered ? (
@@ -172,7 +179,7 @@ export default function LibraryPage() {
                             </Panel>
                         </div>
                     )}
-            {data && openId != null && <AssetWindow id={openId} canManage={data.canManage} onClose={() => open(null)} />}
+            {data && openId != null && <AssetWindow id={openId} canManage={data.canManage} canMake={canMake} onClose={() => open(null)} />}
             {data && bringing && <WebsitePicturesWindow onClose={() => setBringing(false)} />}
             {data && fromProject && <ProjectPicturesWindow onClose={() => setFromProject(false)} />}
         </div>
