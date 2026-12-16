@@ -29,3 +29,5 @@ dist-ssr
 
 # the "Hey Proton" speech model (about 40 MB), fetched at build time by the Dockerfile, never committed
 public/vosk/*.tar.gz
+# its worker, written from vosk-browser by scripts/vosk-worker.mjs
+public/vosk/vosk-worker.js

@@ -119,6 +119,17 @@ server {
         try_files $uri =404;
     }
 
+    # "Hey Proton"'s speech worker (scripts/vosk-worker.mjs). Its WebAssembly glue makes functions from strings, so this
+    # file alone may evaluate code and compile WebAssembly; it fetches the model from this origin only. A worker served
+    # from its own address takes this policy, not the page's, so the app's own policy (security-headers) stays strict.
+    location = /vosk/vosk-worker.js {
+        add_header Content-Security-Policy "default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; connect-src 'self'" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Cache-Control "no-cache" always;
+        types { text/javascript js; }
+        try_files $uri =404;
+    }
+
     # The installed app's manifest, with its own type.
     location = /manifest.webmanifest {
         include /etc/nginx/conf.d/snippets/security-headers.conf;
