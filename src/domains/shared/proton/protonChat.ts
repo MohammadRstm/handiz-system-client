@@ -38,6 +38,10 @@ export type ProtonTurn =
         memory?: ProtonMemoryChange[];
         /** What Proton started keeping track of, changed or closed for the person with this reply. A saved chat has none. */
         commitments?: ProtonCommitmentChange[];
+        /** The tools Proton used for it, by their names on screen. A saved chat has none. */
+        tools?: string[];
+        /** When its question was asked: the same answer from its first word to its last. A saved chat has none. */
+        askedAt?: number | null;
     }
     /** A quiet line from the app about the chat itself (a fresh start, a summary). */
     | { from: "note"; text: string }

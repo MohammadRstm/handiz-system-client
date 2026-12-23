@@ -12,7 +12,8 @@ import type { AskBody, ProtonReply } from "./protonApi";
 export type SseEvent = { name: string; data: string };
 
 export type StreamListener = {
-    onStatus: (text: string) => void;
+    /** `tool`: the name on screen of the tool Proton is using, when it has one. */
+    onStatus: (text: string, tool: string | null) => void;
     onDelta: (trip: number, text: string) => void;
 };
 
@@ -101,7 +102,7 @@ export async function streamQuestion(body: AskBody, listener: StreamListener, si
             buffer = parsed.rest;
             for (const event of parsed.events) {
                 const data = JSON.parse(event.data) as Record<string, unknown>;
-                if (event.name === "status") listener.onStatus(String(data.text));
+                if (event.name === "status") listener.onStatus(String(data.text), typeof data.tool === "string" ? data.tool : null);
                 else if (event.name === "delta") listener.onDelta(Number(data.trip), String(data.text));
                 else if (event.name === "done") reply = data as unknown as ProtonReply;
                 else if (event.name === "error") throw new ApiError(STATUS[String(data.type)] ?? 500, data as Partial<ApiErrorBody>);

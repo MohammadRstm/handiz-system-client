@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetSessionState } from "@/app/session/sessionReset";
 import { currentChat, resetProton } from "./protonStore";
 import { liveReply, sseError, sseReply } from "./protonTesting";
+import { TYPING } from "./useTyping";
 import { personas } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 
@@ -553,6 +554,43 @@ describe("Proton", () => {
         expect(await within(panel).findByText("Hours rose 34% on last week.")).toBeInTheDocument();
         expect(within(panel).queryByText("Hours rose 34%.")).not.toBeInTheDocument();
         expect(within(panel).queryByText("Comparing the hours…")).not.toBeInTheDocument();
+    });
+
+    it("name the tools it uses while it works, and under the answer once it is in", async () => {
+        const live = liveReply();
+        const { handlers } = protonHandlers([]);
+        renderApp("/design/help", personas.designAdmin, http.post("/api/proton/messages/stream", () => live.response()), ...handlers);
+
+        const { panel } = await openAndAsk("Is cement getting dearer for our projects?");
+        live.send("status", { text: "Going through the projects…", tool: "Projects" });
+        live.send("status", { text: "Searching the web…", tool: "Web search" });
+        const using = await within(panel).findByRole("list", { name: "What Proton is using" });
+        await waitFor(() => expect(within(using).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Projects", "Web search"]));
+
+        live.finish({ ...reply("It went up a little."), refs: [] });
+        expect(await within(panel).findByText("Used: Projects · Web search")).toBeInTheDocument();
+        expect(within(panel).queryByRole("list", { name: "What Proton is using" })).not.toBeInTheDocument();
+    });
+
+    it("type an answer out word by word, and keep it in place when it is finished", async () => {
+        TYPING.on = true;
+        try {
+            const live = liveReply();
+            const { handlers } = protonHandlers([]);
+            renderApp("/design/help", personas.designAdmin, http.post("/api/proton/messages/stream", () => live.response()), ...handlers);
+
+            const { panel } = await openAndAsk("What is late?");
+            live.send("delta", { trip: 1, text: "Library fit-out is **12 days** late " });
+            const first = await within(panel).findByText("Library");
+            expect(first).toHaveClass("proton-word");
+
+            live.finish({ ...reply("Library fit-out is **12 days** late and nobody is on it."), refs: [] });
+            await waitFor(() => expect(panel.querySelector(".proton-turn.proton .proton-md")).toHaveTextContent("Library fit-out is 12 days late and nobody is on it."), { timeout: 5_000 });
+            // the same word on screen, not a new copy that would fade in again
+            expect(within(panel).getByText("Library")).toBe(first);
+        } finally {
+            TYPING.on = false;
+        }
     });
 
     it("stop an answer half-way, keeping nothing of it", async () => {

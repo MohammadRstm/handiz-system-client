@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { answered, resetProton, showingPage, spoke, useProton, voiceAt } from "./protonStore";
+import { answered, answering, asking, heard, resetProton, showingPage, spoke, useProton, voiceAt, wrote } from "./protonStore";
 
 afterEach(() => resetProton());
 
@@ -22,6 +22,28 @@ describe("Proton's store", () => {
         expect(renders).toBe(before);
         expect(voiceAt(Date.now())).toBe(0.5);
         expect(voiceAt(Date.now() + 1_000)).toBe(0);
+    });
+
+    it("lists each tool used for the question once, and starts the next question with none", () => {
+        const { result } = renderHook(() => useProton());
+        act(() => {
+            asking();
+            heard("Going through the projects…", "Projects");
+            heard("Searching the web…", "Web search");
+            heard("Going through the projects…", "Projects");
+        });
+        expect(result.current).toMatchObject({ tools: ["Projects", "Web search"], tool: "Projects" });
+
+        // writing, it is using none of them
+        act(() => wrote(1, "Two are late."));
+        expect(result.current).toMatchObject({ tools: ["Projects", "Web search"], tool: null, status: "Writing the answer…" });
+        expect(answering().tools).toEqual(["Projects", "Web search"]);
+
+        act(() => heard("Thinking of next steps…"));
+        expect(result.current).toMatchObject({ tools: ["Projects", "Web search"], tool: null });
+
+        act(() => asking());
+        expect(result.current).toMatchObject({ tools: [], tool: null, status: null });
     });
 
     it("counts a reply read on the Proton page as seen", () => {

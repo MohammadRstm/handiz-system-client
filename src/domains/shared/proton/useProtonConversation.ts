@@ -7,7 +7,7 @@ import {
 } from "./protonApi";
 import { chatOf, decidedState, emptyChat, type ProtonTurn } from "./protonChat";
 import { parseBlocks } from "./protonFigures";
-import { answered, asking, celebrate, changeChat, currentChat, failed, heard, protonSession, stopped, useProton, wrote } from "./protonStore";
+import { answered, answering, asking, celebrate, changeChat, currentChat, failed, heard, protonSession, stopped, useProton, wrote } from "./protonStore";
 import { streamQuestion } from "./protonStream";
 import { startVoice, tellVoiceAnswer, type VoiceAnswer } from "./protonVoice";
 import { useRunProtonCommands } from "./uiCommands";
@@ -85,7 +85,7 @@ export function useProtonConversation() {
                         from: "proton", text: reply.reply, refs: reply.refs, sources: reply.sources,
                         cards: [...decided.filter((d) => d.atOnce).map((d) => d.action), ...reply.pendingActions],
                         choices: reply.choices, quickReplies: reply.quickReplies, suggestions: reply.suggestions, did, blocks: parseBlocks(reply.blocks),
-                        memory, commitments,
+                        memory, commitments, ...answering(),
                     },
                 ],
             }));
