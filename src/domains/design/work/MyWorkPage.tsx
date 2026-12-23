@@ -21,9 +21,13 @@ import { companyNow } from "./day";
 import DayLogCard from "./DayLogCard";
 import { useDeleteWithUndo } from "./useDeleteWithUndo";
 import { openLogWork } from "./logWorkStore";
+import { MadeUpDayCard } from "./MadeUp";
 import ReopenedMonthsBanner from "./ReopenedMonthsBanner";
-import { useMyEntries, useMyProjects, useMyWorkSummary, type WorkEntry } from "./workApi";
+import { useMyEntries, useMyProjects, useMyShortDaysIn, useMyWorkSummary, type WorkEntry } from "./workApi";
 import { loadFailed } from "@/api/queryState";
+
+/** How many days with work the list shows. */
+const DAYS_SHOWN = 20;
 
 type Period = "week" | "month" | "quarter" | "all";
 
@@ -64,9 +68,22 @@ export default function MyWorkPage() {
     const s = all.data;
 
     const groups = groupByDay(entries.data?.items ?? []);
+    const shown = groups.slice(0, DAYS_SHOWN);
+    const oldest = shown.at(-1)?.key;
+    // a project or a search shows part of a day, so its missing hours are left out
+    const wholeDays = view === "list" && projectId === "all" && !text;
+    // overtime makes up its own month only, so the months of the days shown hold every made-up day
+    const shortDays = useMyShortDaysIn(wholeDays ? [...new Set([today, ...shown.map((g) => g.key)].map(monthKey))] : []);
+    // days with nothing logged get a card when overtime made them up, back to the oldest day shown
+    const cut = groups.length > DAYS_SHOWN || (entries.data?.totalCount ?? 0) > (entries.data?.items.length ?? 0);
+    const since = (cut ? oldest : range.from ?? oldest) ?? today;
+    const logged = new Set(groups.map((g) => g.key));
+    const empty = entries.data ? [...shortDays.values()].filter((d) => d.madeUpMinutes > 0 && d.date >= since && !logged.has(d.date)) : [];
+    const cards = [...shown.map((g) => ({ key: g.key, items: g.items })), ...empty.map((d) => ({ key: d.date, items: null }))]
+        .sort((a, b) => b.key.localeCompare(a.key));
     const daily = new Map((s?.daily ?? []).map((d) => [d.day, d]));
-    const since = addDays(today, -180);
-    const activeDays = (s?.daily ?? []).filter((d) => d.day > since && d.minutes > 0).length;
+    const halfYearAgo = addDays(today, -180);
+    const activeDays = (s?.daily ?? []).filter((d) => d.day > halfYearAgo && d.minutes > 0).length;
 
     return (
         <div className="page">
@@ -84,7 +101,7 @@ export default function MyWorkPage() {
                     },
                     {
                         key: "overtime", label: "Overtime", value: <span className={s?.totalOvertimeMinutes ? "ot-text" : undefined}>{fmtH(s?.totalOvertimeMinutes ?? 0)}</span>,
-                        sub: <span>all time</span>,
+                        sub: <span>all time{s?.overtime && s.overtime.allTime.madeUpMinutes > 0 && <> · <span className="made-text">{fmtH(s.overtime.allTime.madeUpMinutes)} made up</span></>}</span>,
                     },
                     { key: "entries", label: "Work entries", value: fmtNumber(s?.entryCount ?? 0), sub: <span>avg {s?.entryCount ? fmtDur(s.totalMinutes / s.entryCount) : "-"}</span> },
                     { key: "projects", label: "Projects", value: s?.projectCount ?? 0, sub: <span>{active ?? 0} active right now</span> },
@@ -124,14 +141,18 @@ export default function MyWorkPage() {
                 <div className="work-days" {...spotProps("my_work_entries")}>
                     {loadFailed(entries) ? <div className="panel"><div className="panel-body"><LoadError error={entries.error} retry={() => entries.refetch()} what="your entries" /></div></div>
                         : !entries.data ? <div className="panel"><div className="panel-body"><SkeletonLines lines={6} /></div></div>
-                            : groups.slice(0, 20).map((g) => <DayLogCard key={g.key} day={g.key} entries={g.items} canLog={canLog} onDelete={del} />)}
-                    {entries.data && groups.length === 0 && (
+                            : cards.map(({ key, items }) => {
+                                const short = shortDays.get(key);
+                                if (items) return <DayLogCard key={key} day={key} entries={items} short={short} canLog={canLog} onDelete={del} />;
+                                return short && <MadeUpDayCard key={key} day={short} />;
+                            })}
+                    {entries.data && cards.length === 0 && (
                         <div className="panel">
                             <Empty art="time" title="Nothing logged in this range" text="Change the filters above, or log the work you did."
                                 action={canLog && <button className="btn btn-primary" onClick={() => openLogWork()}>Log work</button>} />
                         </div>
                     )}
-                    {groups.length > 20 && <p className="muted" style={{ fontSize: 12, textAlign: "center" }}>Showing the 20 most recent days · {entries.data?.totalCount} entries in range</p>}
+                    {groups.length > DAYS_SHOWN && <p className="muted" style={{ fontSize: 12, textAlign: "center" }}>Showing the {DAYS_SHOWN} most recent days · {entries.data?.totalCount} entries in range</p>}
                 </div>
             ) : <WeekCalendar anchor={weekAnchor} setAnchor={setWeekAnchor} today={today} />}
         </div>

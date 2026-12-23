@@ -201,6 +201,8 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
     );
 }
 
+const thisMonth = (minutes: number) => <span>{fmtH(minutes)} this month</span>;
+
 /** How many entries Recent work shows at a time. */
 const ENTRIES_PER_PAGE = 10;
 
@@ -226,6 +228,9 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
     };
     const hours = usePersonHours(userId ?? 0, userId != null && permissions.has(P.SALARY_VIEW));
     const s = summary.data;
+    const ot = s?.overtime;
+    // the API leaves out what made up missing hours for anyone but the person and whoever sees salaries
+    const showsMadeUp = s ? !!ot : self || permissions.has(P.SALARY_VIEW);
     const projectPath = (id: number) => `/design/projects/${id}`;
     const openEntry = (e: WorkEntry) => setParams({ entry: String(e.id) });
 
@@ -242,8 +247,21 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                 { key: "total", label: "Total hours", value: fmtH(s?.totalMinutes ?? 0), sub: <span>{s?.firstEntryDay ? `since ${fmtDateY(s.firstEntryDay)}` : "no work yet"}</span> },
                 {
                     key: "overtime", label: "Overtime", value: <span className={s?.totalOvertimeMinutes ? "ot-text" : undefined}>{fmtH(s?.totalOvertimeMinutes ?? 0)}</span>,
-                    sub: <span>all time, of the total</span>,
+                    sub: ot ? thisMonth(ot.thisMonth.loggedMinutes) : <span>all time, of the total</span>,
+                    hint: ot ? "Everything logged outside the schedule, all time." : undefined,
                 },
+                ...(showsMadeUp ? [
+                    {
+                        key: "madeUp", label: "Made up", value: <span className={ot?.allTime.madeUpMinutes ? "made-text" : undefined}>{fmtH(ot?.allTime.madeUpMinutes ?? 0)}</span>,
+                        sub: thisMonth(ot?.thisMonth.madeUpMinutes ?? 0),
+                        hint: "Overtime that made up missing hours of the same month, so it counts as normal hours. It counts from the day after it was worked.",
+                    },
+                    {
+                        key: "realOvertime", label: "Real overtime", value: <span className={ot?.allTime.realMinutes ? "ot-text" : undefined}>{fmtH(ot?.allTime.realMinutes ?? 0)}</span>,
+                        sub: thisMonth(ot?.thisMonth.realMinutes ?? 0),
+                        hint: "Overtime less what was made up.",
+                    },
+                ] : []),
                 { key: "entries", label: "Work entries", value: fmtNumber(s?.entryCount ?? 0), sub: <span>avg {s?.entryCount ? fmtDur(s.totalMinutes / s.entryCount) : "-"}</span> },
                 { key: "quarter", label: "This quarter", value: fmtH(s?.thisQuarterMinutes ?? 0) },
                 { key: "avg", label: "Average week", value: fmtH(avgWeek), sub: <span>last 12 weeks</span> },

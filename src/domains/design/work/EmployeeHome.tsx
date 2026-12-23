@@ -21,7 +21,9 @@ import GreetingHead from "../../shared/projects/GreetingHead";
 import { timeOffOn, useMyTimeOff } from "../../shared/timeOff/timeOffApi";
 import { companyNow, workHoursOf } from "./day";
 import { openLogWork } from "./logWorkStore";
-import { useDomainSettings, useMyHours, useMyProjects, useMySchedule, useMyShortDays, useMyWorkSummary, type MyProject } from "./workApi";
+import { HoursBar, MadeUpByModal, ShortDayOutcome } from "./MadeUp";
+import { shortDaysSummary, shortDayWords } from "./shortDays";
+import { useDomainSettings, useMyHours, useMyProjects, useMySchedule, useMyShortDays, useMyWorkSummary, type MyProject, type MyShortDay } from "./workApi";
 import { clickable } from "@/shared/utils/clickable";
 import { cx } from "@/shared/utils/cx";
 import { loadFailed } from "@/api/queryState";
@@ -64,7 +66,7 @@ export function MyLogButtons() {
     return <button className="btn btn-primary btn-lg" onClick={() => openLogWork()}><Icon name="plus" />Log work</button>;
 }
 
-/** The alerts (folded under one heading), their week, the days they were short and their open requirements. */
+/** The alerts (folded under one heading), their week, their missing hours and their open requirements. */
 export function MyWorkBand() {
     const permissions = usePermissions();
     const { today } = companyNow();
@@ -81,24 +83,25 @@ export function MyWorkBand() {
 
 /**
  * The working days of a month short of their required hours (this month first, back a month at a time), each with
- * what it asked for and what was logged; a click opens Log work on that day. Only for whoever keeps an hours balance.
+ * what it asked for, what was logged and what became of the rest. A day overtime made up opens the work that did;
+ * any other opens Log work on that day. Only for whoever keeps an hours balance.
  */
 function ShortDaysPanel({ today }: { today: string }) {
     const permissions = usePermissions();
     const thisMonth = monthKey(today);
     const [month, setMonth] = useState(thisMonth);
+    const [madeUp, setMadeUp] = useState<MyShortDay | null>(null);
     const query = useMyShortDays(month);
     const data = query.data;
     if (data && !data.applies) return null;
     const days = data?.days ?? [];
-    const missing = days.reduce((t, d) => t + d.shortMinutes, 0);
     const canLog = permissions.has(P.WORK_ENTRY_CREATE);
     const ongoing = month === thisMonth;
 
     return (
-        <Panel className="mt short-days" title="Days you were short" spot="log_hours_short_days"
+        <Panel className="mt short-days" title="Missing hours" spot="log_hours_short_days"
             sub={loadFailed(query) ? undefined : !data || query.isPlaceholderData ? "…" : days.length
-                ? `${days.length === 1 ? "1 day" : `${days.length} days`} · ${fmtDur(missing)} missing${ongoing ? " so far, up to yesterday" : ""}`
+                ? `${shortDaysSummary(data)}${ongoing ? " · up to yesterday" : ""}`
                 : ongoing ? "Up to yesterday" : undefined}
             tools={
                 <div className="row" style={{ gap: 2 }}>
@@ -108,32 +111,33 @@ function ShortDaysPanel({ today }: { today: string }) {
                 </div>
             }
             bodyStyle={{ paddingTop: 4 }}>
-            {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the days you were short" />
+            {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="your missing hours" />
                 : !data ? <SkeletonLines lines={3} />
                     : days.length === 0 ? (
                         <p className="muted short-days-none">{ongoing ? "No day short of its hours this month so far." : `Every working day of ${fmtMonthY(month)} had its hours.`}</p>
                     ) : days.map((d) => {
-                        const open = canLog ? () => openLogWork({ date: d.date, fixedDay: true }) : undefined;
+                        const open = d.madeUpBy.length > 0 ? () => setMadeUp(d) : canLog ? () => openLogWork({ date: d.date, fixedDay: true }) : undefined;
                         return (
                             <div key={d.date} className={cx("short-day", open && "click")} {...clickable(open, "button")}
-                                aria-label={`${fmtDayDate(d.date)}: ${fmtDur(d.workedMinutes)} of ${fmtDur(d.expectedMinutes)} logged, ${fmtDur(d.shortMinutes)} short${open ? ". Open its logs" : ""}`}>
+                                aria-label={`${fmtDayDate(d.date)}: ${fmtDur(d.workedMinutes)} of ${fmtDur(d.expectedMinutes)} logged, ${shortDayWords(d)}${d.madeUpBy.length > 0 ? ". Open the work that made it up" : open ? ". Open its logs" : ""}`}>
                                 <div className="short-day-date">
                                     <b>{DAYS[partsOf(d.date).weekday]}</b>
                                     <span className="muted">{fmtDate(d.date)}</span>
                                 </div>
-                                <div className="grow" style={{ minWidth: 0 }}>
+                                <div className="grow short-day-main" style={{ minWidth: 0 }}>
                                     <div className="short-day-text">
                                         {/* once the break counts, a day with work has its break counted with it */}
                                         {d.workedMinutes
                                             ? <>Logged <b className="mono">{fmtDur(d.workedMinutes)}</b>{d.breakMinutes > 0 && <> + {fmtDur(d.breakMinutes)} break</>} of {fmtDur(d.expectedMinutes)}</>
                                             : <>Nothing logged of {fmtDur(d.expectedMinutes)}</>}
                                     </div>
-                                    <Bar value={Math.round(((d.workedMinutes + d.breakMinutes) / d.expectedMinutes) * 100)} tone="warn" hideValue />
+                                    <HoursBar day={d} />
                                 </div>
-                                <div className="short-day-gap mono">−{fmtDur(d.shortMinutes)}</div>
+                                <ShortDayOutcome day={d} />
                             </div>
                         );
                     })}
+            {madeUp && <MadeUpByModal day={madeUp} canLog={canLog && madeUp.missingMinutes > 0} onClose={() => setMadeUp(null)} />}
         </Panel>
     );
 }

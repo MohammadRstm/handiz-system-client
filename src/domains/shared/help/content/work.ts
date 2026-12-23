@@ -171,9 +171,10 @@ export const work: Article[] = [
         category: "work",
         who: tracksOwnHours,
         summary: "Your profile shows your hours balance for the month: on track, behind, or short. Home alerts you when you're behind; swipe an alert away (or press its ✕) and it won't come back.",
-        ask: ["behind on hours", "hours short", "am i behind", "missing hours", "hours balance", "make up hours"],
+        ask: ["behind on hours", "hours short", "am i behind", "missing hours", "hours balance", "make up hours", "made up", "violet"],
         blocks: [
             para((f) => `Each working day asks for ${orFact(f.required, "the day's required hours")} of work inside your hours. While the month runs, "behind" means you have logged less than the days so far asked for. Overtime makes up for missing hours first.`),
+            para("**Missing hours** on Home lists the days you were short. A day your overtime covered turns violet and says **Made up**, from the day after you worked it; click it to see the work that covered it. My work marks the same days."),
             para("A month that ends short stays marked short, unless a super admin excuses the missing hours."),
             links(link("Open Home", { business: "log-hours", only: "design" })),
         ],

@@ -11,16 +11,20 @@ import { spanOn } from "./day";
 import EntryActions from "./EntryActions";
 import EntryRow, { EntryCommentsModal } from "./EntryRow";
 import { openLogWork } from "./logWorkStore";
-import { useDeleteEntry, useRestoreEntry, type WorkEntry } from "./workApi";
+import { ShortDayHours } from "./MadeUp";
+import { useDeleteEntry, useRestoreEntry, type MyShortDay, type WorkEntry } from "./workApi";
 
 /**
  * One day of the person's own work on My work: the day and its total, a ruler of where each entry sat (a click on
- * one opens it), how the day split between projects when there was more than one, then its entries in order. While
- * any of its logs can still change, a menu by the total edits the day in Log work or deletes its logs (with Undo).
+ * one opens it), how the day split between projects when there was more than one, then its entries in order. When
+ * the day is short of its hours, a bar says how much was made up. While any of its logs can still change, a menu by
+ * the total edits the day in Log work or deletes its logs (with Undo).
  */
-export default function DayLogCard({ day, entries, canLog, onDelete }: {
+export default function DayLogCard({ day, entries, short, canLog, onDelete }: {
     day: string;
     entries: WorkEntry[];
+    /** The day, when it is short of its hours. */
+    short?: MyShortDay;
     canLog: boolean;
     onDelete: (entry: WorkEntry) => void;
 }) {
@@ -57,6 +61,7 @@ export default function DayLogCard({ day, entries, canLog, onDelete }: {
             </div>
 
             <TimeRuler day={day} entries={list} onOpen={open} />
+            {short && <ShortDayHours day={short} />}
 
             {!single && (
                 <div className="day-split" aria-label="Time by project">

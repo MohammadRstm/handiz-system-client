@@ -1039,7 +1039,7 @@
     "log_hours_short_days": {
         "open": {
             "type": "open_page",
-            "label": "the days you were short",
+            "label": "your missing hours",
             "domain": "design",
             "page": "log_hours",
             "spot": "log_hours_short_days"

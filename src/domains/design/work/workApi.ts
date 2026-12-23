@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQueries, useQuery } from "@tanstack/react-query";
 import { toApiError } from "@/api/errors";
 import { http } from "@/api/http";
 import { keys, useInvalidate } from "@/api/keys";
@@ -20,6 +20,14 @@ export type OvertimePreviewBody = Schemas["OvertimePreviewRequest"];
 export type SaveEntryBody = Schemas["SaveWorkEntryRequest"];
 export type DomainSettings = Schemas["DomainSettingsResponse"];
 export type EntryMove = Schemas["WorkEntryMoveRequest"];
+
+/** A work entry whose overtime made up a short day, and how much of it did. */
+export type MadeUpBy = Schemas["MadeUpByResponse"];
+/** A day short of its hours: short = excused + made up + still missing. */
+export type MyShortDay = Schemas["MyShortDayResponse"];
+export type MyShortDays = Schemas["MyShortDaysResponse"];
+/** Work totals; `overtime` is null where what made up missing hours isn't the viewer's to see. */
+export type WorkSummary = Schemas["WorkSummaryResponse"];
 
 /** The domain's time-tracking rules (edit window, overlaps, future entries, the timer, descriptions). */
 export function useDomainSettings(domain: Domain | null) {
@@ -60,7 +68,7 @@ export function useMyProjectWork(projectId: number, enabled = true) {
 export function useMyWorkSummary(params: { from?: string; to?: string; projectId?: number; search?: string } = {}) {
     return useQuery({
         queryKey: keys.work.summary(params),
-        queryFn: async () => (await http.get<Schemas["WorkSummaryResponse"]>("/me/work-summary", { params })).data,
+        queryFn: async () => (await http.get<WorkSummary>("/me/work-summary", { params })).data,
         placeholderData: keepPreviousData,
     });
 }
@@ -103,13 +111,20 @@ export function useMyOvertime(month: string, userId: number | null = null) {
     });
 }
 
-/** Their working days in a month (YYYY-MM) short of their required hours, oldest first; up to yesterday while it runs. */
+const shortDaysQuery = (month: string) => ({
+    queryKey: [...keys.work.hours, "short-days", month],
+    queryFn: async () => (await http.get<MyShortDays>("/me/short-days", { params: { month } })).data,
+});
+
+/** Their working days in a month (YYYY-MM) short of their required hours, oldest first, and what made them up; up to yesterday while it runs. */
 export function useMyShortDays(month: string) {
-    return useQuery({
-        queryKey: [...keys.work.hours, "short-days", month],
-        queryFn: async () => (await http.get<Schemas["MyShortDaysResponse"]>("/me/short-days", { params: { month } })).data,
-        placeholderData: keepPreviousData,
-    });
+    return useQuery({ ...shortDaysQuery(month), placeholderData: keepPreviousData });
+}
+
+/** The short days of several months, by date. A month that hasn't loaded has none yet. */
+export function useMyShortDaysIn(months: string[]): Map<string, MyShortDay> {
+    const results = useQueries({ queries: months.map(shortDaysQuery) });
+    return new Map(results.flatMap((r) => r.data?.days ?? []).map((d) => [d.date, d]));
 }
 
 /** Their hours balance, month by month: what each month asked for and what was covered. */
