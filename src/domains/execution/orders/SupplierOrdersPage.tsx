@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
-import { ProjectTile } from "@/shared/components/Data/Bits";
 import { PageHead } from "@/shared/components/Data/Panel";
 import Pager from "@/shared/components/Data-Tables/Pager";
 import Empty from "@/shared/components/Feedback/Empty";
@@ -21,6 +20,7 @@ import useDebounce from "@/shared/hooks/useDebounce";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
+import { MAX_SUPPLIER } from "./orderDraft";
 import { useCreateSupplierOrder, useOrderProjects, useSupplierOrders, type Currency, type SupplierOrderSummary } from "./supplierOrdersApi";
 
 const PAGE_SIZE = 25;
@@ -50,7 +50,7 @@ export function SupplierOrdersPage() {
             <div className="panel">
                 <div className="panel-body">
                     <div className="row wrap" style={{ gap: 8 }}>
-                        <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Order number or project" width={240} aria-label="Search the orders" />
+                        <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} placeholder="Number, supplier or project" width={240} aria-label="Search the orders" />
                         <Select style={{ width: 240 }} value={projectId} onChange={(v) => { setProjectId(v); setPage(1); }} aria-label="Filter by project" searchable
                             options={[{ value: "", label: "All projects" }, ...(projects.data ?? []).map((pr) => ({ value: String(pr.id), label: pr.title }))]} />
                         {filtered && <button className="btn btn-sm btn-quiet" onClick={() => { setProjectId(""); setSearch(""); setPage(1); }}>Clear</button>}
@@ -79,20 +79,17 @@ export function SupplierOrdersPage() {
 function OrderItem({ order, showWho, onOpen }: { order: SupplierOrderSummary; showWho: boolean; onOpen: () => void }) {
     return (
         <li className="po-item">
-            <div className="po-item-main" {...clickable(onOpen, "link")} aria-label={`Open order ${order.number}, ${order.project.title}`}>
-                <ProjectTile icon={order.project.icon} tint={order.project.tint} photo={order.project.photoFileId} />
-                <div className="po-item-text">
-                    <div className="po-item-title">
-                        <span className="po-item-project">{order.project.title}</span>
-                        {order.lastEdited && <span className="badge">Last edited</span>}
-                        {!order.project.isOpen && <span className="badge">Closed</span>}
-                    </div>
-                    <div className="po-item-sub muted">
-                        <span>{order.project.code}</span>
-                        <span className="po-item-number">{order.number}</span>
-                        <span>{fmtDateY(order.orderDate)}</span>
-                        {showWho && <span>{order.createdBy.name}</span>}
-                    </div>
+            <div className="po-item-main" {...clickable(onOpen, "link")} aria-label={`Open order ${order.number}`}>
+                <div className="po-item-title">
+                    <span className="mono">{order.number}</span>
+                    <span className="po-supplier" dir="auto">{order.supplierName || "No supplier yet"}</span>
+                    {order.lastEdited && <span className="badge">Last edited</span>}
+                    {!order.project.isOpen && <span className="badge">Closed</span>}
+                </div>
+                <div className="po-item-sub muted">
+                    <span>{order.project.title}</span>
+                    <span>{fmtDateY(order.orderDate)}</span>
+                    {showWho && <span>{order.createdBy.name}</span>}
                 </div>
             </div>
             <div className="po-item-total mono">{exact(order.total, order.currency, { cents: true, twoDecimals: order.currency === "USD" })}</div>
@@ -107,21 +104,23 @@ function NewOrderModal({ onClose, onCreated, defaultProjectId }: { onClose: () =
     const errors = useFormErrors();
     const openProjects = (projects.data ?? []).filter((pr) => pr.isOpen);
     const [projectId, setProjectId] = useState(() => (defaultProjectId && openProjects.some((pr) => String(pr.id) === defaultProjectId) ? defaultProjectId : ""));
+    const [supplier, setSupplier] = useState("");
     const [currency, setCurrency] = useState<Currency>("USD");
     const [date, setDate] = useState("");
     const projectError = !projectId && "Choose the project this order is for.";
+    const supplierError = supplier.trim().length > MAX_SUPPLIER && `At most ${MAX_SUPPLIER} characters.`;
 
     function submit(e?: FormEvent) {
         e?.preventDefault();
         if (create.isPending) return;
-        if (projectError) return errors.tried();
-        create.mutate({ projectId: +projectId, currency, ...(date ? { orderDate: date } : {}) }, {
+        if (projectError || supplierError) return errors.tried();
+        create.mutate({ projectId: +projectId, supplierName: supplier.trim(), currency, ...(date ? { orderDate: date } : {}) }, {
             onSuccess: (order) => onCreated(order.id),
         });
     }
 
     return (
-        <Modal title="New supplier order" sub="It starts with the usual columns. You can rename, add, move or remove them on the order." onClose={onClose} size="md"
+        <Modal title="New supplier order" sub="It starts with the usual header fields and columns. You can change, add or remove any of them." onClose={onClose} size="md"
             foot={<>
                 <span className="grow">{create.error != null && <span className="err"><Icon name="alert" /><ErrorMessage error={create.error} /></span>}</span>
                 <button className="btn" onClick={onClose}>Cancel</button>
@@ -135,6 +134,12 @@ function NewOrderModal({ onClose, onCreated, defaultProjectId }: { onClose: () =
                             options={[{ value: "", label: projects.data ? "Choose a project" : "Loading…" }, ...openProjects.map((pr) => ({ value: String(pr.id), label: `${pr.title} · ${pr.code}` }))]} />}
                     <div className="hint">Open Execution projects only. The order is a paper kept with the project: it changes nothing in its money.</div>
                     <FieldError message={errors.show("project", projectError)} />
+                </div>
+                <div className="field mt">
+                    <label className="label" htmlFor="po-supplier">Supplier</label>
+                    <input id="po-supplier" className="input" dir="auto" value={supplier} onChange={(e) => setSupplier(e.target.value)} onBlur={errors.touch("supplier")}
+                        placeholder="e.g. SIAB Electric" />
+                    <FieldError message={errors.show("supplier", supplierError)} />
                 </div>
                 <div className="row mt wrap" style={{ gap: 12 }}>
                     <div className="field grow">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLANK_ROWS, blankRow, blankRowDraft, converted, draftErrors, forSave, moved, newColumnId, rowAmount, rowDraftOf, rowOf, totalsOf, typeAmount, withBlankRows } from "./orderDraft";
+import { blankRow, converted, draftErrors, forSave, moved, newColumnId, rowAmount, totalsOf } from "./orderDraft";
 import type { OrderContent, OrderRow } from "./supplierOrdersApi";
 
 const row = (r: Partial<OrderRow>): OrderRow => ({ ...blankRow(), ...r });
@@ -31,7 +31,7 @@ describe("an order being edited", () => {
     });
 
     it("names what is wrong where it is, as the API does", () => {
-        const errors = draftErrors(content([
+        const errors = draftErrors("", content([
             row({ quantity: 2 }),
             row({ amount: 5, discount: 140, cells: { box: "two" } }),
             blankRow(),
@@ -56,22 +56,5 @@ describe("an order being edited", () => {
         expect(moved(["a", "b", "c"], 0, 2)).toEqual(["b", "c", "a"]);
         expect(moved(["a", "b"], 0, -1)).toEqual(["a", "b"]);
         expect(newColumnId([...columns, { ...columns[0], id: "col1" }])).toBe("col2");
-    });
-
-    it("keeps rows as typed, with blank ones to fill after the last used row", () => {
-        const typed = { ...blankRowDraft(), quantity: "12.", unitPrice: "3", cells: { code: "A", box: "" } };
-        expect(rowOf(typed)).toEqual(row({ quantity: 12, unitPrice: 3, cells: { code: "A" } }));
-        expect(rowOf(rowDraftOf(row({ quantity: 2, amount: 7.5, cells: { code: "B" } })))).toEqual(row({ quantity: 2, amount: 7.5, cells: { code: "B" } }));
-        const rows = withBlankRows([typed]);
-        expect(rows).toHaveLength(1 + BLANK_ROWS);
-        expect(withBlankRows(rows)).toBe(rows);
-    });
-
-    it("turns an amount typed over a quantity and price into the unit price, and keeps it as the amount otherwise", () => {
-        const priced = { ...blankRowDraft(), quantity: "4", unitPrice: "10" };
-        expect(typeAmount(priced, "50")).toMatchObject({ quantity: "4", unitPrice: "12.5", amount: "" });
-        expect(typeAmount({ ...priced, discount: "50" }, "50")).toMatchObject({ unitPrice: "25" });
-        expect(typeAmount(priced, "")).toMatchObject({ unitPrice: "", amount: "" });
-        expect(typeAmount({ ...blankRowDraft(), quantity: "4" }, "50")).toMatchObject({ quantity: "4", unitPrice: "", amount: "50" });
     });
 });

@@ -17,7 +17,7 @@ const summary = (id: number, number: string, supplierName: string, extra: Partia
 });
 
 const order = (extra: Partial<SupplierOrder> = {}): SupplierOrder => ({
-    id: 7, number: "PO-2026-007", supplierName: "", currency: "USD", orderDate: "2026-11-13",
+    id: 7, number: "PO-2026-007", supplierName: "SIAB Electric", currency: "USD", orderDate: "2026-11-13",
     content: {
         fields: [{ labelAr: "الهاتف", labelEn: "Phone", value: "03142492", direction: "ltr" }],
         columns: [
@@ -49,16 +49,13 @@ describe("supplier orders", () => {
             }));
         const list = await screen.findByRole("list", { name: "Supplier orders" });
         const items = within(list).getAllByRole("listitem");
-        expect(items.map((li) => li.textContent)).toEqual([expect.stringContaining("PO-2026-008"), expect.stringContaining("PO-2026-007")]);
-        // orders name no supplier: each shows its project
-        expect(items[0]).toHaveTextContent("Mar Mikhael loft renovation");
-        expect(items[0]).not.toHaveTextContent("Khoury Tiles");
+        expect(items.map((li) => li.textContent)).toEqual([expect.stringContaining("Khoury Tiles"), expect.stringContaining("SIAB Electric")]);
         expect(items[0]).toHaveTextContent("Last edited");
         expect(items[1]).not.toHaveTextContent("Last edited");
         expect(screen.getByText(/Only you see them/)).toBeInTheDocument();
 
-        await userEvent.type(screen.getByRole("textbox", { name: "Search the orders" }), "PO-2026-008");
-        await waitFor(() => expect(searches).toContain("PO-2026-008"));
+        await userEvent.type(screen.getByRole("textbox", { name: "Search the orders" }), "khoury");
+        await waitFor(() => expect(searches).toContain("khoury"));
     });
 
     it("starts an order on an open project only, and opens it", async () => {
@@ -75,14 +72,14 @@ describe("supplier orders", () => {
         await userEvent.click(within(dialog).getByLabelText("Project"));
         expect(screen.queryByRole("option", { name: /Dbayeh marina villa/ })).not.toBeInTheDocument();
         await userEvent.click(screen.getByRole("option", { name: /Mar Mikhael loft renovation/ }));
+        await userEvent.type(within(dialog).getByLabelText("Supplier"), "SIAB Electric");
         await userEvent.click(within(dialog).getByRole("button", { name: "Create order" }));
-        await waitFor(() => expect(created).toEqual({ currency: "USD" }));
-        expect(within(dialog).queryByLabelText("Supplier")).not.toBeInTheDocument();
+        await waitFor(() => expect(created).toEqual({ supplierName: "SIAB Electric", currency: "USD" }));
         expect(await screen.findByRole("heading", { name: /PO-2026-007/ })).toBeInTheDocument();
     });
 
     it("works out a row's amount and the totals as they are typed, and saves the whole order", async () => {
-        let saved: { content: { rows: unknown[] }; updatedAt: string; supplierName: string | null } | undefined;
+        let saved: { content: { rows: unknown[] }; updatedAt: string } | undefined;
         renderApp("/execution/supplier-orders/7", tarek, rate,
             http.get("/api/supplier-orders/7", () => HttpResponse.json(order())),
             http.put("/api/supplier-orders/7", async ({ request }) => {
@@ -96,107 +93,41 @@ describe("supplier orders", () => {
         // a row with neither an amount nor a quantity and price: said next to the amount once saving is tried
         await userEvent.type(screen.getByRole("textbox", { name: /^Product Code.*row 1$/ }), "ALP-6114");
         await userEvent.click(screen.getByRole("button", { name: "Save" }));
-        expect(await screen.findByText("Row 1: Enter the amount, or the quantity and the unit price.")).toBeInTheDocument();
+        expect(await screen.findByText("Enter the amount, or the quantity and the unit price.")).toBeInTheDocument();
         expect(saved).toBeUndefined();
 
         await userEvent.type(screen.getByRole("textbox", { name: /^Quantity.*row 1$/ }), "120");
         await userEvent.type(screen.getByRole("textbox", { name: /^Unit Price.*row 1$/ }), "2.1");
-        expect(screen.getByRole("textbox", { name: /^Amount.*row 1$/ })).toHaveValue("252");
-        expect(screen.queryByText(/Enter the amount, or the quantity and the unit price/)).not.toBeInTheDocument();
+        expect(screen.getByRole("status", { name: /^Amount.*row 1$/ })).toHaveTextContent("$252.00");
+        expect(screen.queryByText("Enter the amount, or the quantity and the unit price.")).not.toBeInTheDocument();
         const totals = screen.getByRole("region", { name: "Totals" });
         expect(within(totals).getByText(/^Total ·/).closest("div")).toHaveTextContent("$252.00");
         expect(within(totals).getByText(/^In LBP ·/).closest("div")).toHaveTextContent("22,554,000 LBP");
 
-        // the supplier is optional, and sent trimmed when given
-        await userEvent.type(screen.getByRole("textbox", { name: "Supplier (optional)" }), "  SIAB Electric ");
         await userEvent.click(screen.getByRole("button", { name: "Save" }));
         await waitFor(() => expect(saved).toBeDefined());
-        expect(saved!.supplierName).toBe("SIAB Electric");
         expect(saved!.updatedAt).toBe("2026-11-13T09:00:00Z");
         expect(saved!.content.rows).toEqual([{ quantity: 120, unitPrice: 2.1, discount: null, amount: null, cells: { code: "ALP-6114" } }]);
         expect(await screen.findByRole("button", { name: "Saved" })).toBeDisabled();
     });
 
-    it("adjusts the unit price when an amount is typed over a quantity and price, as the expenses sheet does", async () => {
+    it("keeps quantity, unit price and amount, and adds, renames and moves other columns", async () => {
         renderApp("/execution/supplier-orders/7", tarek, rate, http.get("/api/supplier-orders/7", () => HttpResponse.json(order())));
         await screen.findByRole("heading", { name: /PO-2026-007/ });
-        await userEvent.type(screen.getByRole("textbox", { name: /^Quantity.*row 1$/ }), "4");
-        await userEvent.keyboard("{Enter}");
-        // Enter went on to the unit price
-        expect(screen.getByRole("textbox", { name: /^Unit Price.*row 1$/ })).toHaveFocus();
-        await userEvent.keyboard("10{Enter}");
-        const amount = screen.getByRole("textbox", { name: /^Amount.*row 1$/ });
-        expect(amount).toHaveFocus();
-        expect(amount).toHaveValue("40");
-        // typed over what it shows
-        await userEvent.type(amount, "50", { initialSelectionStart: 0, initialSelectionEnd: 2 });
-        expect(screen.getByRole("textbox", { name: /^Unit Price.*row 1$/ })).toHaveValue("12.5");
-        // blank rows wait below the last one filled
-        expect(screen.getByRole("textbox", { name: /^Quantity.*row 4$/ })).toHaveValue("");
-    });
+        await userEvent.click(screen.getByRole("button", { name: "Columns" }));
 
-    it("renames, adds, moves and removes columns in the header, and keeps quantity, unit price and amount", async () => {
-        renderApp("/execution/supplier-orders/7", tarek, rate, http.get("/api/supplier-orders/7", () => HttpResponse.json(order())));
-        await screen.findByRole("heading", { name: /PO-2026-007/ });
-        const english = () => screen.getAllByRole("textbox", { name: /^Column \d+, English name$/ }).map((i) => (i as HTMLInputElement).value);
-        expect(english()).toEqual(["Product Code", "Quantity", "Unit Price", "Amount"]);
+        expect(screen.getByRole("button", { name: /^Remove Quantity/ })).toBeDisabled();
+        expect(screen.getByRole("button", { name: /^Remove Amount/ })).toBeDisabled();
+        expect(screen.getByRole("button", { name: /^Remove Product Code/ })).toBeEnabled();
 
-        // a fixed column's menu has no Remove
-        await userEvent.click(screen.getByRole("button", { name: "Quantity · الكمية column" }));
-        expect(screen.getByText("Every order has this column")).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Remove column" })).not.toBeInTheDocument();
-        await userEvent.keyboard("{Escape}");
-
-        // a new column comes before the quantity, ready to be named where it shows
-        await userEvent.click(screen.getByRole("button", { name: "Add a column" }));
-        await userEvent.click(screen.getByRole("button", { name: /Text column/ }));
-        const name = screen.getByRole("textbox", { name: "Column 2, English name" });
-        expect(name).toHaveValue("New column");
-        await userEvent.clear(name);
-        await userEvent.type(name, "Colour");
-        await userEvent.type(screen.getByRole("textbox", { name: "Column 2, Arabic name" }), "اللون");
-        expect(english()).toEqual(["Product Code", "Colour", "Quantity", "Unit Price", "Amount"]);
-
-        await userEvent.click(screen.getByRole("button", { name: "Colour · اللون column" }));
-        await userEvent.click(screen.getByRole("button", { name: /Move left/ }));
-        expect(english()).toEqual(["Colour", "Product Code", "Quantity", "Unit Price", "Amount"]);
-
-        await userEvent.click(screen.getByRole("button", { name: "Product Code · رمز الصنف column" }));
-        await userEvent.click(screen.getByRole("button", { name: /Remove column/ }));
-        expect(english()).toEqual(["Colour", "Quantity", "Unit Price", "Amount"]);
-        expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
-    });
-
-    it("asks before removing a column that has values, and removes an empty one at once", async () => {
-        const base = order();
-        const filled = order({
-            content: {
-                ...base.content,
-                columns: [...base.content.columns, { id: "colour", kind: "text", labelAr: null, labelEn: "Colour", direction: "auto", width: 1.5 }],
-                rows: [{ quantity: 2, unitPrice: 3, discount: null, amount: null, cells: { code: "ALP-6114" } }],
-            },
-        });
-        renderApp("/execution/supplier-orders/7", tarek, rate, http.get("/api/supplier-orders/7", () => HttpResponse.json(filled)));
-        await screen.findByRole("heading", { name: /PO-2026-007/ });
-        const english = () => screen.getAllByRole("textbox", { name: /^Column \d+, English name$/ }).map((i) => (i as HTMLInputElement).value);
-
-        await userEvent.click(screen.getByRole("button", { name: "Product Code · رمز الصنف column" }));
-        await userEvent.click(screen.getByRole("button", { name: /Remove column/ }));
-        const dialog = await screen.findByRole("dialog");
-        expect(dialog).toHaveTextContent("1 row has a value in it");
-        await userEvent.click(within(dialog).getByRole("button", { name: "Keep it" }));
-        expect(english()).toContain("Product Code");
-
-        await userEvent.click(screen.getByRole("button", { name: "Product Code · رمز الصنف column" }));
-        await userEvent.click(screen.getByRole("button", { name: /Remove column/ }));
-        await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Remove column" }));
-        expect(english()).not.toContain("Product Code");
-
-        // an empty column goes without asking
-        await userEvent.click(screen.getByRole("button", { name: "Colour column" }));
-        await userEvent.click(screen.getByRole("button", { name: /Remove column/ }));
-        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-        expect(english()).toEqual(["Quantity", "Unit Price", "Amount"]);
+        await userEvent.click(screen.getByRole("button", { name: "Add column" }));
+        const english = screen.getByRole("textbox", { name: "Column 5, English name" });
+        await userEvent.clear(english);
+        await userEvent.type(english, "Colour");
+        await userEvent.type(screen.getByRole("textbox", { name: "Column 5, Arabic name" }), "اللون");
+        await userEvent.click(screen.getByRole("button", { name: "Move Colour · اللون up" }));
+        const headers = within(screen.getByRole("table")).getAllByRole("columnheader").map((th) => th.textContent);
+        expect(headers.slice(1, 6)).toEqual(["رمز الصنفProduct Code", "الكميةQuantity", "السعر الإفراديUnit Price", "اللونColour", "المبلغ الإجماليAmount"]);
     });
 
     it("lets a closed project's order be read and printed, not changed", async () => {
@@ -204,8 +135,7 @@ describe("supplier orders", () => {
             http.get("/api/supplier-orders/7", () => HttpResponse.json(order({ project: closedProject, canEdit: false }))));
         await screen.findByRole("heading", { name: /PO-2026-007/ });
         expect(screen.getByText(/completed or archived/)).toBeInTheDocument();
-        expect(screen.getByRole("textbox", { name: "Column 1, English name" })).toBeDisabled();
-        expect(screen.getByRole("textbox", { name: "Supplier (optional)" })).toBeDisabled();
+        expect(screen.getByRole("textbox", { name: "Supplier" })).toBeDisabled();
         expect(screen.queryByRole("button", { name: /^Save/ })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Delete this order" })).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Print" })).toBeEnabled();
