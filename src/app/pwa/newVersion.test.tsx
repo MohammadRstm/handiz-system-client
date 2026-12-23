@@ -48,7 +48,7 @@ describe("a new version of the app", () => {
         expect(screen.queryByRole("status")).toBeNull();
 
         vi.advanceTimersByTime(QUARTER_HOUR);
-        expect(await screen.findByRole("status")).toHaveTextContent("A new version of ID InDetails is ready.");
+        expect(await screen.findByRole("status")).toHaveTextContent("A new version of BAD. is ready.");
         expect(screen.getByRole("button", { name: "Reload" })).toBeInTheDocument();
         expect(server).toHaveBeenCalledWith("/index.html", { cache: "no-store" });
     });

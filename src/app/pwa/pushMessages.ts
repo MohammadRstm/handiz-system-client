@@ -66,9 +66,9 @@ export function parsePush(text: string | undefined): Push | null {
  */
 export function notificationOf(push: Push | null): { title: string; options: NotificationOptions } {
     return {
-        title: push?.title ?? "ID InDetails",
+        title: push?.title ?? "BAD.",
         options: {
-            body: push?.title ? push.body : "Open ID InDetails to see what's new.",
+            body: push?.title ? push.body : "Open BAD. to see what's new.",
             data: push?.data,
             icon: "/icons/icon-192.png",
             silent: push?.quiet === true,

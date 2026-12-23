@@ -3,7 +3,7 @@ import { applyTheme } from "./theme";
 
 /*
  * The company's look (Settings → Company → Branding; the API's docs/company.md, "Branding"):
- * - its name, which the app goes by wherever it names itself (ID InDetails until the company is named);
+ * - its name, which the app goes by wherever it names itself (BAD. until the company is named);
  * - its theme, set as data-brand on <html>, and its orb's colours, as data-orb (brand.css holds what each changes).
  * The defaults set neither attribute, so the app looks as it always has. The last look is remembered in this browser,
  * so a company with its own look opens in it (the loading screen included) instead of flashing the default while its
@@ -14,8 +14,8 @@ export type BrandTheme = "default" | "monochrome";
 export type OrbStyle = "colour" | "greyscale";
 export type Brand = { name: string | null; theme: BrandTheme; orbStyle: OrbStyle };
 
-/** What the app is called until the company is named in Settings. */
-export const DEFAULT_APP_NAME = "ID InDetails";
+/** What the app is called until the company is named in Settings: here, the demo's lead (ID InDetails in ID). */
+export const DEFAULT_APP_NAME = "BAD.";
 
 const KEY = "hl-brand";
 const DEFAULT: Brand = { name: null, theme: "default", orbStyle: "colour" };
@@ -72,7 +72,7 @@ export function useBrand(): Brand {
     return useSyncExternalStore(subscribe, () => current);
 }
 
-/** The name the app goes by wherever it names itself: the company's, or ID InDetails until it is set. */
+/** The name the app goes by wherever it names itself: the company's, or BAD. until it is set. */
 export function useAppName(): string {
     return useBrand().name || DEFAULT_APP_NAME;
 }
