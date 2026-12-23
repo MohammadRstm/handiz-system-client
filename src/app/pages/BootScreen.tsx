@@ -10,7 +10,7 @@ export default function BootScreen() {
             <svg className="boot-logo" width="60" height="49" viewBox={COMPANY_MARK_BOX} aria-hidden="true">
                 <path fill="currentColor" d={COMPANY_MARK} />
             </svg>
-            <p className="boot-text">Loading {appName}…</p>
+            <p className="boot-text">Loading {appName.replace(/\.$/, "")}…</p>
         </div>
     );
 }

@@ -261,7 +261,7 @@ describe("a push's notification", () => {
     });
 
     it("is shown even when it can't be read, as browsers require", () => {
-        expect(notificationOf(parsePush("not json"))).toMatchObject({ title: "ID InDetails", options: { body: "Open ID InDetails to see what's new." } });
+        expect(notificationOf(parsePush("not json"))).toMatchObject({ title: "BAD.", options: { body: "Open BAD. to see what's new." } });
         expect(pushDataFrom("{}")).toBeNull();
     });
 });

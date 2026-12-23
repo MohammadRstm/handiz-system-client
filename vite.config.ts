@@ -20,8 +20,8 @@ const pwa = VitePWA({
     registerType: "autoUpdate",
     manifest: {
         id: "/",
-        name: "ID-Indetails",
-        short_name: "ID-Indetails",
+        name: "BAD.",
+        short_name: "BAD.",
         description: "Internal project and time-tracking platform",
         start_url: "/",
         scope: "/",
