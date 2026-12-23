@@ -50,7 +50,7 @@ export function SupplierOrderPage() {
 
 type Draft = { supplierName: string; currency: Currency; orderDate: string; content: OrderContent };
 
-const draftOf = (o: SupplierOrder): Draft => ({ supplierName: o.supplierName, currency: o.currency as Currency, orderDate: o.orderDate, content: o.content });
+const draftOf = (o: SupplierOrder): Draft => ({ supplierName: o.supplierName, currency: o.currency, orderDate: o.orderDate, content: o.content });
 
 /**
  * One order, edited in place and saved whole. Amounts and totals follow the typing (orderDraft.ts); the PDF, the

@@ -4,11 +4,11 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { personas } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
-import type { OrderProject, SupplierOrder, SupplierOrderSummary } from "./supplierOrdersApi";
+import type { SupplierOrder, SupplierOrderSummary } from "./supplierOrdersApi";
 
 const tarek = personas.executionEmployee;
-const project: OrderProject = { id: 30, title: "Mar Mikhael loft renovation", code: "ID26Q3001-MM", location: "Beirut", status: "active", isOpen: true };
-const closedProject: OrderProject = { ...project, id: 31, title: "Dbayeh marina villa", code: "ID26Q2004-DM", status: "completed", isOpen: false };
+const project = { id: 30, title: "Mar Mikhael loft renovation", code: "ID26Q3001-MM", location: "Beirut", status: "active", isOpen: true };
+const closedProject = { ...project, id: 31, title: "Dbayeh marina villa", code: "ID26Q2004-DM", status: "completed", isOpen: false };
 const person = { id: tarek.id, name: "Tarek Nasser" };
 
 const summary = (id: number, number: string, supplierName: string, extra: Partial<SupplierOrderSummary> = {}): SupplierOrderSummary => ({

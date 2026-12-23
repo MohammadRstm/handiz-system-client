@@ -14211,51 +14211,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/projects/{projectId}/supplier-orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    projectId: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["CreateSupplierOrderRequest"];
-                    "application/json": components["schemas"]["CreateSupplierOrderRequest"];
-                    "text/json": components["schemas"]["CreateSupplierOrderRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SupplierOrderResponse"];
-                        "text/json": components["schemas"]["SupplierOrderResponse"];
-                        "text/plain": components["schemas"]["SupplierOrderResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/projects/{projectId}/timeline": {
         parameters: {
             query?: never;
@@ -20191,285 +20146,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/supplier-orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    Page?: number;
-                    PageSize?: number;
-                    ProjectId?: number;
-                    Search?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PagedResponseOfSupplierOrderSummaryResponse"];
-                        "text/json": components["schemas"]["PagedResponseOfSupplierOrderSummaryResponse"];
-                        "text/plain": components["schemas"]["PagedResponseOfSupplierOrderSummaryResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/supplier-orders/projects": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SupplierOrderProjectResponse"][];
-                        "text/json": components["schemas"]["SupplierOrderProjectResponse"][];
-                        "text/plain": components["schemas"]["SupplierOrderProjectResponse"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/supplier-orders/rate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    Date?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SupplierOrderRateResponse"];
-                        "text/json": components["schemas"]["SupplierOrderRateResponse"];
-                        "text/plain": components["schemas"]["SupplierOrderRateResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/supplier-orders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SupplierOrderResponse"];
-                        "text/json": components["schemas"]["SupplierOrderResponse"];
-                        "text/plain": components["schemas"]["SupplierOrderResponse"];
-                    };
-                };
-            };
-        };
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["SaveSupplierOrderRequest"];
-                    "application/json": components["schemas"]["SaveSupplierOrderRequest"];
-                    "text/json": components["schemas"]["SaveSupplierOrderRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SupplierOrderResponse"];
-                        "text/json": components["schemas"]["SupplierOrderResponse"];
-                        "text/plain": components["schemas"]["SupplierOrderResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/supplier-orders/{id}/duplicate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SupplierOrderResponse"];
-                        "text/json": components["schemas"]["SupplierOrderResponse"];
-                        "text/plain": components["schemas"]["SupplierOrderResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/supplier-orders/{id}/pdf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/talent/applicants/{applicantId}": {
         parameters: {
             query?: never;
@@ -23308,10 +22984,6 @@ export interface components {
             /** Format: int32 */
             toDays: null | number;
         };
-        AmountInWordsResponse: {
-            arabic: string;
-            english: string;
-        };
         ApplicationNoteRequest: {
             note?: null | string;
         };
@@ -24530,12 +24202,6 @@ export interface components {
             kind?: null | components["schemas"]["SocialGenerationKind"];
             name?: string;
             text?: string;
-        };
-        CreateSupplierOrderRequest: {
-            currency?: null | string;
-            /** Format: date */
-            orderDate?: null | string;
-            supplierName?: null | string;
         };
         CreateTeamRequest: {
             domainCode?: null | string;
@@ -26400,15 +26066,6 @@ export interface components {
             notReceived: components["schemas"]["ReceiptPersonResponse"][];
             seen: components["schemas"]["ReceiptPersonResponse"][];
             summary: components["schemas"]["MessageReceiptResponse"];
-        };
-        PagedResponseOfSupplierOrderSummaryResponse: {
-            items: components["schemas"]["SupplierOrderSummaryResponse"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            pageSize: number;
-            /** Format: int32 */
-            totalCount: number;
         };
         PipelineAgreedResponse: {
             /** Format: int32 */
@@ -30157,15 +29814,6 @@ export interface components {
             /** Format: int64 */
             voiceFileId?: null | number;
         };
-        SaveSupplierOrderRequest: {
-            content: components["schemas"]["SupplierOrderContent"];
-            currency: string;
-            /** Format: date */
-            orderDate: string;
-            supplierName: null | string;
-            /** Format: date-time */
-            updatedAt?: null | string;
-        };
         SaveWorkEntryRequest: {
             /** Format: int64 */
             attachmentFileId?: null | number;
@@ -32378,125 +32026,6 @@ export interface components {
             /** Format: date-time */
             scheduledAt?: null | string;
         };
-        SupplierOrderColumn: {
-            direction: components["schemas"]["TextDirection"];
-            id: string;
-            kind: components["schemas"]["SupplierOrderColumnKind"];
-            labelAr: null | string;
-            labelEn: null | string;
-            /**
-             * Format: int32
-             * @default 1
-             */
-            width: number;
-        };
-        /** @enum {unknown} */
-        SupplierOrderColumnKind: "text" | "number" | "quantity" | "unit_price" | "discount" | "amount";
-        SupplierOrderContent: {
-            columns: components["schemas"]["SupplierOrderColumn"][];
-            /** Format: double */
-            discount: number;
-            fields: components["schemas"]["SupplierOrderField"][];
-            note: null | string;
-            rows: components["schemas"]["SupplierOrderRow"][];
-            /** Format: double */
-            tax: number;
-        };
-        SupplierOrderField: {
-            direction: components["schemas"]["TextDirection"];
-            labelAr: null | string;
-            labelEn: null | string;
-            value: null | string;
-        };
-        SupplierOrderProjectResponse: {
-            code: string;
-            /** Format: int64 */
-            id: number;
-            isOpen: boolean;
-            location: null | string;
-            status: components["schemas"]["ProjectStatus"];
-            title: string;
-        };
-        SupplierOrderRateResponse: {
-            /** Format: date */
-            date: string;
-            /** Format: date */
-            effectiveFrom: null | string;
-            /** Format: double */
-            lbpPerUsd: null | number;
-        };
-        SupplierOrderResponse: {
-            amountInWords: components["schemas"]["AmountInWordsResponse"];
-            canEdit: boolean;
-            content: components["schemas"]["SupplierOrderContent"];
-            /** Format: date-time */
-            createdAt: string;
-            createdBy: components["schemas"]["PersonRefResponse"];
-            currency: string;
-            /** Format: int64 */
-            id: number;
-            number: string;
-            /** Format: date */
-            orderDate: string;
-            project: components["schemas"]["SupplierOrderProjectResponse"];
-            supplierName: string;
-            totals: components["schemas"]["SupplierOrderTotalsResponse"];
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        SupplierOrderRow: {
-            /** Format: double */
-            amount: null | number;
-            cells: {
-                [key: string]: string;
-            };
-            /** Format: double */
-            discount: null | number;
-            /** Format: double */
-            quantity: null | number;
-            /** Format: double */
-            unitPrice: null | number;
-        };
-        SupplierOrderSummaryResponse: {
-            canEdit: boolean;
-            /** Format: date-time */
-            createdAt: string;
-            createdBy: components["schemas"]["PersonRefResponse"];
-            currency: string;
-            /** Format: int64 */
-            id: number;
-            lastEdited: boolean;
-            number: string;
-            /** Format: date */
-            orderDate: string;
-            project: components["schemas"]["SupplierOrderProjectResponse"];
-            supplierName: string;
-            /** Format: double */
-            total: number;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        SupplierOrderTotalsResponse: {
-            /** Format: double */
-            discount: number;
-            /** Format: double */
-            itemCount: number;
-            /** Format: double */
-            lbpPerUsd: null | number;
-            otherCurrency: string;
-            /** Format: double */
-            otherTotal: null | number;
-            /** Format: date */
-            rateFrom: null | string;
-            /** Format: int32 */
-            rows: number;
-            /** Format: double */
-            sum: number;
-            /** Format: double */
-            tax: number;
-            /** Format: double */
-            total: number;
-        };
         SwapProjectColorRequest: {
             /** Format: int64 */
             otherProjectId?: number;
@@ -32571,7 +32100,6 @@ export interface components {
             id: number;
             name: string;
         };
-        TextDirection: "auto" | "rtl" | "ltr";
         TimelineDayResponse: {
             /** Format: date */
             day: string;

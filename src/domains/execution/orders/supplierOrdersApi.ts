@@ -1,29 +1,84 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { http } from "@/api/http";
 import { keys, useInvalidate } from "@/api/keys";
-import type { Paged, Schemas } from "@/api/types";
+import type { Paged } from "@/api/types";
 
 /*
  * Supplier orders (the API's docs/execution.md, "Supplier orders"): orders Execution employees write to suppliers,
- * kept under an Execution project and apart from its money. The shapes are the API's (schema.d.ts).
+ * kept under an Execution project and apart from its money.
+ *
+ * These shapes follow the API's SupplierOrder* DTOs. They are typed here until `npm run api:types` is run against an
+ * API that has the endpoints; then they can come from Schemas instead.
  */
 
-/** An order is in one currency or the other; the API's document types it as a string. */
 export type Currency = "USD" | "LBP";
-export type ColumnKind = Schemas["SupplierOrderColumnKind"];
-export type Direction = Schemas["TextDirection"];
+export type ColumnKind = "text" | "number" | "quantity" | "unit_price" | "discount" | "amount";
+export type Direction = "auto" | "rtl" | "ltr";
 
-export type OrderField = Schemas["SupplierOrderField"];
-export type OrderColumn = Schemas["SupplierOrderColumn"];
-/** The quantity, unit price, discount (percent) and amount are typed; the free columns' values are in `cells`, by column id. */
-export type OrderRow = Schemas["SupplierOrderRow"];
-export type OrderContent = Schemas["SupplierOrderContent"];
-export type OrderProject = Schemas["SupplierOrderProjectResponse"];
-export type OrderTotals = Schemas["SupplierOrderTotalsResponse"];
-export type SupplierOrder = Schemas["SupplierOrderResponse"];
-/** An order in the list; `lastEdited` marks the most recently changed of its project's orders the caller sees. */
-export type SupplierOrderSummary = Schemas["SupplierOrderSummaryResponse"];
-export type SaveSupplierOrder = Schemas["SaveSupplierOrderRequest"];
+export type OrderField = { labelAr: string | null; labelEn: string | null; value: string | null; direction: Direction };
+export type OrderColumn = { id: string; kind: ColumnKind; labelAr: string | null; labelEn: string | null; direction: Direction; width: number };
+export type OrderRow = {
+    quantity: number | null;
+    unitPrice: number | null;
+    /** In percent, 0 to 100. */
+    discount: number | null;
+    amount: number | null;
+    /** The free columns' values, by column id. */
+    cells: Record<string, string | null>;
+};
+export type OrderContent = { fields: OrderField[]; columns: OrderColumn[]; rows: OrderRow[]; tax: number; discount: number; note: string | null };
+
+export type OrderProject = { id: number; title: string; code: string; location: string | null; status: string; isOpen: boolean };
+export type PersonRef = { id: number; name: string };
+
+export type OrderTotals = {
+    rows: number;
+    /** The quantities added up. */
+    itemCount: number;
+    sum: number;
+    tax: number;
+    discount: number;
+    total: number;
+    otherCurrency: Currency;
+    /** The total in the other currency at the company's rate on the order's date; null without a rate. */
+    otherTotal: number | null;
+    lbpPerUsd: number | null;
+    rateFrom: string | null;
+};
+
+export type SupplierOrder = {
+    id: number;
+    number: string;
+    supplierName: string;
+    currency: Currency;
+    orderDate: string;
+    content: OrderContent;
+    totals: OrderTotals;
+    amountInWords: { arabic: string; english: string };
+    project: OrderProject;
+    createdBy: PersonRef;
+    createdAt: string;
+    updatedAt: string;
+    canEdit: boolean;
+};
+
+export type SupplierOrderSummary = {
+    id: number;
+    number: string;
+    supplierName: string;
+    currency: Currency;
+    orderDate: string;
+    total: number;
+    project: OrderProject;
+    createdBy: PersonRef;
+    createdAt: string;
+    updatedAt: string;
+    /** The most recently changed of its project's orders the caller sees. */
+    lastEdited: boolean;
+    canEdit: boolean;
+};
+
+export type SaveSupplierOrder = { supplierName: string; currency: Currency; orderDate: string; content: OrderContent; updatedAt: string };
 export type OrderFilters = { projectId?: number | null; search?: string; page?: number; pageSize?: number };
 
 export function useSupplierOrders(filters: OrderFilters) {
@@ -54,7 +109,7 @@ export function useSupplierOrder(id: number) {
 export function useLbpRate(date: string) {
     return useQuery({
         queryKey: keys.supplierOrders.rate(date),
-        queryFn: async () => (await http.get<Schemas["SupplierOrderRateResponse"]>("/supplier-orders/rate", { params: { date } })).data,
+        queryFn: async () => (await http.get<{ date: string; lbpPerUsd: number | null; effectiveFrom: string | null }>("/supplier-orders/rate", { params: { date } })).data,
         enabled: /^\d{4}-\d{2}-\d{2}$/.test(date),
         staleTime: 5 * 60_000,
     });
@@ -63,7 +118,7 @@ export function useLbpRate(date: string) {
 export function useCreateSupplierOrder() {
     const invalidate = useInvalidate();
     return useMutation({
-        mutationFn: async ({ projectId, ...body }: { projectId: number } & Schemas["CreateSupplierOrderRequest"]) =>
+        mutationFn: async ({ projectId, ...body }: { projectId: number; supplierName?: string; currency?: Currency; orderDate?: string }) =>
             (await http.post<SupplierOrder>(`/projects/${projectId}/supplier-orders`, body)).data,
         onSuccess: () => { void invalidate(keys.supplierOrders.all); },
     });
