@@ -19,6 +19,10 @@ export type ProtonState = {
     askedAt: number | null;
     /** What Proton is doing for it, in the server's words ("Comparing the hours…"). */
     status: string | null;
+    /** The tools it has used so far, by their names on screen, each once. */
+    tools: string[];
+    /** The one of them at work now. */
+    tool: string | null;
     /** The answer as it is being written, by the model call writing it: a later call's text replaces an earlier one's. */
     draft: { trip: number; text: string } | null;
     /** The blob talks while text is arriving, and a moment after. */
@@ -44,9 +48,10 @@ const HAPPY_MS = 2_500;
 /** A pause in the text longer than this, and the blob stops talking. */
 const TALK_TAIL_MS = 450;
 const PEEK_LENGTH = 90;
+const WRITING = "Writing the answer…";
 
 const initial: ProtonState = {
-    userId: null, chat: emptyChat, open: false, askedAt: null, status: null, draft: null, talkingUntil: 0, voice: 0, announce: null,
+    userId: null, chat: emptyChat, open: false, askedAt: null, status: null, tools: [], tool: null, draft: null, talkingUntil: 0, voice: 0, announce: null,
     errorUntil: 0, happyUntil: 0, unseen: 0, peek: null, navigations: 0, onPage: false,
 };
 
@@ -91,14 +96,22 @@ export const showingPage = (onPage: boolean) => set(onPage ? { onPage, open: fal
 /** The chat as it is now, for work that outlives a render (a voice conversation). */
 export const currentChat = () => state.chat;
 
-export const asking = () => set({ askedAt: Date.now(), status: null, draft: null });
+/** No question is being answered, or a new one just started: nothing is being done or written yet. */
+const idle = { askedAt: null, status: null, tools: [], tool: null, draft: null };
 
-export const heard = (status: string) => set({ status });
+export const asking = () => set({ ...idle, askedAt: Date.now() });
+
+/** What Proton does now, and the tool it does it with, when the server names one. */
+export const heard = (status: string, tool: string | null = null) =>
+    set({ status, tool, tools: tool && !state.tools.includes(tool) ? [...state.tools, tool] : state.tools });
+
+/** The question being answered: when it was asked, and the tools used for it so far. */
+export const answering = () => ({ askedAt: state.askedAt, tools: state.tools });
 
 /** A piece of the answer arrived: the blob talks, a little louder for a bigger piece. */
 export function wrote(trip: number, text: string) {
     const draft = state.draft?.trip === trip ? { trip, text: state.draft.text + text } : { trip, text };
-    set({ draft, talkingUntil: Date.now() + TALK_TAIL_MS, voice: Math.min(1, Math.max(0.3, text.length / 24)) });
+    set({ draft, status: WRITING, tool: null, talkingUntil: Date.now() + TALK_TAIL_MS, voice: Math.min(1, Math.max(0.3, text.length / 24)) });
 }
 
 /** The reply is in: if nobody is looking (neither the panel nor the Proton page), it waits as unseen. */
@@ -108,9 +121,7 @@ export function answered(answer: string, navigated: boolean) {
     const text = plainText(answer);
     const line = text.replace(/\s+/g, " ");
     set({
-        askedAt: null,
-        status: null,
-        draft: null,
+        ...idle,
         announce: text,
         talkingUntil: Date.now() + TALK_TAIL_MS,
         navigations: state.navigations + (navigated ? 1 : 0),
@@ -119,10 +130,10 @@ export function answered(answer: string, navigated: boolean) {
     });
 }
 
-export const failed = () => set({ askedAt: null, status: null, draft: null, errorUntil: Date.now() + ERROR_MS });
+export const failed = () => set({ ...idle, errorUntil: Date.now() + ERROR_MS });
 
 /** The person stopped the answer: nothing of it is kept. */
-export const stopped = () => set({ askedAt: null, status: null, draft: null, talkingUntil: 0 });
+export const stopped = () => set({ ...idle, talkingUntil: 0 });
 
 /*
  * How loudly the voice model speaks, read by the blob's animation each frame. Kept out of the store's state: it

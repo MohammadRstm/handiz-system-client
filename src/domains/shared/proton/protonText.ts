@@ -89,6 +89,21 @@ export function blocksOf(text: string): MdBlock[] {
 // **bold** or __bold__, `code`, and *italic* or _italic_ (an underscore inside a word, as in snake_case, isn't one)
 export const INLINE = /\*\*(?=\S)(.+?)(?<=\S)\*\*|__(?=\S)(.+?)(?<=\S)__|`([^`\n]+)`|\*(?=[^\s*])([^*\n]+?)(?<=\S)\*|(?<![\p{L}\p{N}_])_(?=[^\s_])([^_\n]+?)(?<=\S)_(?![\p{L}\p{N}_])/gu;
 
+/**
+ * An answer cut off part-way, ready to draw: **bold** or `code` still open is closed, and a list's or heading's marker
+ * with nothing after it yet waits for its words, so the reader never sees the markers themselves come and go.
+ */
+export function unfinished(text: string): string {
+    const start = text.lastIndexOf("\n") + 1;
+    let line = text.slice(start).trimEnd();
+    if (/^\s*(?:[-*•]|#{1,6}|\d{1,3}[.)]?)$/.test(line)) line = "";
+    for (const mark of ["**", "`"]) {
+        if (line.split(mark).length % 2 === 0) line = line.endsWith(mark) ? line.slice(0, -mark.length).trimEnd() : line + mark;
+    }
+
+    return text.slice(0, start) + line;
+}
+
 const unmark = (...m: (string | undefined)[]) => m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? "";
 
 /**

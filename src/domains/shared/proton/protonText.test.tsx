@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import ProtonMarkdown from "./ProtonMarkdown";
-import { blocksOf, plainText } from "./protonText";
+import { blocksOf, plainText, unfinished } from "./protonText";
 
 // The answer from the bug report: bold labels in a list, under bold headings
 const SUMMARY = [
@@ -64,6 +64,29 @@ describe("Proton's answers drawn from their markdown", () => {
         // a lone star, an underscore inside a word and an unclosed bold (as while an answer streams in) stay as they are
         expect(container.textContent).toContain("2 * 3 = 6, see project_id and **not closed");
         expect(container.querySelectorAll("p br")).toHaveLength(1);
+    });
+
+    it("draws an answer cut off part-way without its open markers", () => {
+        expect(unfinished("The late one is **Villa")).toBe("The late one is **Villa**");
+        expect(unfinished("The late one is **")).toBe("The late one is");
+        expect(unfinished("Two are late:\n- **Villa Mounir:** 12 days\n-")).toBe("Two are late:\n- **Villa Mounir:** 12 days\n");
+        expect(unfinished("First:\n2.")).toBe("First:\n");
+        expect(unfinished("Since `2026-10")).toBe("Since `2026-10`");
+        expect(unfinished("Nothing open here.")).toBe("Nothing open here.");
+    });
+
+    it("leaves the words already there alone while more are typed after them", () => {
+        const { container, rerender } = render(<ProtonMarkdown fade typing text="- **Villa** is" />);
+        const first = [...container.querySelectorAll(".proton-word")];
+        expect(first.map((w) => w.textContent)).toEqual(["Villa", "is"]);
+        expect(container.querySelector(".proton-md")).toHaveClass("typing");
+
+        rerender(<ProtonMarkdown fade text={"- **Villa Mounir** is late\n- **Hamra** isn't"} />);
+        const then = [...container.querySelectorAll(".proton-word")];
+        expect(then.map((w) => w.textContent)).toEqual(["Villa", "Mounir", "is", "late", "Hamra", "isn't"]);
+        // the same elements, so they don't fade in a second time
+        expect(then[0]).toBe(first[0]);
+        expect(container.querySelector(".proton-md")).not.toHaveClass("typing");
     });
 
     it("never turns the answer's text into HTML or a link", () => {
