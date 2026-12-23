@@ -27,6 +27,7 @@ import InviteModal from "../../shared/people/InviteModal";
 import { useProjects } from "../../shared/projects/projectsApi";
 import { usePeopleWork, type PersonWork } from "./peopleWorkApi";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 import { loadFailed } from "@/api/queryState";
 
 type PresenceFilter = "all" | "online" | "offline" | "invited";
@@ -107,7 +108,7 @@ function PeopleWork() {
                         { key: "quiet", label: "No work logged", value: quiet.length, sub: <span className="trunc">{quiet.slice(0, 2).map((r) => r.name.split(" ")[0]).join(", ") || "everyone is active"}</span> },
                     ]} />
 
-                    <div className="grid g-7-5 mt">
+                    <div className="grid g-7-5 mt" {...spotProps("people_charts")}>
                         <Figure title="Workload this week" sub="Hours logged since Monday, highest first."
                             table={{ cols: [{ label: "Employee" }, { label: "Hours", right: true }], rows: filtered.map((r) => [r.name, fmtDur(r.weekMinutes)]) }}>
                             {!query.data ? <SkeletonLines lines={6} /> : (
@@ -135,7 +136,7 @@ function PeopleWork() {
                             options={[{ value: "all", label: "All departments" }, ...teams.map((t) => ({ value: t, label: t }))]} />
                     </div>
 
-                    <div className="panel">
+                    <div className="panel" {...spotProps("people_list")}>
                         {!query.data ? <div className="panel-body"><SkeletonLines lines={8} /></div> : (
                             <div className="tbl-wrap">
                                 <table className="tbl tbl-min">
@@ -158,7 +159,7 @@ function PeopleWork() {
                                         {filtered.map((r) => {
                                             const focus = r.focus ? tiles.get(r.focus.projectId) : undefined;
                                             return (
-                                                <tr key={r.id} className="click" {...clickable(() => navigate(`/design/people/${r.id}`))}>
+                                                <tr key={r.id} className="click" {...clickable(() => navigate(`/design/people/${r.id}`))} {...rowProps("person", r.id)}>
                                                     <td><PersonLine person={person(r)} size={30} presence sub={r.position ?? false} /></td>
                                                     <td className="muted nowrap">{r.teamName ?? "-"}</td>
                                                     {seesMoney && <td className="r mono nowrap">{r.hourlyRate ? `${money.short(r.hourlyRate.amount, r.hourlyRate.currency)}/h` : "-"}</td>}

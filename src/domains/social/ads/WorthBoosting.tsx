@@ -28,7 +28,7 @@ export default function WorthBoosting({ caps }: { caps: AdCaps }) {
     const data = query.data;
 
     return (
-        <Panel className="boost-suggestions" title="Worth boosting">
+        <Panel className="boost-suggestions" spot="ads_worth_boosting" title="Worth boosting">
             {query.isError && !data ? <LoadError error={query.error} retry={() => query.refetch()} what="the suggestions" />
                 : !data ? <SkeletonLines lines={3} />
                     : (

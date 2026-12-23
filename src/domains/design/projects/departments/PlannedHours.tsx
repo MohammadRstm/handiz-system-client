@@ -13,6 +13,7 @@ import { fmtH } from "@/shared/format/time";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import type { Project } from "../../../shared/projects/projectsApi";
+import { useLinkedParam } from "../useLinkedParam";
 import {
     plannedHoursError, plannedHoursText, useProjectDepartments, useSetDepartmentPlan, type ProjectDepartment,
 } from "./departmentsApi";
@@ -43,9 +44,12 @@ export function PlannedHoursPanel({ project }: { project: Project }) {
     const permissions = usePermissions();
     const hasDepartments = (project.departments?.length ?? 0) > 0;
     const departments = useProjectDepartments(project.id, hasDepartments);
-    const [planning, setPlanning] = useState(false);
+    const [linked, setLinked] = useLinkedParam("departments");
     const list = departments.data?.departments ?? [];
     const canPlan = permissions.has(P.PROJECT_EDIT);
+    // ?departments=plan opens the window, for those who may plan
+    const planning = canPlan && list.length > 0 && linked === "plan";
+    const setPlanning = (open: boolean) => setLinked(open ? "plan" : null);
     if (!hasDepartments) return null;
     if (departments.data && !canPlan && list.every((d) => d.plannedMinutes == null)) return null;
 

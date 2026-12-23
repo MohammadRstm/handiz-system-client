@@ -4,6 +4,7 @@ import { keys, useInvalidate } from "@/api/keys";
 import type { AuthResponse, Paged, Schemas } from "@/api/types";
 import { ME_KEY } from "@/app/session/sessionContext";
 import { useSession } from "@/app/session/useSession";
+import type { WorkSummary } from "../work/workApi";
 
 /* People and their profiles: the list with each person's work, one person, and changing them. */
 
@@ -33,7 +34,7 @@ export function useEmployee(userId: number, enabled = true) {
 export function usePersonWorkSummary(userId: number | null) {
     return useQuery({
         queryKey: userId == null ? keys.work.summary({}) : [...keys.employees.all, "work-summary", userId],
-        queryFn: async () => (await http.get<Schemas["WorkSummaryResponse"]>(userId == null ? "/me/work-summary" : `/employees/${userId}/work-summary`)).data,
+        queryFn: async () => (await http.get<WorkSummary>(userId == null ? "/me/work-summary" : `/employees/${userId}/work-summary`)).data,
     });
 }
 

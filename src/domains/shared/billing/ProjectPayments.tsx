@@ -7,6 +7,7 @@ import type { Project } from "../projects/projectsApi";
 import { usePayments } from "./billingApi";
 import { useBillingLinks } from "./billingLinks";
 import { PaymentTable } from "./BillingTables";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 const PAGE_SIZE = 20;
 
@@ -15,14 +16,15 @@ const PAGE_SIZE = 20;
  * it is filed under, so one can be applied, filed or voided from the row's menu (payment:record, payment:void). On a
  * site the label decides the row a payment counts in on the account. Twenty a page.
  */
-export default function ProjectPayments({ project }: { project: Project }) {
+/** `spot`: the part Proton names for it, a Design project's payments or a site's. */
+export default function ProjectPayments({ project, spot }: { project: Project; spot?: ProtonSpot }) {
     const links = useBillingLinks();
     const [page, setPage] = useState(1);
     const anchor = useRef<HTMLElement>(null);
     const query = usePayments({ projectId: project.id, page, pageSize: PAGE_SIZE });
     const payments = query.data?.items;
     return (
-        <section className="panel mt" aria-label="Payments received" ref={anchor}>
+        <section className="panel mt" aria-label="Payments received" ref={anchor} {...spotProps(spot)}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">Payments received</div>

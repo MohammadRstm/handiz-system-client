@@ -20,6 +20,7 @@ import Icon from "@/shared/icons/Icon";
 import PersonActions from "../../design/people/PersonActions";
 import { OffBadge } from "../../shared/timeOff/OffBadge";
 import InviteModal from "../../shared/people/InviteModal";
+import StaffTimeOffModal from "../../design/people/StaffTimeOffModal";
 import AddSupportStaffModal from "./AddSupportStaffModal";
 import { personName, usePeople, type EmployeeSummary } from "../../shared/people/peopleApi";
 
@@ -60,6 +61,11 @@ export default function CompanyPeople({ domain }: { domain?: Domain | "website" 
     const canInvite = permissions.hasAny(P.EMPLOYEE_INVITE, P.EMPLOYEE_INVITE_SUPER_ADMIN);
     // support staff belong to no business: only the super admins add them, from the company's list
     const canAddStaff = !domain && permissions.isSuperAdmin && permissions.hasAll(P.EMPLOYEE_INVITE, P.EMPLOYEE_PAY_MANAGE);
+    // ?addStaff=1 and ?staffOff={id} (Proton) open the support staff windows: the second only for a support staff member
+    const addStaffAsked = params.get("addStaff") === "1" && canAddStaff;
+    const staffOffId = Number(params.get("staffOff")) || null;
+    const staffOffPerson = usePeople({ id: staffOffId ?? undefined, role: "staff", page: 1, pageSize: 1 }, staffOffId != null && !domain && permissions.has(P.TIME_OFF_DECIDE)).data?.items.find((p) => p.id === staffOffId);
+    const closeLinked = (key: string) => { params.delete(key); setParams(params, { replace: true }); };
     // ?invite=1 (from search) opens the invitation
     const asked = params.get("invite") === "1" && canInvite;
     const closeInvite = () => {
@@ -123,7 +129,8 @@ export default function CompanyPeople({ domain }: { domain?: Domain | "website" 
             </p>
 
             {(inviting || asked) && <InviteModal domain={domain ?? null} onClose={closeInvite} />}
-            {addingStaff && <AddSupportStaffModal onClose={() => setAddingStaff(false)} />}
+            {(addingStaff || addStaffAsked) && <AddSupportStaffModal onClose={() => { setAddingStaff(false); if (addStaffAsked) closeLinked("addStaff"); }} />}
+            {staffOffPerson && staffOffPerson.role === "staff" && staffOffPerson.status !== "deactivated" && <StaffTimeOffModal person={{ id: staffOffPerson.id, name: personName(staffOffPerson) }} onClose={() => closeLinked("staffOff")} />}
         </div>
     );
 }

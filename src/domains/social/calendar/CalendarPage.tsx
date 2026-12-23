@@ -26,6 +26,7 @@ import { useSocialCalendar, type CalendarPost } from "./calendarApi";
 import { byDay, emptyWeeks, monthDays, weekDays, type CalendarView } from "./calendarRules";
 import GridView from "./GridView";
 import IdeasStrip from "./IdeasStrip";
+import { useAskedWindow } from "../useAskedWindow";
 import MoveWindow from "./MoveWindow";
 import PlanStrip from "./PlanStrip";
 import PlanWindow from "./PlanWindow";
@@ -65,6 +66,8 @@ export default function CalendarPage() {
     const publishes = data?.canPublish ?? permissions.has(P.SOCIAL_PUBLISH);
     // Proton plans with its own permission, and only someone who publishes may set it off: what it schedules still waits for approval
     const canPlan = permissions.has(P.SOCIAL_PUBLISH) && permissions.has(P.SOCIAL_MANAGE) && permissions.has(P.PROTON_USE);
+    // ?plan=1 (from Proton) opens Plan with Proton, for whoever has its button
+    const [askedPlan, clearPlan] = useAskedWindow("plan", canPlan);
 
     const items = (data?.items ?? []).filter((i) => platform === "all" || i.targets.some((t) => t.platform === platform));
     const posts = byDay(items);
@@ -172,7 +175,7 @@ export default function CalendarPage() {
                     <div className="scal-day-list">{(posts.get(more) ?? []).map(chip)}</div>
                 </Modal>
             )}
-            {planning && <PlanWindow onClose={() => setPlanning(false)} />}
+            {(planning || askedPlan) && <PlanWindow onClose={() => { setPlanning(false); clearPlan(); }} />}
             {moving && <MoveWindow item={moving} publishes={publishes} onClose={() => setMoving(null)} />}
         </div>
     );

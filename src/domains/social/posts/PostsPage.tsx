@@ -14,6 +14,7 @@ import PlatformChips from "../PlatformChips";
 import { Where } from "../PlatformLogo";
 import { POST_STATUS, TARGET_STATUS, type PlatformFilter } from "./postRules";
 import { POSTS_PAGE_SIZE, useAwaitingCount, usePosts, type PostStatus, type SocialPostSummary } from "./postsApi";
+import { rowProps } from "@/shared/utils/protonSpot";
 
 type Filter = PostStatus | "all";
 
@@ -76,7 +77,7 @@ export default function PostsPage() {
             {loadFailed(query) ? <Panel><LoadError error={query.error} retry={() => query.refetch()} what="the posts" /></Panel>
                 : !data ? <Loading />
                     : (
-                        <Panel>
+                        <Panel spot="posts_list">
                             {data.canPublish && waiting > 0 && (
                                 <div className="post-strip" role="status">
                                     <Icon name="clock" />
@@ -114,7 +115,7 @@ export default function PostsPage() {
 function PostCard({ post, onImageFailed }: { post: SocialPostSummary; onImageFailed: () => void }) {
     const status = POST_STATUS[post.status];
     return (
-        <li>
+        <li {...rowProps("social_post", post.id)}>
             <Link className="post-card" to={`/social/posts/${post.id}`}>
                 <span className="post-card-pic">
                     {post.thumbnailUrl ? <img src={post.thumbnailUrl} alt="" loading="lazy" onError={onImageFailed} /> : <Icon name="file" />}
@@ -150,7 +151,7 @@ function PostCard({ post, onImageFailed }: { post: SocialPostSummary; onImageFai
 export function PostRow({ post, onImageFailed }: { post: SocialPostSummary; onImageFailed: () => void }) {
     const status = POST_STATUS[post.status];
     return (
-        <li>
+        <li {...rowProps("social_post", post.id)}>
             <Link className="post-row" to={`/social/posts/${post.id}`}>
                 <span className="post-thumb">
                     {post.thumbnailUrl ? <img src={post.thumbnailUrl} alt="" loading="lazy" onError={onImageFailed} /> : <Icon name="file" />}

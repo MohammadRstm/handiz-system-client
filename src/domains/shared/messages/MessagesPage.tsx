@@ -100,6 +100,22 @@ export default function MessagesPage() {
     const managesGroups = permissions.has(P.MESSAGE_MANAGE_GROUPS);
     const [groupWindow, setGroupWindow] = useState<{ kind: "new" } | { kind: "all" } | { kind: "manage"; groupId: number } | null>(null);
     const closeChat = () => { setParams({}); setReading(false); };
+    // a chat group window can be asked for in the link (?groups=new, ?groups=all, ?managegroup=<id>), as Proton does: opening it
+    // shows the window and nothing else, only for those who manage groups, and the flag goes once it is open
+    const windowAsked = params.get("groups") ?? params.get("managegroup");
+    const [windowSeen, setWindowSeen] = useState<string | null>(null);
+    if (windowAsked !== windowSeen) {
+        setWindowSeen(windowAsked);
+        const group = Number(params.get("managegroup")), asked = params.get("groups");
+        if (windowAsked != null && managesGroups) {
+            if (asked === "new" || asked === "all") setGroupWindow({ kind: asked });
+            else if (Number.isInteger(group) && group > 0) setGroupWindow({ kind: "manage", groupId: group });
+        }
+    }
+    useEffect(() => {
+        if (windowAsked == null) return;
+        setParams((now) => { const rest = new URLSearchParams(now); rest.delete("groups"); rest.delete("managegroup"); return rest; }, { replace: true });
+    }, [windowAsked, setParams]);
 
     const count = (c: Conversation | undefined) => (c && c.unread > 0 ? <span className={cx("msg-count", c.unreadMention && "mention")}>{c.unreadMention ? "@" : c.unread}</span> : null);
 

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { cx } from "@/shared/utils/cx";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 export type ChartTableProps = {
     cols: { label: string; right?: boolean; mono?: boolean }[];
@@ -35,14 +36,16 @@ type FigureProps = {
     flush?: boolean;
     foot?: ReactNode;
     className?: string;
+    /** The part of the page Proton names to scroll to this chart. */
+    spot?: ProtonSpot;
     children: ReactNode;
 };
 
 /** A panel holding a chart, optionally with its table twin (the prototype's V.Figure). */
-export default function Figure({ title, sub, tools, table, flush, foot, className, children }: FigureProps) {
+export default function Figure({ title, sub, tools, table, flush, foot, className, spot, children }: FigureProps) {
     const [tab, setTab] = useState<"chart" | "table">("chart");
     return (
-        <div className={cx("panel", className)}>
+        <div className={cx("panel", className)} {...spotProps(spot)}>
             <div className="panel-head">
                 <div className="grow" style={{ minWidth: 160 }}>
                     <div className="panel-title">{title}</div>

@@ -21,6 +21,13 @@ table { line-height: normal; font-weight: normal; }
 @media (max-width: 520px) { .toasts { top: calc(var(--top-h) + 8px); } }
 .pg-anchor { scroll-margin-top: calc(var(--top-h) + 22px); }
 
+/* The parts of a page Proton scrolls to, and their rows (22 Dec 2026): they stop below the top bar (and above a phone's
+   bottom bar), and light up for two seconds. Nothing takes the keyboard. */
+[data-proton-spot], [data-proton-row] { scroll-margin-top: calc(var(--top-h) + 14px); scroll-margin-bottom: calc(var(--bottom-nav-h) + 14px); }
+.proton-spot-lit { outline: 2px solid var(--accent); outline-offset: 3px; animation: proton-spot-lit 2s ease-out forwards; }
+@keyframes proton-spot-lit { 0%, 70% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .proton-spot-lit { animation: none; } }
+
 /* The menu button shows at every width (the prototype's was phone-only): on a wider screen it folds the sidebar down
    to its icons, each tab's name shown beside it on hover (Sidebar's nameTip), and opens it again. It slides both
    ways. */
@@ -346,6 +353,8 @@ table { line-height: normal; font-weight: normal; }
 .proton-sources summary { cursor: pointer; }
 .proton-sources ul { margin: 4px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
 .proton-choices { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; white-space: normal; }
+/* a long choice (a post's caption) wraps inside the panel instead of pushing it sideways */
+.proton-choices .btn { max-width: 100%; height: auto; min-height: 27px; padding-top: 4px; padding-bottom: 4px; white-space: normal; text-align: left; overflow-wrap: anywhere; }
 .proton-did { margin-top: 6px; font-size: 11.5px; }
 .proton-note { align-self: center; text-align: center; font-size: 11.5px; padding: 2px 8px; }
 .proton-suggestions { margin-top: 2px; }
@@ -462,6 +471,8 @@ table { line-height: normal; font-weight: normal; }
 .proton-panel-head .muted { font-size: 12px; margin-top: 1px; }
 .proton-panel.folded .proton-panel-head { border-bottom: 0; cursor: pointer; }
 .proton-panel-body { flex: 1; overflow-y: auto; padding: 14px 16px; }
+/* the chat scrolls up and down only: a few pixels of a margin never bring a sideways bar */
+.proton-scroll { overflow-x: hidden; }
 .proton-panel .proton-foot { padding: 10px 16px 12px; border-top: 1px solid var(--line); }
 
 /* Charts, tables and headline figures under an answer: small cards in the panel, full figures on the page */
@@ -2270,4 +2281,36 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .short-day-date { width: 74px; flex: none; display: flex; flex-direction: column; font-size: 12px; line-height: 1.3; }
 .short-day-date b { font-size: 13px; }
 .short-day-text { font-size: 12.5px; color: var(--ink-2); margin-bottom: 5px; }
-.short-day-gap { flex: none; font-size: 13px; font-weight: 700; color: var(--now); }
+.short-day-gap { flex: none; min-width: 124px; display: flex; flex-direction: column; align-items: flex-end; font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.short-day-gap .muted { font-weight: 500; }
+.missing-text { color: var(--now); }
+/* phones: the day and its outcome on one line, the hours and their bar across the row below */
+@media (max-width: 640px) {
+    .short-day { flex-wrap: wrap; row-gap: 6px; }
+    .short-day-date { order: 1; flex: 1; }
+    .short-day-gap { order: 2; }
+    .short-day > .short-day-main { order: 3; flex: 1 0 100%; }
+}
+
+/* Hours made up by overtime: violet with stripes, beside amber overtime and red missing hours, always with its words */
+:root { --made: #6D4FC2; --made-2: #9A84D6; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --made: #B09CF5; --made-2: #7F6CC4; } }
+:root[data-theme="dark"] { --made: #B09CF5; --made-2: #7F6CC4; }
+.made-text { color: var(--made); font-weight: 650; }
+.made-text .ic { display: inline-block; width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; }
+.hours-bar { display: flex; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.hours-bar i { display: block; flex: none; height: 100%; }
+.hours-bar .logged { background: var(--accent); }
+.hours-bar.missing .logged { background: var(--warn-mark); }
+.hours-bar .excused { background: var(--ghost); }
+.hours-bar .made { background: repeating-linear-gradient(135deg, var(--made) 0 5px, var(--made-2) 5px 8px); }
+
+/* My work: a short day's hours, under its ruler or on a card of their own */
+.day-hours { margin: 10px -6px 4px; padding: 6px; border-radius: 6px; }
+.day-hours.click { cursor: pointer; }
+.day-hours.click:hover, .day-hours.click:focus-visible { background: var(--surface-2); outline: none; }
+.day-hours.click:focus-visible, .short-day.click:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.day-hours-text { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 6px; font-size: 12.5px; color: var(--ink-2); }
+.day-hours-text > span:first-child { flex: 1 1 auto; }
+.day-hours-text .short-day-gap { min-width: 0; flex-direction: row; flex-wrap: wrap; gap: 2px 12px; }
+.day-hours-text > .ic { width: 14px; height: 14px; color: var(--ink-3); }

@@ -60,6 +60,20 @@ describe("the Campaigns page", () => {
         expect(screen.getByRole("button", { name: "New campaign" })).toBeInTheDocument();
     });
 
+    it("opens the new campaign form and the permission letter when the address asks, for whoever may", async () => {
+        const { unmount } = ask("/social/campaigns?new=1", maya, ...liveCampaigns(campaignsOf([])).handlers, websitePictures);
+        expect(await screen.findByRole("dialog", { name: /campaign/i })).toBeInTheDocument();
+        unmount();
+        ask("/social/campaigns?letter=1", maya, ...liveCampaigns(campaignsOf([])).handlers);
+        expect(await screen.findByRole("dialog", { name: /letter/i })).toBeInTheDocument();
+    });
+
+    it("opens no form for someone who can only look, whatever the address says", async () => {
+        ask("/social/campaigns?new=1", viewer, ...liveCampaigns(campaignsOf(rows, { canManage: false })).handlers);
+        expect(await screen.findByText("Villa Beirut opening")).toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
     it("lets someone who can only look read the campaigns, with nothing to write", async () => {
         ask("/social/campaigns", viewer, ...liveCampaigns(campaignsOf(rows, { canManage: false })).handlers);
         expect(await screen.findByText("Villa Beirut opening")).toBeInTheDocument();
@@ -170,6 +184,15 @@ describe("a campaign's page", () => {
             method: "PUT", id: 3, body: { name: "Villa Beirut, week one", brief: "Open house, the pool and the lobby.\nThe whole brief, not only its start.", websiteProjectId: 1, projectId: 40 },
         }]);
         expect(await screen.findByRole("heading", { name: "Villa Beirut, week one" })).toBeInTheDocument();
+    });
+
+    it("opens the edit form and the links window when the address asks", async () => {
+        const live = liveCampaigns(campaignsOf([]), campaignOf(3, "Villa Beirut opening"));
+        const { unmount } = ask("/social/campaigns/3?edit=1", maya, ...live.handlers, websitePictures);
+        expect(await screen.findByRole("dialog", { name: "Edit campaign" })).toBeInTheDocument();
+        unmount();
+        ask("/social/campaigns/3?links=1", maya, ...live.handlers);
+        expect(await screen.findByRole("dialog", { name: "Link to the website" })).toBeInTheDocument();
     });
 
     it("asks before deleting, says its posts stay, and goes back to the plan", async () => {

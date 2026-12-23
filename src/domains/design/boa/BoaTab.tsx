@@ -14,6 +14,7 @@ import { FieldError } from "@/shared/components/Forms/Field";
 import { Toggle } from "@/shared/components/Forms/Filters";
 import { companyToday, fmtDateY, MONTHS_LONG, partsOf } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import { useLinkedParam } from "../projects/useLinkedParam";
 import { boaPath, useAddBoaEntry, useBoa, useDeleteBoaEntry, useUpdateBoaEntry, type BoaEntry, type SaveBoaEntry } from "./boaApi";
 
 /*
@@ -59,8 +60,10 @@ const monthOf = (day: string) => {
 
 export default function BoaTab({ project }: { project: { id: number; title: string } }) {
     const query = useBoa(project.id);
-    const [adding, setAdding] = useState(false);
-    const [editing, setEditing] = useState<number | null>(null);
+    // ?boa=new opens a new row, ?boa={row} that row's editor (Proton opens them)
+    const [mode, setMode] = useLinkedParam("boa");
+    const adding = mode === "new";
+    const editing = mode != null && mode !== "new" && Number.isInteger(Number(mode)) ? Number(mode) : null;
     const [from, setFrom] = useState("");
     const [to, setTo] = useState("");
     const [busy, setBusy] = useState<"pdf" | "xlsx" | null>(null);
@@ -97,7 +100,7 @@ export default function BoaTab({ project }: { project: { id: number; title: stri
                     <button className="btn btn-sm" onClick={() => void download("pdf")} disabled={busy !== null || badPeriod}>
                         <Icon name="pdf" />{busy === "pdf" ? "Preparing…" : "PDF"}
                     </button>
-                    <button className="btn btn-primary btn-sm" onClick={() => { setEditing(null); setAdding(true); }} disabled={adding}>
+                    <button className="btn btn-primary btn-sm" onClick={() => setMode("new")} disabled={adding}>
                         <Icon name="plus" />Add row
                     </button>
                 </div>
@@ -114,7 +117,7 @@ export default function BoaTab({ project }: { project: { id: number; title: stri
                     : !entries.length && !adding ? (
                         <Empty art="time" title="Nothing recorded yet"
                             text="Add a row for each day something happened: what the client asked for, what you issued, a meeting or their comments."
-                            action={<button className="btn" onClick={() => setAdding(true)}><Icon name="plus" />Add the first row</button>} />
+                            action={<button className="btn" onClick={() => setMode("new")}><Icon name="plus" />Add the first row</button>} />
                     ) : (
                         <div className="tbl-wrap">
                             <table className="tbl boa-table">
@@ -129,10 +132,10 @@ export default function BoaTab({ project }: { project: { id: number; title: stri
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {adding && <BoaEditor projectId={project.id} onDone={() => setAdding(false)} />}
+                                    {adding && <BoaEditor projectId={project.id} onDone={() => setMode(null)} />}
                                     {entries.map((e, i) => (
                                         <BoaRow key={e.id} projectId={project.id} entry={e} month={i === 0 || monthOf(entries[i - 1].date) !== monthOf(e.date) ? monthOf(e.date) : null}
-                                            editing={editing === e.id} onEdit={() => { setAdding(false); setEditing(e.id); }} onDone={() => setEditing(null)} />
+                                            editing={editing === e.id} onEdit={() => setMode(String(e.id))} onDone={() => setMode(null)} />
                                     ))}
                                 </tbody>
                             </table>

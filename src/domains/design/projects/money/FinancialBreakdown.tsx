@@ -18,6 +18,7 @@ import type { Contributor } from "../projectWorkApi";
 import { COST_COLORS } from "./moneyParts";
 import { useCostTimeline, useDeleteExpense, type Expense } from "./moneyApi";
 import { loadFailed } from "@/api/queryState";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 type ProjectMoney = NonNullable<Project["money"]>;
 
@@ -45,7 +46,7 @@ export default function FinancialBreakdown({ project, money: m, contributors, en
     const items = expenses ?? [];
 
     return (
-        <div className="panel mt">
+        <div className="panel mt" {...spotProps("project_breakdown")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">Financial breakdown</div>
@@ -133,7 +134,7 @@ export function CostFigures({ project, money: m }: { project: Project; money: Pr
 
     if (loadFailed(timeline)) return <div className="panel mt"><div className="panel-body"><LoadError error={timeline.error} retry={() => timeline.refetch()} what="the cost over time" /></div></div>;
     return (
-        <div className="grid g-2 mt">
+        <div className="grid g-2 mt" {...spotProps("project_cost_charts")}>
             <Figure title={internal ? "Cost accumulation" : "Payment vs cumulative cost"}
                 sub={internal ? "How the cost of this internal project has built up." : "How much of the payment has been consumed, week by week."}>
                 {!timeline.data ? <SkeletonLines lines={6} /> : (

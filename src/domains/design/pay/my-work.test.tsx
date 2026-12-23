@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fmtDur } from "@/shared/format/time";
-import { work, workHandlers } from "@/test/fixtures/work";
+import { madeUpHandler, work, workHandlers } from "@/test/fixtures/work";
 import { personas } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 
@@ -107,6 +107,33 @@ describe("My work (Design)", () => {
         // on that day, which isn't picked again
         expect(within(dialog).getByText("Wednesday, September 30, 2026")).toBeInTheDocument();
         expect(within(dialog).queryByText("What day to log?")).toBeNull();
+    });
+
+    it("marks a short day as made up, and gives a made-up day with nothing logged a card of its own", async () => {
+        renderApp("/design/my-work", sarah, madeUpHandler,
+            http.get("/api/me/work-summary", () => HttpResponse.json({
+                ...work.summary, overtime: { allTime: { loggedMinutes: 900, madeUpMinutes: 600, realMinutes: 300 }, thisMonth: { loggedMinutes: 600, madeUpMinutes: 600, realMinutes: 0 } },
+            })),
+            ...workHandlers);
+        const empty = (await screen.findByText("Friday, September 18, 2026")).closest(".day-card") as HTMLElement;
+        expect(within(empty).getByText("Nothing logged of 7h 00m")).toBeInTheDocument();
+        expect(within(empty).getByText("Made up 7h 00m")).toBeInTheDocument();
+        expect(screen.getByText("10h made up")).toBeInTheDocument();
+
+        const thursday = screen.getByText(/^Thursday, September 24, 2026/).closest(".day-card") as HTMLElement;
+        expect(within(thursday).getByText("Made up 1h 00m")).toBeInTheDocument();
+        expect(within(thursday).getByText("Missing 5h 00m")).toBeInTheDocument();
+
+        await userEvent.click(within(empty).getByRole("button", { name: /Open the work that made it up/ }));
+        expect(await screen.findByRole("dialog", { name: "What made up Fri, Sep 18" })).toBeInTheDocument();
+    });
+
+    it("leaves made-up hours out of a search, which shows only part of a day", async () => {
+        renderApp("/design/my-work", sarah, madeUpHandler, ...workHandlers);
+        await screen.findByText("Friday, September 18, 2026");
+        await userEvent.type(screen.getByPlaceholderText("Search your work"), "ceiling");
+        await waitFor(() => expect(screen.queryByText("Friday, September 18, 2026")).toBeNull());
+        expect(screen.queryByText(/^Made up/)).toBeNull();
     });
 
     it("shows the week as a calendar", async () => {

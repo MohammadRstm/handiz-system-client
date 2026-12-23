@@ -36,6 +36,7 @@ import { useProjects, useProjectStatusCounts, useProjectTotals, type ProjectList
 import { loadFailed } from "@/api/queryState";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 // Sorting and filtering by money stay on the server's list of what it can sort by (decision M7).
 const SORTS: { value: ProjectSort; label: string }[] = [
@@ -238,7 +239,7 @@ function ProjectTable() {
             )}
             {seesMoney && !loadFailed(totals) && (
                 <div style={{ marginBottom: 12 }}>
-                    <KpiStrip loading={!t} items={[
+                    <KpiStrip spot="projects_totals" loading={!t} items={[
                         {
                             key: "revenue", value: <Money short value={t?.revenue ?? 0} />, sub: <span>{t?.clientProjects ?? 0} client projects</span>,
                             label: <>Revenue<HelpHint article="revenue" label="revenue">What was agreed with the clients of these projects, whether paid yet or not.</HelpHint></>,
@@ -280,11 +281,12 @@ function ProjectTable() {
                     matching={list.data?.totalCount} anyOn={on.length > 0} archived={!employee} />
             )}
 
-            <div className="panel">
+            <div className="panel" {...spotProps("projects_list")}>
                 <DataTable
                     columns={columns}
                     rows={list.data?.items}
                     rowKey={(p) => p.id}
+                    protonRow={(p) => ({ kind: "project", id: p.id })}
                     loading={list.isPending}
                     error={list.error}
                     onRetry={() => list.refetch()}

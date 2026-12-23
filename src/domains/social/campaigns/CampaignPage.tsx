@@ -14,6 +14,7 @@ import Modal from "@/shared/components/Overlays/Modal";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { PostRow } from "../posts/PostsPage";
+import { useAskedWindow } from "../useAskedWindow";
 import { useLinksExpire } from "../useLinksExpire";
 import PermissionLetterWindow from "../letter/PermissionLetterWindow";
 import TaggedLinksWindow from "../links/TaggedLinksWindow";
@@ -42,6 +43,9 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
     const [movingBack, setMovingBack] = useState(false);
     const [linking, setLinking] = useState(false);
     const canLetter = usePermissions().has(P.SOCIAL_MANAGE);
+    // ?edit=1 and ?links=1 (from Proton) open the same windows the buttons do
+    const [askedEdit, clearEdit] = useAskedWindow("edit", campaign.canManage);
+    const [askedLinks, clearLinks] = useAskedWindow("links", true);
     const about = aboutOf(campaign);
     const scheduled = campaign.posts.filter((post) => post.status === "scheduled").length;
     const byProton = campaign.posts.some((post) => post.scheduledWithNotice);
@@ -74,13 +78,13 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
                         </>}
                     </>
                 )} />
-            <Panel title="Brief">
+            <Panel title="Brief" spot="campaign_brief">
                 <div className="campaign-brief">
                     <CampaignPicture fileId={campaign.websiteProject?.pictureFileId} banner />
                     {campaign.brief?.trim() ? <p className="post-card-text">{campaign.brief}</p> : <p className="muted">No brief yet.</p>}
                 </div>
             </Panel>
-            <Panel title="Posts" sub={campaign.posts.length === 0 ? undefined : "In the order they go out; the ones with no time last."}>
+            <Panel title="Posts" sub={campaign.posts.length === 0 ? undefined : "In the order they go out; the ones with no time last."} spot="campaign_posts">
                 {byProton && <p className="muted">Proton scheduled posts in this campaign without an approval. Anyone who manages social media can move them back to drafts.</p>}
                 {campaign.posts.length > 0 ? (
                     <ul className="post-list" aria-label="Posts of this campaign">
@@ -92,9 +96,9 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
                 )}
             </Panel>
             {letter && <PermissionLetterWindow project={campaign.websiteProject?.title ?? campaign.project?.title ?? ""} onClose={() => setLetter(false)} />}
-            {linking && <TaggedLinksWindow campaignId={campaign.id} campaignName={campaign.name} onClose={() => setLinking(false)} />}
+            {(linking || askedLinks) && <TaggedLinksWindow campaignId={campaign.id} campaignName={campaign.name} onClose={() => { setLinking(false); clearLinks(); }} />}
             {movingBack && <MoveBackWindow campaign={campaign} count={scheduled} onClose={() => setMovingBack(false)} />}
-            {editing && <CampaignWindow campaign={campaign} onClose={() => setEditing(false)} />}
+            {(editing || askedEdit) && <CampaignWindow campaign={campaign} onClose={() => { setEditing(false); clearEdit(); }} />}
             {deleting && <DeleteCampaignWindow campaign={campaign} onClose={() => setDeleting(false)} onDeleted={() => navigate("/social/campaigns", { replace: true })} />}
         </div>
     );

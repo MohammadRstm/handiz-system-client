@@ -28,6 +28,7 @@ import type { Project } from "../../shared/projects/projectsApi";
 import { companyNow } from "../work/day";
 import ContributorDrawer, { type WorkRange } from "./ContributorDrawer";
 import { rangeOptions, type RangeKey } from "./ranges";
+import { useLinkedId } from "./useLinkedParam";
 import EntryModal from "./EntryModal";
 import { useLatestEntry, useProjectTimeline, useProjectWork, type Contributor, type ProjectWork } from "./projectWorkApi";
 import PaymentSection from "../../shared/projects/PaymentSection";
@@ -39,6 +40,7 @@ import BudgetPanel from "../../shared/finance/budget/BudgetPanel";
 import { useProjectExpenses } from "./money/moneyApi";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 
 const ACTIVITY = ["No activity", "Quiet", "Steady", "Busy"];
 const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
@@ -91,7 +93,7 @@ export function DesignFinancials({ project }: { project: Project }) {
                     onEditDepartments={permissions.has(P.PROJECT_EDIT) && !closed ? open("departments", "edit") : undefined} />
             )}
             {/* what it may cost, line by line, for client and internal work alike */}
-            <BudgetPanel project={project} />
+            <BudgetPanel project={project} spot="project_budget" />
             <FinancialBreakdown project={project} money={m} contributors={seesWork ? all.data?.contributors : undefined} entryCount={all.data?.entryCount}
                 expenses={expenses.data?.items} expensesFailed={expenses.isError && !expenses.data ? { error: expenses.error, retry: () => void expenses.refetch() } : null}
                 onPerson={seesWork ? setDrawer : undefined} onAddExpense={onAddExpense}
@@ -136,7 +138,7 @@ export function DesignAnalytics({ project }: { project: Project }) {
 /** A Design project's Contributors tab: who put the hours in. */
 export function DesignContributors({ project }: { project: Project }) {
     const { today } = companyNow();
-    const [drawer, setDrawer] = useState<number | null>(null);
+    const [drawer, setDrawer] = useLinkedId("contributor");
     const [entry, setEntry] = useState<number | null>(null);
     const [search, setSearch] = useState("");
     const [workQ, setWorkQ] = useState("");
@@ -257,7 +259,7 @@ function Contributors({ work, error, retry, range, rangeKey, ranges, setRangeKey
     const clear = () => { setSearch(""); setWorkQ(""); setRangeKey("all"); };
 
     return (
-        <div className="panel">
+        <div className="panel" {...spotProps("project_contributors")}>
             <div className="panel-head">
                 <div className="grow" style={{ minWidth: 180 }}>
                     <div className="panel-title">Contributors</div>
@@ -295,7 +297,7 @@ function Contributors({ work, error, retry, range, rangeKey, ranges, setRangeKey
                             </thead>
                             <tbody>
                                 {list.map((c) => (
-                                    <tr key={c.userId} className="click" {...clickable(() => onPerson(c.userId))}>
+                                    <tr key={c.userId} className="click" {...clickable(() => onPerson(c.userId))} {...rowProps("person", c.userId)}>
                                         <td><PersonLine person={{ id: c.userId, name: c.name }} size={28} link sub={positionOf.get(c.userId) ?? false} /></td>
                                         <td className="r num">{c.entries}</td>
                                         <td className="r mono">{fmtDur(c.minutes - c.overtimeMinutes)}</td>
@@ -352,7 +354,7 @@ function Analytics({ project, work: w, contributors, onPerson }: { project: Proj
 
     return (
         <>
-            <div className="grid g-2 mt">
+            <div className="grid g-2 mt" {...spotProps("project_work_charts")}>
                 <Figure title="Hours per week" sub="Where the effort actually landed across the project's life."
                     table={{ cols: [{ label: "Week of" }, { label: "Hours", right: true }, { label: "Entries", right: true }], rows: weekly.map((x) => [fmtDateY(x.weekStart), (x.minutes / 60).toFixed(1), x.entries]) }}>
                     <div style={chartColors(project.tint)}>

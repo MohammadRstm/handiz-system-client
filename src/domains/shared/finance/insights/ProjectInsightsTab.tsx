@@ -14,6 +14,7 @@ import type { Project } from "../../projects/projectsApi";
 import { BasisNote, StandingBadge } from "./InsightParts";
 import WhatIfPanel from "./WhatIfPanel";
 import { BRIDGE_STEPS, percentText, useProjectInsight, type DepartmentInsight, type ProjectInsight } from "./insightsApi";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 /**
  * A project's Insights tab, for whoever sees the money: what was agreed against everything it cost and where that
@@ -97,7 +98,7 @@ function Profitability({ insight: x }: { insight: ProjectInsight }) {
 function Departments({ departments }: { departments: DepartmentInsight[] }) {
     const planned = departments.some((d) => d.plannedMinutes != null);
     return (
-        <div className="panel mt" role="region" aria-label="Departments">
+        <div className="panel mt" role="region" aria-label="Departments" {...spotProps("project_insight_departments")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">Departments</div>

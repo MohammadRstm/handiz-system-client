@@ -979,3 +979,30 @@ describe("agreeing a BOQ", () => {
         expect(await within(confirm).findByText("Another client BOQ is already agreed on this site. Withdraw its agreement first to agree this one.")).toBeInTheDocument();
     });
 });
+
+describe("windows Proton opens through the link", () => {
+    it("opens the window that starts a client BOQ, a draft or a VO, and makes nothing until the person does", async () => {
+        const created: unknown[] = [];
+        const make = http.post("/api/projects/:id/boqs", async ({ request }) => { created.push(await request.json()); return HttpResponse.json(boqs.draftB); });
+        for (const [flag, name] of [["new-client", "New client BOQ"], ["new-draft", "New draft"], ["new-vo", "New VO"]]) {
+            const view = renderApp(`${boqsTab}&boq=${flag}`, karim, make, ...siteHandlers);
+            expect(await screen.findByRole("dialog", { name })).toBeInTheDocument();
+            view.unmount();
+        }
+        expect(created).toEqual([]);
+    });
+
+    it("opens no window to start a kind the person may not start", async () => {
+        renderApp(`${boqsTab}&boq=new-client`, author, ...siteHandlers);
+        await panel();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("opens a BOQ's send window beside its editor, and sends nothing", async () => {
+        const sent: unknown[] = [];
+        renderApp(`${path}?boq=31&boqsend=1`, karim, http.post("/api/boqs/:id/email", async ({ request }) => { sent.push(await request.json()); return HttpResponse.json({}); }), ...siteHandlers);
+        await screen.findByRole("dialog", { name: "BQ-2026-001" });
+        expect(await screen.findAllByRole("dialog")).toHaveLength(2);
+        expect(sent).toEqual([]);
+    });
+});

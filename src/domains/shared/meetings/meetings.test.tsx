@@ -262,7 +262,7 @@ describe("The calendar", () => {
     describe("with Proton", () => {
         type Commitment = Schemas["ProtonCommitmentResponse"];
         type Change = Schemas["ProtonCalendarChangeResponse"];
-        const fitOut = { type: "project" as const, id: 1, name: "Haddad Holdings HQ fit-out", domain: "design" };
+        const fitOut = { type: "project" as const, id: 1, name: "Haddad Holdings HQ fit-out", domain: "design", parentId: null };
         const commitment = (fields: Partial<Commitment> & Pick<Commitment, "id" | "kind" | "text" | "dueAt">): Commitment => ({
             overdue: false, status: "open", createdAt: "2026-09-20T07:00:00Z", project: null, client: null, person: null, ...fields,
         });

@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cx } from "@/shared/utils/cx";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 type PanelProps = {
     title?: ReactNode;
@@ -14,13 +15,15 @@ type PanelProps = {
     bodyStyle?: CSSProperties;
     style?: CSSProperties;
     id?: string;
+    /** The part of the page Proton names to scroll to this card. */
+    spot?: ProtonSpot;
     children?: ReactNode;
 };
 
 /** A card with a head (title, sub-line, tools), a body and an optional foot: the prototype's .panel. */
-export default function Panel({ title, sub, tools, foot, flush, className, bodyClassName, bodyStyle, style, id, children }: PanelProps) {
+export default function Panel({ title, sub, tools, foot, flush, className, bodyClassName, bodyStyle, style, id, spot, children }: PanelProps) {
     return (
-        <div className={cx("panel", className)} style={style} id={id}>
+        <div className={cx("panel", className)} style={style} id={id} {...spotProps(spot)}>
             {(title || tools) && (
                 <div className="panel-head">
                     <div className="grow" style={{ minWidth: 0 }}>

@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http as api } from "@/api/http";
 import { P } from "@/app/permissions/codes";
 import { projectHandlers } from "@/test/fixtures";
-import { work, workHandlers } from "@/test/fixtures/work";
+import { projectWorkHandlers } from "@/test/fixtures/project";
+import { madeUpHandler, work, workHandlers } from "@/test/fixtures/work";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { server } from "@/test/server";
@@ -76,8 +77,8 @@ describe("the Design employee home", () => {
 
     it("lists the days they were short this month, goes back a month, and opens Log work on a day", async () => {
         renderApp("/design/log-hours", sarah, ...workHandlers);
-        const panel = (await screen.findByText("Days you were short")).closest(".panel") as HTMLElement;
-        expect(await within(panel).findByText("2 days · 9h 00m missing so far, up to yesterday")).toBeInTheDocument();
+        const panel = (await screen.findByText("Missing hours")).closest(".panel") as HTMLElement;
+        expect(await within(panel).findByText("2 days still short · 9h 00m missing · up to yesterday")).toBeInTheDocument();
         expect(within(panel).getByText("Nothing logged of 7h 00m")).toBeInTheDocument();
         expect(within(panel).getByRole("button", { name: "Next month" })).toBeDisabled();
 
@@ -85,8 +86,29 @@ describe("the Design employee home", () => {
         expect(await within(panel).findByText("Every working day of August 2026 had its hours.")).toBeInTheDocument();
         await userEvent.click(within(panel).getByRole("button", { name: "Next month" }));
 
-        await userEvent.click(await within(panel).findByRole("button", { name: /^Mon, Sep 21: 5h 00m of 7h 00m logged, 2h 00m short/ }));
+        await userEvent.click(await within(panel).findByRole("button", { name: /^Mon, Sep 21: 5h 00m of 7h 00m logged, 2h 00m still missing\. Open its logs/ }));
         expect(await logWindow()).toBeInTheDocument();
+    });
+
+    it("shows days made up by overtime as made up, and opens the work that did it", async () => {
+        renderApp("/design/log-hours", sarah, madeUpHandler, ...workHandlers, ...projectWorkHandlers);
+        const panel = (await screen.findByText("Missing hours")).closest(".panel") as HTMLElement;
+        // only what is still missing counts as short
+        expect(await within(panel).findByText("1 day still short · 5h 00m missing · 2 days made up · up to yesterday")).toBeInTheDocument();
+        expect(within(panel).getByText("Made up 7h 00m")).toBeInTheDocument();
+        expect(within(panel).getAllByText(/^Missing \d/)).toHaveLength(1);
+
+        // two entries made Friday up: a list first, then the entry, and back to the list
+        await userEvent.click(within(panel).getByRole("button", { name: /^Fri, Sep 18: .* 7h 00m made up\. Open the work that made it up/ }));
+        const list = await screen.findByRole("dialog", { name: "What made up Fri, Sep 18" });
+        expect(within(list).getAllByText(/^Extra drawings/)).toHaveLength(2);
+        await userEvent.click(within(list).getByText("Extra drawings 91"));
+        await userEvent.click(within(await screen.findByRole("dialog", { name: "Work entry" })).getAllByRole("button", { name: "Close" }).at(-1)!);
+        await userEvent.click(within(await screen.findByRole("dialog", { name: "What made up Fri, Sep 18" })).getAllByRole("button", { name: "Close" }).at(-1)!);
+
+        // one entry made Monday up: it opens straight away
+        await userEvent.click(within(panel).getByRole("button", { name: /^Mon, Sep 21: / }));
+        expect(await screen.findByRole("dialog", { name: "Work entry" })).toBeInTheDocument();
     });
 
     it("offers New project to an employee given project:create, and opens it on the Projects page", async () => {

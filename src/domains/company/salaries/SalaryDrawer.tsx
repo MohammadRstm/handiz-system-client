@@ -28,9 +28,9 @@ import { useSalary, type SalaryDetail, type SalaryRow } from "./salariesApi";
 import { loadFailed } from "@/api/queryState";
 
 /** A person's drawer opened by link (?person={id}): their row comes with their month, wherever they are in the list. */
-export function LinkedSalaryDrawer({ userId, month, multiplier, onClose }: Omit<SalaryDrawerProps, "row"> & { userId: number }) {
+export function LinkedSalaryDrawer({ userId, month, multiplier, onClose, giveAdvance }: Omit<SalaryDrawerProps, "row"> & { userId: number; giveAdvance?: boolean }) {
     const row = useSalary(userId, month).data?.salary;
-    return row ? <SalaryDrawer row={row} month={month} multiplier={multiplier} onClose={onClose} /> : null;
+    return row ? <SalaryDrawer row={row} month={month} multiplier={multiplier} onClose={onClose} giveAdvance={giveAdvance} /> : null;
 }
 
 const cash = (v: number, cur: string, cents = false) => money.exact(v, cur, cents ? { cents: true } : undefined);
@@ -41,10 +41,12 @@ type SalaryDrawerProps = {
     /** The overtime rate in force, as the list gives it. */
     multiplier: number;
     onClose: () => void;
+    /** Opens the give-an-advance window at once (?give=1, from Proton), where the person may be given one. */
+    giveAdvance?: boolean;
 };
 
 /** How one person's month adds up (the prototype's SalaryDetail): hours owed, excuses, pay and overtime. */
-export default function SalaryDrawer({ row, month, multiplier, onClose }: SalaryDrawerProps) {
+export default function SalaryDrawer({ row, month, multiplier, onClose, giveAdvance }: SalaryDrawerProps) {
     const navigate = useNavigate();
     const permissions = usePermissions();
     const detail = useSalary(row.userId, month);
@@ -54,7 +56,7 @@ export default function SalaryDrawer({ row, month, multiplier, onClose }: Salary
     const domain = row.domain as Domain | null;
     const profile = domain && canOpen(permissions, domain, `people/${row.userId}`) ? `/${domain}/people/${row.userId}` : null;
     const me = useCurrentUser();
-    const [giving, setGiving] = useState(false);
+    const [giving, setGiving] = useState(!!giveAdvance && permissions.has(P.SALARY_ADVANCE_MANAGE) && me.id !== row.userId);
     // the API refuses an advance on one's own salary, so the button is left out of one's own row
     const canGive = permissions.has(P.SALARY_ADVANCE_MANAGE) && me.id !== row.userId;
     const advancesLink = (id?: number) => { onClose(); navigate(id == null ? "/company/salaries?view=advances" : `/company/salaries?view=advances&advance=${id}`); };

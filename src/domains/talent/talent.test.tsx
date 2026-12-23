@@ -181,6 +181,23 @@ describe("an applicant's window", () => {
         expect(within(window).queryByRole("switch", { name: "Tell them by email" })).toBeNull();
     });
 
+    it("opens an application, or only its CV, from a link, and changes nothing by it", async () => {
+        const live = liveTalent();
+        renderApp("/talent/applicants?application=1", rami, ...live.handlers);
+        const window = await screen.findByRole("dialog", { name: /Nour Haddad/ });
+        expect(await within(window).findByTitle("Nour Haddad's CV")).toBeInTheDocument();
+        expect(within(window).getByRole("button", { name: "Save" })).toBeDisabled();
+        expect(live.box.statuses).toEqual([]);
+    });
+
+    it("shows only the CV when the link asks for it", async () => {
+        const live = liveTalent();
+        renderApp("/talent/applicants?application=1&cv=1", rami, ...live.handlers);
+        const window = await screen.findByRole("dialog", { name: "Nour Haddad's CV" });
+        expect(await within(window).findByTitle("Nour Haddad's CV")).toBeInTheDocument();
+        expect(within(window).queryByRole("button", { name: "Save" })).toBeNull();
+    });
+
     it("moves someone on without telling them unless asked", async () => {
         const live = liveTalent();
         renderApp("/talent/jobs/1", rami, ...live.handlers);

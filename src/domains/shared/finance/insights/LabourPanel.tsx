@@ -15,6 +15,7 @@ import { money } from "@/shared/format/money";
 import { fmtH, fmtMonthY, MONTHS } from "@/shared/format/time";
 import { BasisNote, ProjectLink } from "./InsightParts";
 import { TREND_MONTHS, useDomainLabour, type LabourInsight, type TrendMonths } from "./domainInsightsApi";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 type Tile = { icon: string | null; tint: string | null };
 
@@ -34,7 +35,7 @@ export default function LabourPanel({ domain, tiles }: { domain: Domain; tiles?:
     const l = labour.data;
     const worked = (l?.total.minutes ?? 0) > 0;
     return (
-        <div className="mt" role="region" aria-label="Labour">
+        <div className="mt" role="region" aria-label="Labour" {...spotProps("financials_labour")}>
             <Figure title={<>Labour<HelpHint article="labour-insights" label="labour">What the hours logged on Design projects cost, at each person's rate on the day, paid breaks included. Hours logged outside the agreed scope are shown apart. No figure here is about one person.</HelpHint></>}
                 sub={`What the hours logged on Design projects cost over the last ${months} months, in USD at the rate of each day. This month runs to today.`}
                 tools={<Segmented aria-label="Months of labour shown" value={String(months)} onChange={(v) => setMonths(Number(v) as TrendMonths)}

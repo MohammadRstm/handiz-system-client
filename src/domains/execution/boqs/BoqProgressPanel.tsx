@@ -24,6 +24,7 @@ import {
     executedQuantityError, PROGRESS_MAX_LINES, PROGRESS_NOTE_MAX, quantityOf, quantityText, useBoqProgress, useRecordBoqProgress,
     type BoqProgress, type BoqProgressLine,
 } from "./boqProgressApi";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 const cents = (n: number) => money.exact(n, "USD", { cents: true });
 /** How many of the latest records the panel lists. */
@@ -56,7 +57,7 @@ export default function BoqProgressPanel({ project }: { project: Project }) {
     const recordable = data?.lines.filter((l) => l.takesProgress) ?? [];
 
     return (
-        <section className="panel mt" aria-label="Progress by value">
+        <section className="panel mt" aria-label="Progress by value" {...spotProps("site_boq_progress")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">Progress by value</div>

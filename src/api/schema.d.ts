@@ -25951,6 +25951,20 @@ export interface components {
              */
             startMinute: null | number;
         };
+        MadeUpByResponse: {
+            description: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: int32 */
+            minutes: number;
+            projectIcon: null | string;
+            projectTint: null | string;
+            projectTitle: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: int64 */
+            workEntryId: number;
+        };
         MaterialRowFill: {
             note: null | string;
             /** Format: double */
@@ -26066,6 +26080,18 @@ export interface components {
             notReceived: components["schemas"]["ReceiptPersonResponse"][];
             seen: components["schemas"]["ReceiptPersonResponse"][];
             summary: components["schemas"]["MessageReceiptResponse"];
+        };
+        OvertimeBalanceResponse: {
+            allTime: components["schemas"]["OvertimeFiguresResponse"];
+            thisMonth: components["schemas"]["OvertimeFiguresResponse"];
+        };
+        OvertimeFiguresResponse: {
+            /** Format: int32 */
+            loggedMinutes: number;
+            /** Format: int32 */
+            madeUpMinutes: number;
+            /** Format: int32 */
+            realMinutes: number;
         };
         PipelineAgreedResponse: {
             /** Format: int32 */
@@ -26223,6 +26249,8 @@ export interface components {
             commitments: components["schemas"]["ProtonCommitmentResponse"][];
             scheduled: components["schemas"]["ProtonCalendarChangeResponse"][];
         };
+        /** @enum {unknown} */
+        ProtonOpenOption: "overtime" | "round_off" | "overdue" | null;
         ReceiptPersonResponse: {
             /** Format: date-time */
             at?: null | string;
@@ -26574,7 +26602,14 @@ export interface components {
             /** Format: date */
             date: string;
             /** Format: int32 */
+            excusedMinutes: number;
+            /** Format: int32 */
             expectedMinutes: number;
+            madeUpBy: components["schemas"]["MadeUpByResponse"][];
+            /** Format: int32 */
+            madeUpMinutes: number;
+            /** Format: int32 */
+            missingMinutes: number;
             /** Format: int32 */
             shortMinutes: number;
             /** Format: int32 */
@@ -26584,6 +26619,12 @@ export interface components {
             applies: boolean;
             days: components["schemas"]["MyShortDayResponse"][];
             inProgress: boolean;
+            /** Format: int32 */
+            madeUpDays: number;
+            /** Format: int32 */
+            missingDays: number;
+            /** Format: int32 */
+            missingMinutes: number;
             /** Format: date */
             month: string;
         };
@@ -28646,6 +28687,7 @@ export interface components {
             /** @default false */
             atOnce: boolean;
             message: string;
+            opens?: null | components["schemas"]["ProtonUiCommand"];
             status: components["schemas"]["ProtonActionStatus"];
         };
         ProtonDomainUsageResponse: {
@@ -28656,7 +28698,7 @@ export interface components {
             questions: number;
         };
         /** @enum {unknown} */
-        ProtonPageTab: "overview" | "projects" | "clients" | "billing" | "costs" | "insights" | "utilization" | "people" | "money" | "entries" | "monthly" | "annual" | "content" | "audience" | "publishing" | "campaigns" | "paid" | "transactions" | null;
+        ProtonPageTab: "overview" | "projects" | "clients" | "billing" | "costs" | "insights" | "utilization" | "people" | "money" | "entries" | "monthly" | "annual" | "content" | "audience" | "publishing" | "campaigns" | "paid" | "transactions" | "advances" | null;
         /** @enum {unknown} */
         ProtonForm: "client" | "meeting" | "new_project" | "edit_project" | "report_bug" | "invite" | "message" | "log_work" | "requirement" | "work_entry_comment" | "report_options" | "team" | "profile" | "file_rename" | "file_comment" | "portal_intro" | "portal_message" | "website_project" | "website_service" | "website_location" | "website_social_link" | "company_details" | "company_expense" | "materials" | "invoice" | "payment" | "project_expense" | "labour_week" | "schedule" | "hour_excuse";
         ProtonFormFill: {
@@ -28767,7 +28809,8 @@ export interface components {
         ProtonOfferResponse: {
             offer: null | components["schemas"]["ProtonOfferItem"];
         };
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "handed_out" | "proton_changes" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | null;
+        /** @enum {unknown} */
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "handed_out" | "proton_changes" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | "social_staff" | "social_settings" | "log_hours" | "requirements" | "boq_sites" | "proton_follow_ups" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
@@ -28814,6 +28857,7 @@ export interface components {
             reach: null | string;
             /** Format: date-time */
             runAt?: null | string;
+            staysPut?: boolean;
             title: string;
         };
         /** @enum {unknown} */
@@ -28831,10 +28875,12 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+            /** Format: int64 */
+            parentId: null | number;
             type: components["schemas"]["ProtonRefType"];
         };
         /** @enum {unknown} */
-        ProtonRefType: "project" | "client" | "person" | "team" | "website_project";
+        ProtonRefType: "project" | "client" | "person" | "team" | "website_project" | "social_post" | "social_campaign" | "social_ad" | "social_lead" | "social_enquiry" | "social_library_item" | "website_service" | "website_location" | "website_social_link" | "talent_job" | "talent_application" | "lead_search_lead" | "lead_search_run" | "lead_search_objective" | "work_entry" | "requirement" | "meeting" | "design_vo" | "boq" | "invoice" | "payment" | "blocked_change" | "company_expense" | "company_one_off_expense" | "time_off_request" | "holiday" | "schedule";
         ProtonReplyResponse: {
             blocks: components["schemas"]["ProtonBlock"][];
             choices: components["schemas"]["ProtonChoice"][];
@@ -28859,6 +28905,12 @@ export interface components {
         ProtonReplySuggestion: {
             text: null | string;
             unavailable: null | string;
+        };
+        ProtonRow: {
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["ProtonRefType"];
+            opens: components["schemas"]["ProtonUiCommand"];
         };
         ProtonScheduledChangeResponse: {
             changes: components["schemas"]["ProtonChange"][];
@@ -28886,6 +28938,8 @@ export interface components {
             period: null | string;
             scope: null | string;
         };
+        /** @enum {unknown} */
+        ProtonSpot: "clients_figures" | "clients_charts" | "clients_list" | "projects_totals" | "projects_list" | "project_profit" | "project_departments" | "project_budget" | "project_breakdown" | "project_invoices" | "project_payments_received" | "project_vos" | "project_insight_departments" | "project_what_if" | "project_recent_work" | "project_work_charts" | "project_cost_charts" | "project_contributors" | "project_requirements" | "project_timeline_calendar" | "project_meetings" | "site_money" | "site_budget" | "site_invoices" | "site_payments_received" | "site_spending" | "site_account_labels" | "site_boq_progress" | "site_supervision_taken" | "site_labour_weeks" | "site_staff" | "site_daily_logs" | "financials_figures" | "financials_trend" | "financials_project_profit" | "financials_cost_composition" | "financials_projects_table" | "financials_clients_ledger" | "financials_billing_trend" | "financials_who_owes" | "financials_invoices" | "financials_payments" | "financials_cost_charts" | "financials_biggest_costs" | "financials_risks" | "financials_spending" | "financials_unusual_spending" | "financials_labour" | "company_keeps" | "company_across" | "company_design" | "company_execution" | "posts_list" | "campaigns_list" | "campaign_brief" | "campaign_posts" | "dashboard_hours" | "dashboard_needs_attention" | "dashboard_time_by_project" | "dashboard_projects_by_status" | "dashboard_revenue_cost" | "dashboard_profit_by_project" | "dashboard_invoiced_collected" | "dashboard_money_owed" | "dashboard_top_clients" | "client_profit" | "client_billing" | "client_projects" | "client_work_per_month" | "client_people" | "people_charts" | "people_list" | "person_overtime" | "person_hours_balance" | "person_cost" | "person_activity" | "person_hours_charts" | "person_recent_work" | "person_projects" | "person_site_activity" | "person_site_projects" | "person_daily_logs" | "profile_hours_balance" | "profile_activity" | "profile_charts" | "profile_recent_work" | "profile_projects" | "meetings_upcoming" | "meetings_earlier" | "activity_feed" | "activity_today" | "activity_online" | "reports_hours_per_week" | "reports_breakdown" | "reports_completed" | "reports_utilization_departments" | "reports_utilization_people" | "reports_money_charts" | "reports_profit_and_labour" | "workload_people" | "handed_out_late" | "handed_out_due_soon" | "handed_out_open" | "handed_out_done" | "my_work_activity" | "my_work_entries" | "log_hours_short_days" | "log_hours_requirements" | "pocket_contributions" | "pocket_requests" | "daily_log_logs" | "expenses_charts" | "expenses_recurring" | "expenses_one_off" | "salaries_employees" | "salaries_advances_waiting" | "salaries_advances_repaying" | "salaries_advances_closed" | "project_pay_projects" | "proton_budget_by_person" | "proton_budget_by_day" | "proton_budget_by_tool" | "proton_budget_conversations" | "proton_budget_changes" | "proton_budget_top_up" | "higgsfield_making" | "higgsfield_by_person" | "higgsfield_plan_runs" | "higgsfield_months" | "higgsfield_caps" | "website_strip" | "website_traffic" | "website_live_visitors" | "website_sources" | "website_top_pages" | "website_regions" | "website_audience" | "website_key_actions" | "website_social_links" | "website_favicon" | "website_picture_check" | "social_platform_data" | "social_findings" | "social_best_and_weakest" | "social_post_results" | "social_discovery" | "social_consistency" | "social_campaign_posts" | "social_outcomes" | "social_ad_goals" | "social_ad_campaigns" | "social_ad_splits" | "social_boosted_posts" | "ads_worth_boosting" | "ads_campaigns" | "ads_caps" | "post_preview" | "post_checks" | "post_outcome" | "post_figures" | "post_boosts" | "searches_list" | "setup_objectives" | "lead_deeper_look" | "lead_details" | "lead_note" | "jobs_list" | "job_applicants" | "job_careers_page" | null;
         ProtonStoredCardResponse: {
             card: components["schemas"]["ProtonPendingAction"];
             message: null | string;
@@ -28906,7 +28960,7 @@ export interface components {
             text: string;
         };
         /** @enum {unknown} */
-        ProtonSurface: "new_project" | "new_client" | "invite_person" | "edit_project" | "edit_client" | "project_report" | "project_payment_terms" | "add_project_expense" | "site_pricing" | "new_invoice" | "record_payment" | "new_meeting" | "add_company_expense" | "message_person" | "message_team" | "log_work" | "report_bug" | "settings_section" | "company_overview_tab" | "new_website_project" | "edit_website_project" | "file_comments" | "portal_discussion" | "portal_preview" | "invite_website_staff" | "view_project_file" | "view_boq" | "to_pocket" | "ask_pocket" | "project_departments" | "holidays" | "project_progress" | "payment_history" | "project_client" | "blocked_change" | "project_about" | "view_invoice" | "send_invoice" | "auto_invoice" | "view_receipt" | "message_group" | "announcements" | "new_social_post" | "project_budget" | "budget_history" | "new_design_vo" | "send_design_vo" | "supervision_taken" | "my_access" | null;
+        ProtonSurface: "new_project" | "new_client" | "invite_person" | "edit_project" | "edit_client" | "project_report" | "project_payment_terms" | "add_project_expense" | "site_pricing" | "new_invoice" | "record_payment" | "new_meeting" | "add_company_expense" | "message_person" | "message_team" | "log_work" | "report_bug" | "settings_section" | "company_overview_tab" | "new_website_project" | "edit_website_project" | "file_comments" | "portal_discussion" | "portal_preview" | "invite_website_staff" | "view_project_file" | "view_boq" | "to_pocket" | "ask_pocket" | "project_departments" | "holidays" | "project_progress" | "payment_history" | "project_client" | "blocked_change" | "project_about" | "view_invoice" | "send_invoice" | "auto_invoice" | "view_receipt" | "message_group" | "announcements" | "new_social_post" | "project_budget" | "budget_history" | "new_design_vo" | "send_design_vo" | "supervision_taken" | "my_access" | "edit_my_profile" | "new_chat_group" | "all_chat_groups" | "manage_chat_group" | "rename_project_file" | "request_time_off" | "department_shares" | "departments_history" | "plan_hours" | "department_cost" | "project_contributor" | "boa_entry" | "new_site_expense" | "labour_week" | "site_staff" | "new_boq_draft" | "new_client_boq" | "new_site_vo" | "send_boq" | "edit_invoice" | "add_support_staff" | "record_staff_time_off" | "give_salary_advance" | "add_company_one_off_expense" | "new_website_service" | "new_website_location" | "new_website_social_link" | "new_social_campaign" | "edit_social_campaign" | "plan_social_posts" | "boost_social_post" | "social_ad_caps" | "social_tagged_links" | "social_consent_letter" | "bring_website_pictures" | "add_project_pictures" | "make_social_media" | "invite_social_staff" | "new_talent_job" | "edit_talent_job" | "talent_cv" | "add_talent_applicant" | "invite_talent_staff" | "start_lead_search" | "lead_deeper_look" | "edit_lead_profile" | "new_lead_search_objective" | null;
         ProtonTableBlock: {
             columns: components["schemas"]["ProtonColumn"][];
             rows: components["schemas"]["ProtonDataRow"][];
@@ -28949,14 +29003,20 @@ export interface components {
             id: null | number;
             /** Format: int64 */
             itemId: null | number;
+            kind: null | components["schemas"]["ProtonRefType"];
             label: string;
             /** Format: int32 */
             month: null | number;
+            option: null | components["schemas"]["ProtonOpenOption"];
             page: null | components["schemas"]["ProtonPage"];
+            /** Format: int64 */
+            parentId: null | number;
             part: null | components["schemas"]["ProtonProjectPart"];
+            row: null | components["schemas"]["ProtonRow"];
             section: null | components["schemas"]["ProtonProjectSection"];
             settingsSection: null | components["schemas"]["ProtonSettingsSection"];
             sounds: null | boolean;
+            spot: null | components["schemas"]["ProtonSpot"];
             surface: null | components["schemas"]["ProtonSurface"];
             tab: null | components["schemas"]["ProtonPageTab"];
             theme: null | components["schemas"]["ProtonTheme"];
@@ -28965,7 +29025,7 @@ export interface components {
             year: null | number;
         };
         /** @enum {unknown} */
-        ProtonUiCommandType: "open_project" | "open_client" | "open_person" | "open_page" | "open_surface" | "fill_form" | "set_preference" | "refresh";
+        ProtonUiCommandType: "open_project" | "open_client" | "open_person" | "open_page" | "open_surface" | "fill_form" | "set_preference" | "refresh" | "open_record" | "show_spot";
         /** @enum {unknown} */
         ProtonUnit: "hours" | "usd" | "count" | "percent" | "days";
         ProtonUsageResponse: {
@@ -29529,6 +29589,8 @@ export interface components {
             /** Format: int32 */
             excusedMinutes: number;
             /** Format: int32 */
+            expectedFullMonthMinutes: null | number;
+            /** Format: int32 */
             expectedMinutes: null | number;
             flagged: boolean;
             /** Format: double */
@@ -29577,6 +29639,8 @@ export interface components {
             workingDaysPaid: number;
         };
         SalarySummaryResponse: {
+            /** Format: int32 */
+            expectedFullMonthMinutes: null | number;
             /** Format: int32 */
             expectedMinutes: null | number;
             /** Format: int32 */
@@ -33091,6 +33155,7 @@ export interface components {
             lastWeekMinutes: number;
             /** Format: int32 */
             longestStreakLastYear: number;
+            overtime: null | components["schemas"]["OvertimeBalanceResponse"];
             person: components["schemas"]["WorkEntryPersonResponse"];
             /** Format: int32 */
             projectCount: number;

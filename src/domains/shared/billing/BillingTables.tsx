@@ -8,6 +8,7 @@ import { InvoiceStatusPill } from "./BillingBits";
 import PaymentActions from "./PaymentActions";
 import { invoiceStateOf } from "./invoiceStatus";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps } from "@/shared/utils/protonSpot";
 
 export type Tile = { icon: string | null; tint: string | null; photo?: number | null };
 
@@ -38,7 +39,7 @@ export function InvoiceTable({ invoices, showProject, showClient, tiles, onOpen 
                         const voided = inv.status === "void";
                         const paid = inv.paid ?? 0, balance = inv.balance ?? 0;
                         return (
-                            <tr key={inv.id} className={cx("click", voided && "voided")} {...clickable(() => onOpen(inv))}>
+                            <tr key={inv.id} className={cx("click", voided && "voided")} {...clickable(() => onOpen(inv))} {...rowProps("invoice", inv.id)}>
                                 <td className="mono nowrap" style={{ fontWeight: 600 }}>{inv.number ?? "Draft"}</td>
                                 {showProject && (
                                     <td><div className="pname"><ProjectTile icon={tiles?.get(inv.project.id)?.icon} tint={tiles?.get(inv.project.id)?.tint} photo={tiles?.get(inv.project.id)?.photo} size="sm" /><div style={{ minWidth: 0 }}><div className="trunc">{inv.project.title}</div>{inv.project.code && <div className="muted mono" style={{ fontSize: 11 }}>{inv.project.code}</div>}</div></div></td>
@@ -89,7 +90,7 @@ export function PaymentTable({ payments, showProject, tiles, onOpen, actions }: 
                     {payments.map((p) => {
                         const open = p.invoiceId != null && onOpen ? () => onOpen(p.invoiceId!) : undefined;
                         return (
-                            <tr key={p.id} className={cx(p.voidedAt && "voided", open && "click")} {...clickable(open)}>
+                            <tr key={p.id} className={cx(p.voidedAt && "voided", open && "click")} {...clickable(open)} {...rowProps("payment", p.id)}>
                                 <td className="nowrap">{fmtDateY(p.receivedOn)}</td>
                                 {showProject && (
                                     <td><div className="pname"><ProjectTile icon={tiles?.get(p.project.id)?.icon} tint={tiles?.get(p.project.id)?.tint} photo={tiles?.get(p.project.id)?.photo} size="sm" /><div style={{ minWidth: 0 }}><div className="trunc">{p.project.title}</div>{p.project.code && <div className="muted mono" style={{ fontSize: 11 }}>{p.project.code}</div>}</div></div></td>

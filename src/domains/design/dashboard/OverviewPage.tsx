@@ -219,16 +219,16 @@ function OverviewPage({ domain, tabs }: { domain: Domain; tabs: ReactNode }) {
 
             <Board id={`overview-${domain}`} editing={editing} onDone={() => setEditing(false)} cards={[
                 { key: "figures", label: "Key figures", span: 12, node: keyFigures },
-                design && { key: "hours", label: "Hours logged per week", span: 7, node: <HoursCard overview={o} label={range.label} prevLabel={range.prevLabel} /> },
-                design && { key: "followups", label: "Needs attention & deadlines", span: 5, node: <FollowupsCard items={items} deadlines={deadlines.data} loading={!o}
+                design && { key: "hours", spot: "dashboard_hours", label: "Hours logged per week", span: 7, node: <HoursCard overview={o} label={range.label} prevLabel={range.prevLabel} /> },
+                design && { key: "followups", spot: "dashboard_needs_attention", label: "Needs attention & deadlines", span: 5, node: <FollowupsCard items={items} deadlines={deadlines.data} loading={!o}
                     deadlinesFailed={loadFailed(deadlines) ? { error: deadlines.error, retry: () => void deadlines.refetch() } : null} /> },
-                design && { key: "time", label: "Where the time went", span: 7, node: <TimeCard overview={o} label={range.label} projects={projects} /> },
-                { key: "status", label: "Projects by status", span: design ? 5 : 12, node: <StatusCard overview={o} dashboard={d} execution={!design} /> },
-                seesMoney && { key: "revcost", label: "Revenue against cost", span: 7, node: <RevenueCostCard months={monthly.data} error={loadFailed(monthly) ? monthly.error : null} retry={() => monthly.refetch()} /> },
-                seesMoney && { key: "profit", label: "Profit by project", span: 5, node: orFailed(finProjects, "the projects' profit", <ProfitCard finance={finProjects.data} projects={projects} />) },
-                seesMoney && { key: "invoiced", label: "Invoiced against collected", span: 7, node: orFailed(billing, "the billing", <InvoicedCard billing={billing.data} />) },
-                seesMoney && { key: "owed", label: "Money owed to us", span: 5, node: orFailed(billing, "what is owed", <OwedCard billing={billing.data} />) },
-                seesMoney && { key: "clients", label: "Top clients", span: 12, node: orFailed(finClients, "the clients", <TopClientsCard clients={finClients.data} />) },
+                design && { key: "time", spot: "dashboard_time_by_project", label: "Where the time went", span: 7, node: <TimeCard overview={o} label={range.label} projects={projects} /> },
+                { key: "status", spot: "dashboard_projects_by_status", label: "Projects by status", span: design ? 5 : 12, node: <StatusCard overview={o} dashboard={d} execution={!design} /> },
+                seesMoney && { key: "revcost", spot: "dashboard_revenue_cost", label: "Revenue against cost", span: 7, node: <RevenueCostCard months={monthly.data} error={loadFailed(monthly) ? monthly.error : null} retry={() => monthly.refetch()} /> },
+                seesMoney && { key: "profit", spot: "dashboard_profit_by_project", label: "Profit by project", span: 5, node: orFailed(finProjects, "the projects' profit", <ProfitCard finance={finProjects.data} projects={projects} />) },
+                seesMoney && { key: "invoiced", spot: "dashboard_invoiced_collected", label: "Invoiced against collected", span: 7, node: orFailed(billing, "the billing", <InvoicedCard billing={billing.data} />) },
+                seesMoney && { key: "owed", spot: "dashboard_money_owed", label: "Money owed to us", span: 5, node: orFailed(billing, "what is owed", <OwedCard billing={billing.data} />) },
+                seesMoney && { key: "clients", spot: "dashboard_top_clients", label: "Top clients", span: 12, node: orFailed(finClients, "the clients", <TopClientsCard clients={finClients.data} />) },
             ]} />
         </div>
     );

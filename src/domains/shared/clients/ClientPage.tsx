@@ -28,6 +28,7 @@ import { PAYMENT_METHODS, plural } from "@/shared/format/labels";
 import { fmtDate, fmtDateY, fmtH, fmtMonthY, MONTHS, partsOf } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 import { BillingMeter, InvoiceLine } from "../billing/BillingBits";
 import BillingModalHost from "../billing/BillingModalHost";
 import { useBillingLinks } from "../billing/billingLinks";
@@ -200,7 +201,7 @@ function ClientView({ client }: { client: Client }) {
             ) : (
                 <>
                     {m ? (
-                        <div className="panel mt">
+                        <div className="panel mt" {...spotProps("client_profit")}>
                             <div className="money-band">
                                 <div>
                                     <div className="money-head">
@@ -239,7 +240,7 @@ function ClientView({ client }: { client: Client }) {
                     )}
 
                     {m && (
-                        <div className="panel mt bill-panel">
+                        <div className="panel mt bill-panel" {...spotProps("client_billing")}>
                             <div className="money-band">
                                 <div>
                                     <div className="money-head">
@@ -287,16 +288,16 @@ function ClientView({ client }: { client: Client }) {
                     )}
 
                     <div className="grid g-8-4 mt">
-                        <ClientProjects client={client} projects={projects.data?.items} loading={projects.isPending} error={projects.error} onRetry={() => projects.refetch()} />
+                        <ClientProjects spot="client_projects" client={client} projects={projects.data?.items} loading={projects.isPending} error={projects.error} onRetry={() => projects.refetch()} />
                         <div className="stack">
                             {w && (
-                                <Figure title="Work per month" sub="Hours logged for this client.">
+                                <Figure spot="client_work_per_month" title="Work per month" sub="Hours logged for this client.">
                                     <Columns height={160} labelEvery={2} format={(v) => `${Math.round(v)}h`}
                                         data={w.monthly.map((x) => ({ label: MONTHS[partsOf(`${x.month.slice(0, 7)}-01`).month], tip: fmtMonthY(x.month), value: x.minutes / 60 }))} />
                                 </Figure>
                             )}
                             {w && (
-                                <Panel title="Who worked for them" sub="Hours across this client's projects." bodyStyle={{ paddingTop: 4 }}>
+                                <Panel spot="client_people" title="Who worked for them" sub="Hours across this client's projects." bodyStyle={{ paddingTop: 4 }}>
                                     <RankBars format={fmtH} unit="Hours"
                                         onClick={permissions.has(P.EMPLOYEE_VIEW) ? (it) => navigate(`/${domain}/people/${it.id}`) : undefined}
                                         items={w.people.slice(0, 8).map((p) => ({
@@ -347,9 +348,9 @@ function ClientView({ client }: { client: Client }) {
 }
 
 /** The client's projects: with money for money viewers, otherwise from the project list. */
-type ClientProjectsProps = { client: Client; projects?: ProjectSummary[]; loading: boolean; error: unknown; onRetry: () => void };
+type ClientProjectsProps = { spot?: ProtonSpot; client: Client; projects?: ProjectSummary[]; loading: boolean; error: unknown; onRetry: () => void };
 
-function ClientProjects({ client, projects, loading, error, onRetry }: ClientProjectsProps) {
+function ClientProjects({ spot, client, projects, loading, error, onRetry }: ClientProjectsProps) {
     const domain = useDomain();
     const navigate = useNavigate();
     const open = (id: number) => navigate(`/${domain}/projects/${id}`);
@@ -383,8 +384,8 @@ function ClientProjects({ client, projects, loading, error, onRetry }: ClientPro
             { key: "started", header: "Started", nowrap: true, cell: (p) => <span className="muted">{fmtDate(p.startDate)}</span> },
         ];
         return (
-            <Panel title="Projects" sub="Everything we have done for this client." flush>
-                <DataTable columns={columns} rows={rows} rowKey={(p) => p.projectId} minWidth="tbl-min-sm" onRowClick={(p) => open(p.projectId)} />
+            <Panel spot={spot} title="Projects" sub="Everything we have done for this client." flush>
+                <DataTable columns={columns} rows={rows} rowKey={(p) => p.projectId} protonRow={(p) => ({ kind: "project", id: p.projectId })} minWidth="tbl-min-sm" onRowClick={(p) => open(p.projectId)} />
             </Panel>
         );
     }
@@ -395,8 +396,8 @@ function ClientProjects({ client, projects, loading, error, onRetry }: ClientPro
         { key: "started", header: "Started", nowrap: true, cell: (p) => <span className="muted">{fmtDate(p.startDate)}</span> },
     ];
     return (
-        <Panel title="Projects" sub="Everything we have done for this client." flush>
-            <DataTable columns={columns} rows={projects} loading={loading} error={error} onRetry={onRetry} what="the projects" rowKey={(p) => p.id} minWidth="tbl-min-sm" onRowClick={(p) => open(p.id)} />
+        <Panel spot={spot} title="Projects" sub="Everything we have done for this client." flush>
+            <DataTable columns={columns} rows={projects} protonRow={(p) => ({ kind: "project", id: p.id })} loading={loading} error={error} onRetry={onRetry} what="the projects" rowKey={(p) => p.id} minWidth="tbl-min-sm" onRowClick={(p) => open(p.id)} />
         </Panel>
     );
 }

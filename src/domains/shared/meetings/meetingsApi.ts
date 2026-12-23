@@ -24,11 +24,12 @@ export function useCanChangeMeeting() {
  * Meetings of the projects the person can see, and the general meetings they may see; a domain keeps that domain's
  * (company-wide ones stay in). `from` and `to` are company days a meeting overlaps.
  */
-export function useMeetings(params: { domain?: string; projectId?: number; mine?: boolean; from?: string; to?: string }) {
+export function useMeetings(params: { domain?: string; projectId?: number; mine?: boolean; from?: string; to?: string }, enabled = true) {
     const p = Object.fromEntries(Object.entries(params).filter(([, v]) => v !== undefined && v !== false));
     return useQuery({
         queryKey: keys.meetings.list(p),
         queryFn: async () => (await http.get<Meeting[]>("/meetings", { params: p })).data,
+        enabled,
     });
 }
 

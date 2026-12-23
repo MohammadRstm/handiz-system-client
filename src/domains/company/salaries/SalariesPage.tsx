@@ -27,6 +27,7 @@ import { useSalaries, type SalaryRole, type SalaryRow } from "./salariesApi";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 const PAGE = 10;
 const cash = (v: number, cur: string, cents = false) => money.exact(v, cur, cents ? { cents: true } : undefined);
@@ -114,7 +115,7 @@ export default function SalariesPage() {
     const multiplier = r?.overtimeMultiplier ?? 1;
     // ?person={id} opens their month (Proton fills an excuse there)
     const linkedPerson = Number(params.get("person")) || null;
-    const closeLinked = () => { params.delete("person"); setParams(params, { replace: true }); };
+    const closeLinked = () => { params.delete("person"); params.delete("give"); setParams(params, { replace: true }); };
 
     const goMonth = (m: string) => { setPage(1); setParams(m === thisMonth ? {} : { month: m }, { replace: true }); };
     const goYear = (y: number) => setParams(y === thisYear ? { view: "year" } : { view: "year", year: String(y) }, { replace: true });
@@ -253,7 +254,7 @@ export default function SalariesPage() {
                         }] : []),
                     ]} />
 
-                    <div className="panel mt" ref={anchor}>
+                    <div className="panel mt" ref={anchor} {...spotProps("salaries_employees")}>
                         <div className="panel-head">
                             <div className="grow">
                                 <div className="panel-title">Employees</div>
@@ -286,8 +287,9 @@ export default function SalariesPage() {
                                             <thead>
                                                 <tr>
                                                     <th>Employee</th>
-                                                    <th className="r">Expected<HelpHint article="hours-balance" label="expected">The hours their working days ask for this month (so far, for the current month).</HelpHint></th>
-                                                    <th className="r" title="Logged inside their scheduled hours">In hours</th>
+                                                    <th className="r">Month's hours<HelpHint article="hours-balance" label="month's hours">The hours all of the month's working days ask for, from the day they joined.</HelpHint></th>
+                                                    <th className="r">{isThisMonth ? "Expected so far" : "Expected"}<HelpHint article="hours-balance" label="expected">{isThisMonth ? "The hours their working days ask for up to yesterday: today counts once it has ended." : "The hours their working days asked for this month."}</HelpHint></th>
+                                                    <th className="r" title={isThisMonth ? "Logged inside their scheduled hours, up to yesterday like Expected so far: today counts once it has ended" : "Logged inside their scheduled hours"}>In hours</th>
                                                     <th className="r">Made up<HelpHint article="hours-balance" label="made up">Overtime that covered missing hours, paid as normal hours.</HelpHint></th>
                                                     <th className="r">Overtime<HelpHint article="overtime" label="overtime">Overtime logged, after making up missing hours. A salary is paid only what is past its threshold: see Overtime pay.</HelpHint></th>
                                                     <th>Short<HelpHint article="deductions" label="short">Hours still missing. On a monthly salary they come off the pay once the month ends, unless excused.</HelpHint></th>
@@ -311,7 +313,7 @@ export default function SalariesPage() {
                                                 <tfoot>
                                                     <tr className="tfoot-head">
                                                         <th>Totals</th>
-                                                        <th className="r">Expected</th><th className="r">In hours</th><th className="r">Made up</th><th className="r">Overtime</th><th>Short</th>
+                                                        <th className="r">Month's hours</th><th className="r">{isThisMonth ? "Expected so far" : "Expected"}</th><th className="r">In hours</th><th className="r">Made up</th><th className="r">Overtime</th><th>Short</th>
                                                         <th colSpan={2} /><th className="r">Overtime pay</th><th className="r">To pay</th>
                                                         {hasAdvances && <><th className="r">Advance</th><th className="r">To hand over</th></>}
                                                         <th />
@@ -327,13 +329,14 @@ export default function SalariesPage() {
                                                             </td>
                                                             {i === 0 ? (
                                                                 <>
+                                                                    <td className="r mono">{fmtH(sum.expectedFullMonthMinutes ?? 0)}</td>
                                                                     <td className="r mono">{fmtH(sum.expectedMinutes ?? 0)}</td>
                                                                     <td className="r mono">{fmtH(sum.normalMinutes)}</td>
                                                                     <td className="r mono">{fmtH(sum.madeUpMinutes)}</td>
                                                                     <td className="r mono ot-text">{fmtH(otPaid)}</td>
                                                                     <td className={sum.shortMinutes ? "down mono" : "mono"}>{sum.shortMinutes ? fmtH(sum.shortMinutes) : "-"}</td>
                                                                 </>
-                                                            ) : <td colSpan={5} />}
+                                                            ) : <td colSpan={6} />}
                                                             <td colSpan={2} />
                                                             <td className="r mono">
                                                                 {cash(t.overtimePay, t.currency)}
@@ -367,7 +370,7 @@ export default function SalariesPage() {
                 </>
             )}
             {open ? <SalaryDrawer row={open} month={month} multiplier={multiplier} onClose={() => setOpen(null)} />
-                : linkedPerson != null && <LinkedSalaryDrawer userId={linkedPerson} month={month} multiplier={multiplier} onClose={closeLinked} />}
+                : linkedPerson != null && <LinkedSalaryDrawer userId={linkedPerson} month={month} multiplier={multiplier} onClose={closeLinked} giveAdvance={params.get("give") === "1"} />}
         </div>
     );
 }
@@ -391,6 +394,7 @@ function SalaryLine({ row: r, running, advances, onOpen }: { row: SalaryRow; run
             </td>
             {r.tracksHours ? (
                 <>
+                    <td className="r mono">{ruled ? hrs(r.expectedFullMonthMinutes ?? 0) : "-"}</td>
                     <td className="r mono">{ruled ? hrs(r.expectedMinutes ?? 0) : "-"}</td>
                     <td className="r mono">{hrs(r.normalMinutes)}</td>
                     <td className="r mono">{r.madeUpMinutes ? fmtH(r.madeUpMinutes) : "-"}</td>
@@ -400,7 +404,7 @@ function SalaryLine({ row: r, running, advances, onOpen }: { row: SalaryRow; run
                     </td>
                     <td><ShortCell row={r} /></td>
                 </>
-            ) : <td className="r muted" colSpan={5}>hours not tracked</td>}
+            ) : <td className="r muted" colSpan={6}>hours not tracked</td>}
             <td className="r mono nowrap">
                 {cash(r.monthlyPay, r.currency)}
                 <div className="muted" style={{ fontSize: "10.5px", fontFamily: "inherit" }}>

@@ -10,6 +10,7 @@ import AmountField from "@/shared/components/Forms/AmountField";
 import { FieldError } from "@/shared/components/Forms/Field";
 import { fmtDate, fmtDateY, fmtMonthY, fmtNumber } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 import { useHiggsfieldBudget, useSetHiggsfieldCap, type HiggsfieldBudget, type HiggsfieldSource } from "./higgsfieldApi";
 
 /** The API's limit on one cap. */
@@ -70,7 +71,7 @@ function Breakdown({ budget: b }: { budget: HiggsfieldBudget }) {
     return (
         <>
             <div className="grid g-8-4 mt">
-                <Table title="Being made" sub="Jobs still waiting to be sent or being made, at their estimate." empty={b.making.length === 0}
+                <Table title="Being made" spot="higgsfield_making" sub="Jobs still waiting to be sent or being made, at their estimate." empty={b.making.length === 0}
                     emptyText="Nothing is being made right now."
                     head={["What", "Asked by", "How", "Asked", "Estimate"]}
                     rows={b.making.map((m) => [
@@ -87,17 +88,17 @@ function Breakdown({ budget: b }: { budget: HiggsfieldBudget }) {
                     head={["Asked", "Jobs", "Used"]}
                     rows={b.bySource.map((s) => [BY[s.by], fmtNumber(s.jobs), usd(s.usedUsd)])} />
             </div>
-            <Table title="By person" className="mt" sub="Whoever asked, Proton's jobs included: it asks on someone's behalf." empty={b.byPerson.length === 0}
+            <Table title="By person" spot="higgsfield_by_person" className="mt" sub="Whoever asked, Proton's jobs included: it asks on someone's behalf." empty={b.byPerson.length === 0}
                 head={["Person", "Jobs", "By Proton", "Used"]}
                 rows={b.byPerson.map((p) => [<b key="n">{p.name}</b>, fmtNumber(p.jobs), fmtNumber(p.byProton), usd(p.usedUsd)])} />
-            <Table title="Plan with Proton runs" className="mt" sub="Runs that made media this month, with the money each was given for it." empty={b.planRuns.length === 0}
+            <Table title="Plan with Proton runs" spot="higgsfield_plan_runs" className="mt" sub="Runs that made media this month, with the money each was given for it." empty={b.planRuns.length === 0}
                 emptyText="No run made media this month."
                 head={["Started", "By", "Days", "Status", "Given", "Used", "Jobs"]}
                 rows={b.planRuns.map((r) => [fmtDateY(r.createdAt), r.startedBy.name, `${fmtDate(r.from)} to ${fmtDate(r.to)}`, RUN_STATUS[r.status] ?? r.status, usd(r.limitUsd), usd(r.usedUsd), fmtNumber(r.jobs)])} />
-            <Table title="Month by month" className="mt" sub="The last 12 months, each against the cap it had." empty={false}
+            <Table title="Month by month" spot="higgsfield_months" className="mt" sub="The last 12 months, each against the cap it had." empty={false}
                 head={["Month", "Cap", "Used", "Jobs"]}
                 rows={b.months.map((m) => [fmtMonthY(m.month), usd(m.capUsd), usd(m.usedUsd), fmtNumber(m.jobs)])} />
-            <Table title="Caps set" className="mt" sub="Each applies from its month on. They are kept as they were, never edited." empty={b.caps.length === 0}
+            <Table title="Caps set" spot="higgsfield_caps" className="mt" sub="Each applies from its month on. They are kept as they were, never edited." empty={b.caps.length === 0}
                 emptyText={`None yet: the server's own cap of ${usd(b.configuredCapUsd)} applies.`}
                 head={["Set", "By", "From", "Note", "Cap"]}
                 rows={b.caps.map((c) => [fmtDateY(c.setAt), c.setBy, fmtMonthY(c.month), c.note ?? "", usd(c.amountUsd)])} />
@@ -146,7 +147,7 @@ function SetCap({ budget }: { budget: HiggsfieldBudget }) {
     );
 }
 
-function Table({ title, sub, head, rows, empty, emptyText = "Nothing this month yet.", className }: {
+function Table({ title, sub, head, rows, empty, emptyText = "Nothing this month yet.", className, spot }: {
     title: string;
     sub?: string;
     emptyText?: string;
@@ -154,9 +155,10 @@ function Table({ title, sub, head, rows, empty, emptyText = "Nothing this month 
     rows: ReactNode[][];
     empty: boolean;
     className?: string;
+    spot?: ProtonSpot;
 }) {
     return (
-        <div className={`panel${className ? ` ${className}` : ""}`}>
+        <div className={`panel${className ? ` ${className}` : ""}`} {...spotProps(spot)}>
             <div className="panel-head"><div><div className="panel-title">{title}</div>{sub && <div className="panel-sub">{sub}</div>}</div></div>
             {empty ? <p className="muted" style={{ padding: 14 }}>{emptyText}</p> : (
                 <div className="tbl-wrap">

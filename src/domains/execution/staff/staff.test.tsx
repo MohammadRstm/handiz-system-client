@@ -285,6 +285,20 @@ describe("a site's staff and logs, for admins", () => {
         expect((await screen.findAllByText("Daily logs")).length).toBeGreaterThan(0);
     });
 
+    it("opens the staff window through its link (?staff=edit, as Proton asks), and saves nothing", async () => {
+        const sent: unknown[] = [];
+        renderApp(`/execution/projects/${site.project.id}?part=staff&staff=edit`, personas.executionAdmin,
+            http.put("/api/projects/:id/staff", async ({ request }) => { sent.push(await request.json()); return HttpResponse.json(site.project); }), ...siteHandlers);
+        expect(await screen.findByRole("dialog", { name: "Site staff" })).toBeInTheDocument();
+        expect(sent).toEqual([]);
+    });
+
+    it("keeps the staff window shut through the link for someone who may not edit the site", async () => {
+        renderApp(`/execution/projects/${site.project.id}?part=staff&staff=edit`, tarek, ...siteHandlers);
+        await screen.findByLabelText("Site staff");
+        expect(screen.queryByRole("dialog", { name: "Site staff" })).not.toBeInTheDocument();
+    });
+
     it("change who oversees the site, down to nobody", async () => {
         const sent: unknown[] = [];
         const withStaff = { ...site.project, staff: [{ id: 13, name: "Nour Aziz" }] };

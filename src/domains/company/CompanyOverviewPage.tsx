@@ -249,9 +249,12 @@ function Figures({ tabs }: { tabs: ReactNode }) {
             <div className="mt">
                 {loadFailed(overview) ? <div className="panel"><div className="panel-body"><LoadError error={overview.error} retry={() => overview.refetch()} what="the company's figures" /></div></div> : (
                     <Board id="company-overview" editing={editing} onDone={() => setEditing(false)} cards={[
-                        { key: "keeps", label: "What the company keeps", span: 8, node: keeps },
-                        { key: "across", label: "Across both", span: 4, node: across },
-                        ...(t?.domains ?? []).map((d) => ({ key: d.domain, label: label(d.domain), span: 6, node: business(d) })),
+                        { key: "keeps", label: "What the company keeps", span: 8, node: keeps, spot: "company_keeps" },
+                        { key: "across", label: "Across both", span: 4, node: across, spot: "company_across" },
+                        ...(t?.domains ?? []).map((d) => ({
+                            key: d.domain, label: label(d.domain), span: 6, node: business(d),
+                            spot: d.domain === "design" ? "company_design" as const : d.domain === "execution" ? "company_execution" as const : undefined,
+                        })),
                     ]} />
                 )}
             </div>

@@ -201,6 +201,14 @@ describe("Company expenses", () => {
         expect(screen.queryByRole("dialog", { name: "Add recurring expense" })).toBeNull();
     });
 
+    it("open the one-off ?oneoff= names, in the month it was spent", async () => {
+        renderApp("/company/overhead?oneoff=5", rana,
+            http.get("/api/company/overhead/one-offs", ({ request }) => HttpResponse.json(new URL(request.url).searchParams.get("month") === "2026-08" ? { ...company.closedOneOffs, items: company.closedOneOffs.items.map((i) => ({ ...i, canEdit: true })) } : company.oneOffs)),
+            ...companyHandlers);
+        expect(await screen.findByRole("dialog", { name: "Edit one-off expense" })).toBeInTheDocument();
+        expect(screen.getByLabelText("Name")).toHaveValue("Water cooler");
+    });
+
     it("list the month's one-offs, newest day first, and let this month's be changed or removed", async () => {
         const changed: unknown[] = [];
         const removed: string[] = [];

@@ -85,10 +85,12 @@ export default function ActionCard({ action, conversationId, state, replaced, on
                     return onDecided({ kind: "scheduled", message: outcome.message });
                 }
 
-                // the API sends where to go only after a change that succeeded and whose card said so
+                // the API sends where the result shows, after a change that succeeded, unless the person asked to stay put
                 const did = run(outcome.uiCommands);
                 tellVoice(`The person confirmed the card "${preview.title}" and it is done: ${outcome.message}`);
-                onDecided({ kind: "done", message: did ? `${outcome.message} ${did}` : outcome.message });
+                const opens = outcome.uiCommands[0];
+                const message = did ? `${outcome.message} ${did}` : outcome.message;
+                onDecided(opens ? { kind: "done", message, opens } : { kind: "done", message });
             },
             onError: (error) => {
                 tellVoice(`The change on the card "${preview.title}" was not made: ${errorMessage(error)}`);
@@ -150,6 +152,11 @@ export default function ActionCard({ action, conversationId, state, replaced, on
                         })}>
                         Cancel it
                     </button>
+                </div>
+            ) : current.kind === "done" && current.opens ? (
+                <div className="proton-action-foot">
+                    <span className="proton-action-outcome grow" role="status">{current.message}</span>
+                    <button className="btn btn-sm" title={`Open ${current.opens.label}`} onClick={() => run([current.opens])}>Open</button>
                 </div>
             ) : (
                 <div className={cx("proton-action-outcome", current.kind === "failed" && "neg")} role="status">

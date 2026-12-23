@@ -7,13 +7,14 @@ import { DeadlineTag } from "./Requirements";
 import { useMyRequirements, type MyRequirements } from "./requirementsApi";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
+import { rowProps } from "@/shared/utils/protonSpot";
 
 /** One requirement assigned to the person: its project, who else has it and when it is due; it opens the project's Requirements. */
 export function MyRequirementRow({ requirement: r }: { requirement: MyRequirements["items"][number] }) {
     const navigate = useNavigate();
     const domain = useDomain();
     return (
-        <div className="req click" {...clickable(() => navigate(`/${domain}/projects/${r.project.id}?tab=requirements`), "link")}>
+        <div className="req click" {...clickable(() => navigate(`/${domain}/projects/${r.project.id}?tab=requirements`), "link")} {...rowProps("requirement", r.id)}>
             <ProjectTile icon={r.project.icon} tint={r.project.tint} size="sm" />
             <div className="grow" style={{ minWidth: 0 }}>
                 <div className="req-text">{r.text}</div>

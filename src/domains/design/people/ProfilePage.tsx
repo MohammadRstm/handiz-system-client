@@ -47,6 +47,7 @@ import EditProfileModal, { type ProfilePerson } from "./EditProfileModal";
 import PersonActions from "./PersonActions";
 import { useEmployee, useLabourCost, usePayHistory, usePersonEntries, usePersonHours, usePersonWorkSummary } from "./peopleWorkApi";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 import { loadFailed } from "@/api/queryState";
 import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 
@@ -186,7 +187,7 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
                         <SiteWork userId={self ? null : person.id} joinedOn={extra.joinedOn ?? null} />
                         {/* their daily logs: their own, or anyone's for whoever reads every site's */}
                         {self ? permissions.has(P.SITE_LOG_CREATE) && <SiteLogBrowser mine title="Daily logs" />
-                            : permissions.has(P.SITE_LOG_VIEW_ALL) && <SiteLogBrowser mine={false} userId={person.id} title="Daily logs" />}
+                            : permissions.has(P.SITE_LOG_VIEW_ALL) && <SiteLogBrowser mine={false} userId={person.id} title="Daily logs" spot="person_daily_logs" />}
                     </>
                 )
             ) : seesWork ? (
@@ -199,6 +200,8 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
         </div>
     );
 }
+
+const thisMonth = (minutes: number) => <span>{fmtH(minutes)} this month</span>;
 
 /** How many entries Recent work shows at a time. */
 const ENTRIES_PER_PAGE = 10;
@@ -225,6 +228,9 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
     };
     const hours = usePersonHours(userId ?? 0, userId != null && permissions.has(P.SALARY_VIEW));
     const s = summary.data;
+    const ot = s?.overtime;
+    // the API leaves out what made up missing hours for anyone but the person and whoever sees salaries
+    const showsMadeUp = s ? !!ot : self || permissions.has(P.SALARY_VIEW);
     const projectPath = (id: number) => `/design/projects/${id}`;
     const openEntry = (e: WorkEntry) => setParams({ entry: String(e.id) });
 
@@ -241,8 +247,21 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                 { key: "total", label: "Total hours", value: fmtH(s?.totalMinutes ?? 0), sub: <span>{s?.firstEntryDay ? `since ${fmtDateY(s.firstEntryDay)}` : "no work yet"}</span> },
                 {
                     key: "overtime", label: "Overtime", value: <span className={s?.totalOvertimeMinutes ? "ot-text" : undefined}>{fmtH(s?.totalOvertimeMinutes ?? 0)}</span>,
-                    sub: <span>all time, of the total</span>,
+                    sub: ot ? thisMonth(ot.thisMonth.loggedMinutes) : <span>all time, of the total</span>,
+                    hint: ot ? "Everything logged outside the schedule, all time." : undefined,
                 },
+                ...(showsMadeUp ? [
+                    {
+                        key: "madeUp", label: "Made up", value: <span className={ot?.allTime.madeUpMinutes ? "made-text" : undefined}>{fmtH(ot?.allTime.madeUpMinutes ?? 0)}</span>,
+                        sub: thisMonth(ot?.thisMonth.madeUpMinutes ?? 0),
+                        hint: "Overtime that made up missing hours of the same month, so it counts as normal hours. It counts from the day after it was worked.",
+                    },
+                    {
+                        key: "realOvertime", label: "Real overtime", value: <span className={ot?.allTime.realMinutes ? "ot-text" : undefined}>{fmtH(ot?.allTime.realMinutes ?? 0)}</span>,
+                        sub: thisMonth(ot?.thisMonth.realMinutes ?? 0),
+                        hint: "Overtime less what was made up.",
+                    },
+                ] : []),
                 { key: "entries", label: "Work entries", value: fmtNumber(s?.entryCount ?? 0), sub: <span>avg {s?.entryCount ? fmtDur(s.totalMinutes / s.entryCount) : "-"}</span> },
                 { key: "quarter", label: "This quarter", value: fmtH(s?.thisQuarterMinutes ?? 0) },
                 { key: "avg", label: "Average week", value: fmtH(avgWeek), sub: <span>last 12 weeks</span> },
@@ -251,17 +270,17 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
             ]} />
 
             {userId != null && <OvertimePanel userId={userId} />}
-            {self ? <MyHoursBalance /> : hours.data ? <HoursBalance hours={hours.data} self={false} /> : null}
+            {self ? <MyHoursBalance spot="profile_hours_balance" /> : hours.data ? <HoursBalance hours={hours.data} self={false} spot="person_hours_balance" /> : null}
             {userId != null && permissions.has(P.FINANCIAL_VIEW) && <CostPanel userId={userId} first={first} entries={s?.entryCount ?? 0} />}
 
-            <div className="panel mt">
+            <div className="panel mt" {...spotProps(self ? "profile_activity" : "person_activity")}>
                 <div className="panel-head">
                     <div><div className="panel-title">Activity</div><div className="panel-sub">Every day {self ? "you" : first} logged work in the last year.</div></div>
                 </div>
                 <div className="panel-body">{!s ? <SkeletonLines lines={4} /> : <CalendarHeat weeks={52} value={(k) => daily.get(k)?.minutes ?? 0} color={(k) => daily.get(k)?.tint} />}</div>
             </div>
 
-            <div className="grid g-7-5 mt">
+            <div className="grid g-7-5 mt" {...spotProps(self ? "profile_charts" : "person_hours_charts")}>
                 <Figure title="Hours per week" sub="Last 16 weeks - is the pace changing?"
                     table={{ cols: [{ label: "Week of" }, { label: "Hours", right: true }, { label: "Entries", right: true }], rows: weekly.map((w) => [fmtDateY(w.weekStart), (w.minutes / 60).toFixed(1), w.entries]) }}>
                     {!s ? <SkeletonLines lines={5} /> : (
@@ -278,7 +297,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
             </div>
 
             <div className="grid g-7-5 mt">
-                <div className="panel" ref={recentRef}>
+                <div className="panel" ref={recentRef} {...spotProps(self ? "profile_recent_work" : "person_recent_work")}>
                     <div className="panel-head">
                         <div><div className="panel-title">Recent work</div><div className="panel-sub">Newest entries, grouped by day, {ENTRIES_PER_PAGE} to a page.</div></div>
                         <div className="panel-tools">
@@ -312,7 +331,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                     </div>
                 </div>
 
-                <div className="panel">
+                <div className="panel" {...spotProps(self ? "profile_projects" : "person_projects")}>
                     <div className="panel-head"><div><div className="panel-title">Projects</div></div></div>
                     {!s ? <div className="panel-body"><SkeletonLines lines={4} /></div> : (
                         <div className="tbl-wrap">
@@ -320,7 +339,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                                 <thead><tr><th>Project</th><th className="r">Normal</th><th className="r">Overtime</th><th className="r">Total</th><th className="r">Entries</th><th>Last</th></tr></thead>
                                 <tbody>
                                     {s.byProject.map((p) => (
-                                        <tr key={p.projectId} className="click" {...clickable(() => navigate(projectPath(p.projectId)))}>
+                                        <tr key={p.projectId} className="click" {...clickable(() => navigate(projectPath(p.projectId)))} {...rowProps("project", p.projectId)}>
                                             <td>
                                                 <div className="pname">
                                                     <ProjectTile icon={p.icon} tint={p.tint} size="sm" />
@@ -361,7 +380,7 @@ function CostPanel({ userId, first, entries }: { userId: number; first: string; 
     const history = [...(pays.data ?? [])].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom));
 
     return (
-        <div className="panel mt">
+        <div className="panel mt" {...spotProps("person_cost")}>
             <div className="panel-head">
                 <div>
                     <div className="panel-title">Cost to the company</div>

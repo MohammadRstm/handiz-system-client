@@ -27,7 +27,7 @@ export default function PostFigures({ postId }: { postId: number }) {
     const query = useSocialPostAnalytics(postId, true);
     const data = query.data;
     return (
-        <Panel title="Figures" sub={data?.lastReadAt ? `Read ${relTime(data.lastReadAt)}, from Facebook and Instagram.` : "From Facebook and Instagram, read once a day."}>
+        <Panel spot="post_figures" title="Figures" sub={data?.lastReadAt ? `Read ${relTime(data.lastReadAt)}, from Facebook and Instagram.` : "From Facebook and Instagram, read once a day."}>
             {query.isError && !data ? <LoadError error={query.error} retry={() => query.refetch()} what="the figures" />
                 : !data ? <SkeletonLines lines={3} />
                     : data.targets.length === 0 ? <p className="muted">Nothing of this post went out.</p>

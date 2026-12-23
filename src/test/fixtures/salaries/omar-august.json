@@ -14,6 +14,7 @@
     "hourlyRate": 11.5387,
     "overtimeRate": 10.87,
     "tracksHours": true,
+    "expectedFullMonthMinutes": 8820,
     "expectedMinutes": 8820,
     "normalMinutes": 0,
     "madeUpMinutes": 0,

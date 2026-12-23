@@ -65,7 +65,7 @@ export default function FindingsPanel({ findings }: { findings: Finding[] }) {
     ) : undefined;
 
     return (
-        <Panel title="What the figures say" sub="Worked out by fixed rules from the figures on these tabs." foot={foot}>
+        <Panel spot="social_findings" title="What the figures say" sub="Worked out by fixed rules from the figures on these tabs." foot={foot}>
             {!shown ? (
                 <p className="muted">Nothing stands out yet. A finding needs figures from this period and the one before, or enough posts to compare.</p>
             ) : (

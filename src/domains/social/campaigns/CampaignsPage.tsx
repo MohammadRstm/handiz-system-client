@@ -11,10 +11,12 @@ import { ChipGroup, SearchInput } from "@/shared/components/Forms/Filters";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import PermissionLetterWindow from "../letter/PermissionLetterWindow";
+import { useAskedWindow } from "../useAskedWindow";
 import CampaignPicture from "./CampaignPicture";
 import CampaignWindow from "./CampaignWindow";
 import { aboutOf, campaignMatches, countsText, type CampaignFilter } from "./campaignRules";
 import { useCampaigns, type SocialCampaignSummary } from "./campaignsApi";
+import { rowProps } from "@/shared/utils/protonSpot";
 
 const FILTERS: { value: CampaignFilter; label: string }[] = [
     { value: "all", label: "All" },
@@ -33,6 +35,9 @@ export default function CampaignsPage() {
     const [letter, setLetter] = useState(false);
     const canLetter = usePermissions().has(P.SOCIAL_MANAGE);
     const data = query.data;
+    // ?new=1 and ?letter=1 (from Proton) open the same windows the buttons do, for whoever may
+    const [askedNew, clearNew] = useAskedWindow("new", !!data?.canManage);
+    const [askedLetter, clearLetter] = useAskedWindow("letter", canLetter);
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState<CampaignFilter>("all");
     const shown = data?.items.filter((c) => campaignMatches(c, search, filter)) ?? [];
@@ -49,7 +54,7 @@ export default function CampaignsPage() {
             {loadFailed(query) ? <Panel><LoadError error={query.error} retry={() => query.refetch()} what="the campaigns" /></Panel>
                 : !data ? <Panel><SkeletonLines lines={5} /></Panel>
                     : (
-                        <Panel>
+                        <Panel spot="campaigns_list">
                             {data.items.length > 0 && (
                                 <div className="filters">
                                     <SearchInput value={search} onChange={setSearch} placeholder="Search campaigns" width={220} aria-label="Search campaigns" />
@@ -68,8 +73,8 @@ export default function CampaignsPage() {
                             )}
                         </Panel>
                     )}
-            {starting && <CampaignWindow onClose={() => setStarting(false)} />}
-            {letter && <PermissionLetterWindow onClose={() => setLetter(false)} />}
+            {(starting || askedNew) && <CampaignWindow onClose={() => { setStarting(false); clearNew(); }} />}
+            {(letter || askedLetter) && <PermissionLetterWindow onClose={() => { setLetter(false); clearLetter(); }} />}
         </div>
     );
 }
@@ -77,7 +82,7 @@ export default function CampaignsPage() {
 function CampaignCard({ campaign }: { campaign: SocialCampaignSummary }) {
     const about = aboutOf(campaign);
     return (
-        <li>
+        <li {...rowProps("social_campaign", campaign.id)}>
             <Link className="campaign-card" to={`/social/campaigns/${campaign.id}`}>
                 <CampaignPicture fileId={campaign.websiteProject?.pictureFileId} cover />
                 <span className="campaign-card-body">

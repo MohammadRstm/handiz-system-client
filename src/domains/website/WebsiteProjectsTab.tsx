@@ -123,7 +123,7 @@ function ConveyorPanel({ data }: { data: WebsiteProjects }) {
     const drag = useDragOrder(ids, set, !data.canManage || save.isPending);
 
     return (
-        <Panel className="mt" title="Moving strip"
+        <Panel className="mt" title="Moving strip" spot="website_strip"
             sub={`The projects that slide across the website's home page, in this order${data.canManage ? ": drag one to its place" : ""}. At most ${data.conveyorLimit}; only published projects.`}
             tools={<span className="badge" aria-label="Projects in the strip">{strip.length} / {data.conveyorLimit}</span>}>
             {strip.length === 0 ? <div className="muted">No project is in the strip yet.</div> : (

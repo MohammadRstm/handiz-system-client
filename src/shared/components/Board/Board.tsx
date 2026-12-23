@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as Reac
 import { toast } from "@/shared/components/Feedback/toast";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 import { resolveOrder, useBoardLayout, useSaveBoardLayout } from "./boardLayouts";
 
 /*
@@ -11,7 +12,8 @@ import { resolveOrder, useBoardLayout, useSaveBoardLayout } from "./boardLayouts
  * so the page keeps its shape whatever the order. Each person's order is saved on the server, per board.
  */
 
-export type BoardCard = { key: string; label: string; span?: number; node: ReactNode };
+/** `spot`: the part of the page Proton names to scroll to this card, wherever the person has moved it. */
+export type BoardCard = { key: string; label: string; span?: number; node: ReactNode; spot?: ProtonSpot };
 
 /** "Customize" in the page header: turns arranging on and off. */
 export function BoardButton({ editing, onToggle }: { editing: boolean; onToggle: () => void }) {
@@ -170,7 +172,7 @@ export default function Board({ id, cards, editing, onDone }: BoardProps) {
                     if (!c) return null;
                     const span = spans[i] ?? 12;
                     return (
-                        <div key={key} data-bd={key} className={cx("bd-item", dragKey === key && "placeholder")} style={{ gridColumn: `span ${span}` }}
+                        <div key={key} data-bd={key} className={cx("bd-item", dragKey === key && "placeholder")} style={{ gridColumn: `span ${span}` }} {...spotProps(c.spot)}
                             onPointerDown={editing ? (e) => onDown(e, key) : undefined}>
                             {editing && (
                                 <div className="bd-handle">

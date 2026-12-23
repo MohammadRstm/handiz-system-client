@@ -13,6 +13,7 @@ import { Segmented } from "@/shared/components/Forms/Filters";
 import Icon from "@/shared/icons/Icon";
 import { fmtDate, relTime } from "@/shared/format/time";
 import { cx } from "@/shared/utils/cx";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 import AdsRefreshButton from "../ads/AdsRefreshButton";
 import { AD_STATUS, fmtAdMoney, GOAL } from "../ads/adsApi";
 import { PLATFORM_NAME } from "../posts/postRules";
@@ -80,7 +81,7 @@ function Figures({ data }: { data: Paid }) {
             <KpiStrip items={items} />
             {data.campaigns.length === 0 ? <Panel><p className="muted">No ad ran in this period.</p></Panel> : (
                 <>
-                    <section aria-label="By goal">
+                    <section aria-label="By goal" {...spotProps("social_ad_goals")}>
                         <h2 className="sa-title">By goal</h2>
                         <p className="muted sa-note">A goal's result is what it asks for, and its cost is the cost of one of those. Costs of different goals aren't alike: don't set them side by side.</p>
                         <div className="sa-grid">{data.goals.map((g) => <GoalCard key={g.goal} goal={g} money={money} />)}</div>
@@ -119,7 +120,7 @@ function Campaigns({ rows, money }: { rows: PaidCampaign[]; money: (n: number | 
         return sort === "results" ? y - x : x - y;
     });
     return (
-        <Panel title="By campaign" sub="What each campaign spent in this period against what its goal counts."
+        <Panel spot="social_ad_campaigns" title="By campaign" sub="What each campaign spent in this period against what its goal counts."
             tools={<Segmented value={sort} onChange={setSort} aria-label="Order" options={[{ value: "spend", label: "Most spent" }, { value: "results", label: "Most results" }, { value: "cost", label: "Lowest cost" }]} />}>
             <div className="tbl-wrap">
                 <table className="tbl tbl-min" aria-label="Ad campaigns">
@@ -128,7 +129,7 @@ function Campaigns({ rows, money }: { rows: PaidCampaign[]; money: (n: number | 
                     </thead>
                     <tbody>
                         {ordered.map((r) => (
-                            <tr key={r.id}>
+                            <tr key={r.id} {...rowProps("social_ad", r.id)}>
                                 <td><Link className="link" to={`/social/ads/${r.id}`}>{r.name}</Link></td>
                                 <td className="nowrap">{GOAL[r.goal].label}</td>
                                 <td className="nowrap"><span className={AD_STATUS[r.status].badge}>{AD_STATUS[r.status].label}</span></td>
@@ -150,7 +151,7 @@ function Splits({ data, money }: { data: Paid; money: (n: number | null | undefi
     const [asked, setAsked] = useState<AdDimension>(data.splits[0].dimension);
     const split = data.splits.find((s) => s.dimension === asked) ?? data.splits[0];
     return (
-        <Panel title="Where and who" sub="Where the money went, the most spent first. Each share is of this split's spend."
+        <Panel spot="social_ad_splits" title="Where and who" sub="Where the money went, the most spent first. Each share is of this split's spend."
             tools={data.splits.length > 1
                 ? <Segmented value={split.dimension} onChange={setAsked} aria-label="Split" options={data.splits.map((s) => ({ value: s.dimension, label: AD_DIMENSION[s.dimension] }))} />
                 : undefined}>
@@ -176,7 +177,7 @@ function Splits({ data, money }: { data: Paid; money: (n: number | null | undefi
 
 function Boosted({ rows, money }: { rows: BoostedPost[]; money: (n: number | null | undefined) => string }) {
     return (
-        <Panel title="Boosted posts" sub="Each post's own reach as last read before its boost began, and now. The reading now includes the people the ad reached, so the difference isn't all the ad's doing.">
+        <Panel spot="social_boosted_posts" title="Boosted posts" sub="Each post's own reach as last read before its boost began, and now. The reading now includes the people the ad reached, so the difference isn't all the ad's doing.">
             <div className="tbl-wrap">
                 <table className="tbl tbl-min" aria-label="Boosted posts">
                     <thead>

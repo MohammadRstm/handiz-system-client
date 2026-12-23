@@ -12,6 +12,7 @@ import { FieldError } from "@/shared/components/Forms/Field";
 import Modal from "@/shared/components/Overlays/Modal";
 import { plural } from "@/shared/format/labels";
 import { addDays, companyToday, daysBetween, fmtDateY } from "@/shared/format/time";
+import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { TimeOffDecisionNotes, TimeOffStatusBadge } from "../../shared/timeOff/TimeOffStatusBadge";
@@ -110,7 +111,8 @@ function WithdrawModal({ request, onClose }: { request: TimeOff; onClose: () => 
 /** The Design employee's time off (time_off:request): ask for days off, and follow what happened to each request. */
 export default function TimeOffPage() {
     const mine = useMyTimeOff();
-    const [asking, setAsking] = useState(false);
+    // ?new=1 opens the request window from a link (Proton opens it)
+    const [asking, setAsking] = useUrlFlag("new");
     const [withdrawing, setWithdrawing] = useState<TimeOff | null>(null);
     const requests = mine.data;
 

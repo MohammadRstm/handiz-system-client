@@ -4,6 +4,7 @@ import Skeleton from "@/shared/components/Feedback/Skeleton";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 export type KpiProps = {
     label: ReactNode;
@@ -38,6 +39,8 @@ type KpiStripProps = {
     items: (KpiProps & { key: string })[];
     /** Placeholder tiles while the figures load. */
     loading?: boolean;
+    /** The part of the page Proton names to scroll to these figures. */
+    spot?: ProtonSpot;
 };
 
 /** From this many figures the strip wraps onto rows; fewer stay on one row that scrolls sideways. */
@@ -47,7 +50,7 @@ const WRAP_FROM = 8;
  * A row of figures (the prototype's .kpis). Keeps its shape while loading, so the page doesn't jump. Fewer than
  * eight stay on one line: when they don't fit, it scrolls sideways with arrows at either end, never a scroll bar.
  */
-export function KpiStrip({ items, loading }: KpiStripProps) {
+export function KpiStrip({ items, loading, spot }: KpiStripProps) {
     const row = items.length < WRAP_FROM;
     const ref = useRef<HTMLDivElement>(null);
     const [edges, setEdges] = useState({ l: false, r: false });
@@ -68,7 +71,7 @@ export function KpiStrip({ items, loading }: KpiStripProps) {
     const by = (dir: number) => ref.current?.scrollBy({ left: dir * Math.max(200, ref.current.clientWidth * 0.7), behavior: "smooth" });
 
     const strip = (
-        <div className={cx("kpis", row && "kpis-row")} ref={ref} onScroll={row ? measure : undefined} aria-busy={loading || undefined}>
+        <div className={cx("kpis", row && "kpis-row")} ref={ref} onScroll={row ? measure : undefined} aria-busy={loading || undefined} {...(row ? {} : spotProps(spot))}>
             {items.map(({ key, ...kpi }) =>
                 loading ? (
                     <div className="kpi" key={key}>
@@ -83,7 +86,7 @@ export function KpiStrip({ items, loading }: KpiStripProps) {
     );
     if (!row) return strip;
     return (
-        <div className={cx("kpis-scroll", edges.l && "fade-l", edges.r && "fade-r")}>
+        <div className={cx("kpis-scroll", edges.l && "fade-l", edges.r && "fade-r")} {...spotProps(spot)}>
             {edges.l && <button type="button" className="kpis-arrow l" aria-label="Earlier figures" onClick={() => by(-1)}><Icon name="chevronLeft" /></button>}
             {strip}
             {edges.r && <button type="button" className="kpis-arrow r" aria-label="More figures" onClick={() => by(1)}><Icon name="chevronRight" /></button>}

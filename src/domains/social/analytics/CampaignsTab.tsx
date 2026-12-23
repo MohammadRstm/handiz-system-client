@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import StackedColumns from "@/shared/components/Charts/StackedColumns";
 import Panel from "@/shared/components/Data/Panel";
+import { spotProps } from "@/shared/utils/protonSpot";
 import { fmtDate, fmtNumber } from "@/shared/format/time";
 import { cx } from "@/shared/utils/cx";
 import type { CampaignAnalytics, CampaignPerformance } from "./analyticsApi";
@@ -75,7 +76,7 @@ function Opened({ campaign: c, onImageFailed }: { campaign: CampaignPerformance;
         return { label: fmtDate(day), values: [top], total: top, tip: `${fmtDate(day)} · ${posts(mine.length)}${read.length === 0 ? " · not read yet" : ` · highest reach ${fmtNumber(top)}`}` };
     });
     return (
-        <section className="sa-platform" role="group" aria-label={nameOf(c)}>
+        <section className="sa-platform" role="group" aria-label={nameOf(c)} {...spotProps("social_campaign_posts")}>
             <div className="sa-card-head">
                 <strong>{nameOf(c)}</strong>
                 <span className="muted">

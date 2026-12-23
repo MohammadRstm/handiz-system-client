@@ -284,6 +284,17 @@ describe("Salaries' person drawer and salary advances", () => {
         await waitFor(() => expect(sent).toEqual([{ userId: 3, amount: 100, givenOn: "2026-09-30", months: [{ month: "2026-09-01", amount: 100 }] }]));
     });
 
+    it("opens the give-an-advance window from ?person=&give=1, only for someone who may give one", async () => {
+        renderApp("/company/salaries?person=3&give=1", rana, ...salaryHandlers);
+        expect(await screen.findByRole("dialog", { name: "Give an advance" })).toBeInTheDocument();
+    });
+
+    it("leaves that window shut without salary_advance:manage", async () => {
+        renderApp("/company/salaries?person=3&give=1", withPermissions(rana, { revoke: [P.SALARY_ADVANCE_MANAGE] }), ...salaryHandlers);
+        expect(await screen.findByRole("dialog", { name: "Sarah Haddad" })).toBeInTheDocument();
+        expect(screen.queryByRole("dialog", { name: "Give an advance" })).toBeNull();
+    });
+
     it("offers no Give an advance without salary_advance:manage", async () => {
         const drawer = await openSarah(withPermissions(rana, { revoke: [P.SALARY_ADVANCE_MANAGE] }));
         expect(await within(drawer).findByText("How the pay adds up")).toBeInTheDocument();

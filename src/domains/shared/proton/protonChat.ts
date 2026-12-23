@@ -1,11 +1,13 @@
 import { onSessionReset } from "@/app/session/sessionReset";
 import type { ProtonChoice, ProtonCommitmentChange, ProtonDecided, ProtonMemoryChange, ProtonPendingAction, ProtonQuickReplyOption, ProtonRef, ProtonSavedChat, ProtonSource } from "./protonApi";
+import type { ProtonUiCommand } from "./uiCommands";
 import { parseBlocks, type ProtonBlock } from "./protonFigures";
 
 /** Where a proposed change stands in the chat. Only "open" can still be confirmed. */
 export type ActionState =
     | { kind: "open" }
-    | { kind: "done"; message: string }
+    /** `opens`: where the change's result shows, which the app opened as it was done and the card can open again. */
+    | { kind: "done"; message: string; opens?: ProtonUiCommand }
     /** Confirmed for a later time: nothing is changed until then. */
     | { kind: "scheduled"; message: string }
     | { kind: "cancelled" }
@@ -60,9 +62,9 @@ const CARD_STATES: Record<string, ActionState> = {
 };
 
 /** What the API says became of a card the person answered in words, or of a change done at once. */
-export function decidedState({ status, message }: ProtonDecided): ActionState {
+export function decidedState({ status, message, opens }: ProtonDecided): ActionState {
     switch (status) {
-        case "succeeded": return { kind: "done", message };
+        case "succeeded": return opens ? { kind: "done", message, opens } : { kind: "done", message };
         case "scheduled": return { kind: "scheduled", message };
         case "failed": return { kind: "failed", message };
         case "cancelled": return { kind: "cancelled" };

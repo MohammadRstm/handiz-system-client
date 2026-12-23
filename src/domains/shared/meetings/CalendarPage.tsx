@@ -24,6 +24,7 @@ import { holidayDays, holidayFromLabel, useHolidays } from "../holidays/holidays
 import { CalendarFollowUpChip, CalendarFollowUpDetails } from "../proton/CalendarFollowUp";
 import { calendarFollowUps, followUpKey, type CalendarFollowUp } from "../proton/calendarFollowUps";
 import { useProtonCalendar } from "../proton/protonApi";
+import MeetingNotes from "./MeetingNotes";
 import { MeetingModal, MeetingNames } from "./Meetings";
 import { meetingTitle, useCanChangeMeeting, useMeetings, type Meeting } from "./meetingsApi";
 
@@ -50,7 +51,8 @@ export function CalendarPage() {
     const domain = useDomain();
     const permissions = usePermissions();
     const today = companyToday();
-    const linked = useSearchParams()[0].get("month");
+    const [params, setParams] = useSearchParams();
+    const linked = params.get("month");
     const [month, setMonth] = useState(linkedMonth(linked) ?? today.slice(0, 7));
     // Proton may open the page on another month while it is already open
     const [followedLink, setFollowedLink] = useState(linked);
@@ -60,6 +62,25 @@ export function CalendarPage() {
         if (asked) setMonth(asked);
     }
     const [open, setOpen] = useState<Meeting | null>(null);
+    // ?meeting={id} opens that meeting's details, on its own month (Proton opens it)
+    const askedMeeting = Number(params.get("meeting")) || null;
+    const everyMeeting = useMeetings({ domain }, askedMeeting != null);
+    const linkedMeeting = askedMeeting != null ? everyMeeting.data?.find((m) => m.id === askedMeeting) : undefined;
+    const [followedMeeting, setFollowedMeeting] = useState<number | null>(null);
+    if (linkedMeeting && followedMeeting !== linkedMeeting.id) {
+        setFollowedMeeting(linkedMeeting.id);
+        setMonth(dayKey(linkedMeeting.startsAt).slice(0, 7));
+        setOpen(linkedMeeting);
+    } else if (askedMeeting == null && followedMeeting != null) {
+        setFollowedMeeting(null);
+    }
+    const closeMeeting = () => {
+        setOpen(null);
+        if (params.has("meeting")) {
+            params.delete("meeting");
+            setParams(params, { replace: true });
+        }
+    };
     const [openFollowUp, setOpenFollowUp] = useState<CalendarFollowUp | null>(null);
     const [day, setDay] = useState<string | null>(null);
     const [editing, setEditing] = useState<Meeting | null>(null);
@@ -68,6 +89,8 @@ export function CalendarPage() {
     const gridStart = startOfWeek(first);
     const keys = Array.from({ length: Math.ceil((daysBetween(gridStart, monthEnd) + 1) / 7) * 7 }, (_, i) => addDays(gridStart, i));
     const query = useMeetings({ domain, from: keys[0], to: keys[keys.length - 1] });
+    // what the details show is the meeting as it is now: saved notes show at once
+    const current = open ? (query.data ?? []).find((m) => m.id === open.id) ?? everyMeeting.data?.find((m) => m.id === open.id) ?? open : null;
     const proton = permissions.has(P.PROTON_USE);
     const followUpQuery = useProtonCalendar(keys[0], keys[keys.length - 1], proton);
     const followUps = proton ? calendarFollowUps(followUpQuery.data) : [];
@@ -150,7 +173,7 @@ export function CalendarPage() {
                     <div className="mcal-day-list">{(byDay.get(day) ?? []).map(chip)}</div>
                 </Modal>
             )}
-            {open && <MeetingDetails meeting={open} onClose={() => setOpen(null)} onEdit={() => { setEditing(open); setOpen(null); }} />}
+            {current && <MeetingDetails meeting={current} onClose={closeMeeting} onEdit={() => { setEditing(current); closeMeeting(); }} />}
             {editing && <MeetingModal domain={domain} meeting={editing} onClose={() => setEditing(null)} />}
             {openFollowUp && <CalendarFollowUpDetails item={openFollowUp} onClose={() => setOpenFollowUp(null)} />}
         </div>
@@ -207,6 +230,7 @@ function MeetingDetails({ meeting: m, onClose, onEdit }: { meeting: Meeting; onC
                     </>
                 )}
             </dl>
+            <MeetingNotes meeting={m} />
         </Modal>
     );
 }

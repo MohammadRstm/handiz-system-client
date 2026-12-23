@@ -16,6 +16,7 @@ import PlaceFields from "./WebsitePlaceFields";
 import { Link } from "react-router";
 import Modal from "@/shared/components/Overlays/Modal";
 import { fmtDateY } from "@/shared/format/time";
+import { rowProps } from "@/shared/utils/protonSpot";
 import {
     moved, PICTURE_TYPES, uploadPictures, useCheckWatermark, useSetContactEmail, useSetFavicon, useSetUnderConstruction, useWebsiteContent, useWebsiteList, type ListKind,
     type WebsiteContent,
@@ -90,7 +91,7 @@ function OrderedList<Row extends { id: number }, Body>({ spec, rows, canManage }
             {rows.map((row, index) => editing === row.id
                 ? <RowEditor key={row.id} recordId={row.id} spec={spec} initial={spec.fromRow(row)} save={(body, done) => list.update.mutate({ id: row.id, body }, { onSuccess: done })}
                     pending={list.update.isPending} error={list.update.error} onDone={() => setEditing(null)} />
-                : <ListRow key={row.id} view={spec.view(row)} noun={spec.noun} canManage={canManage} first={index === 0} last={index === rows.length - 1}
+                : <ListRow key={row.id} form={spec.form} id={row.id} view={spec.view(row)} noun={spec.noun} canManage={canManage} first={index === 0} last={index === rows.length - 1}
                     busy={list.order.isPending || list.remove.isPending}
                     onEdit={() => { list.update.reset(); setEditing(row.id); }}
                     onMove={(by) => list.order.mutate(moved(ids, row.id, by))}
@@ -108,6 +109,8 @@ function OrderedList<Row extends { id: number }, Body>({ spec, rows, canManage }
 }
 
 type ListRowProps = {
+    form: ListSpec<{ id: number }, object>["form"];
+    id: number;
     view: { title: ReactNode; text?: ReactNode };
     noun: string;
     canManage: boolean;
@@ -119,10 +122,10 @@ type ListRowProps = {
     onRemove: (done: () => void) => void;
 };
 
-function ListRow({ view, noun, canManage, first, last, busy, onEdit, onMove, onRemove }: ListRowProps) {
+function ListRow({ form, id, view, noun, canManage, first, last, busy, onEdit, onMove, onRemove }: ListRowProps) {
     const [confirming, setConfirming] = useState(false);
     return (
-        <div className="switch-row">
+        <div className="switch-row" {...rowProps(form, id)}>
             <div className="grow">
                 <div style={{ fontWeight: 600 }}>{view.title}</div>
                 {view.text && <p style={{ whiteSpace: "pre-line" }}>{view.text}</p>}
@@ -321,7 +324,7 @@ export function ContactTab() {
         <WithContent>{(c) => (
             <>
                 <ContactEmail content={c} />
-                <Panel className="mt" title="Social links" sub="Shown in the website's footer, in this order.">
+                <Panel className="mt" spot="website_social_links" title="Social links" sub="Shown in the website's footer, in this order.">
                     <OrderedList spec={LINKS} rows={c.socialLinks} canManage={c.canManage} />
                 </Panel>
             </>
@@ -433,7 +436,7 @@ function WatermarkCheckPanel() {
     const input = useRef<HTMLInputElement>(null);
     const result = check.data;
     return (
-        <Panel title="Check a picture">
+        <Panel title="Check a picture" spot="website_picture_check">
             <SwitchRow title="Is it ours?"
                 description="The website's pictures carry an invisible mark. Choose a picture found elsewhere (a download or a screenshot) to see whether it is one of them."
                 control={
@@ -494,7 +497,7 @@ function Favicon({ content }: { content: WebsiteContent }) {
     }
 
     return (
-        <Panel title="Site">
+        <Panel title="Site" spot="website_favicon">
             <SwitchRow title="Favicon" description="The small picture in the browser tab. A square PNG of at least 64 × 64 works best. Without one, the website keeps its own."
                 control={
                     <div className="row" style={{ gap: 8 }}>

@@ -23,6 +23,7 @@ import { ClientBadge } from "../../shared/clients/ClientBits";
 import { costPartsOf, costWords, projectCostOf } from "../../shared/finance/costParts";
 import type { FinanceClient, FinanceMonth, FinanceProjects, FinanceSummary } from "../../shared/finance/financeApi";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 
 export type Tile = { icon: string | null; tint: string | null; photo?: number | null };
 type FinanceProject = Schemas["FinanceProjectResponse"];
@@ -66,7 +67,7 @@ export function OverviewTab({ summary: s, months, projects, failed, label, tiles
     const internal = all.filter((f) => f.billingType === "internal");
     return (
         <div>
-            <div className="grid g-8-4">
+            <div className="grid g-8-4" {...spotProps("financials_trend")}>
                 <Figure title="Revenue against cost, month by month" sub="Revenue is the money received from clients, in the month it arrived."
                     table={{ cols: [{ label: "Month" }, { label: "Revenue", right: true }, { label: "Cost", right: true }, { label: "Profit", right: true }], rows: list.map((m) => [fmtMonthY(m.month), money.fmt(m.revenue), money.fmt(m.cost), money.fmt(m.profit)]) }}>
                     {!months ? <Pending failed={failed.months} lines={8} what="the monthly figures" /> : (
@@ -94,7 +95,7 @@ export function OverviewTab({ summary: s, months, projects, failed, label, tiles
                 </Figure>
             </div>
 
-            <div className="grid g-7-5 mt">
+            <div className="grid g-7-5 mt" {...spotProps("financials_project_profit")}>
                 <Figure title="Profit by client project" sub="Losses point left."
                     table={{ cols: [{ label: "Project" }, { label: "Profit", right: true }, { label: "Margin", right: true }], rows: billable.map((f) => [f.title, money.fmt(f.profit), money.pct(f.margin)]) }}>
                     {!projects ? <Pending failed={failed.projects} lines={6} what="the projects" /> : (
@@ -119,7 +120,7 @@ export function OverviewTab({ summary: s, months, projects, failed, label, tiles
                 </Figure>
             </div>
 
-            <div className="panel mt">
+            <div className="panel mt" {...spotProps("financials_cost_composition")}>
                 <div className="panel-head"><div><div className="panel-title">Cost composition</div><div className="panel-sub">Every dollar the company spent, by kind.</div></div></div>
                 <div className="panel-body">
                     <CompositionBar height={18} parts={parts.map((p) => ({ label: p.label, value: s.cost[p.key], color: p.color }))} />
@@ -148,7 +149,7 @@ export function ProjectsTab({ projects, failed, tiles }: { projects: FinanceProj
     const sorted = [...all].sort((a, b) => (key === "name" ? a.title.localeCompare(b.title) * -dir : (by[key](b) - by[key](a)) * dir));
     const internalCount = all.filter((f) => f.billingType === "internal").length;
     return (
-        <div className="panel">
+        <div className="panel" {...spotProps("financials_projects_table")}>
             <div className="panel-head">
                 <div><div className="panel-title">Profitability by project</div><div className="panel-sub">Client projects show margin; internal projects show what they cost.</div></div>
             </div>
@@ -172,7 +173,7 @@ export function ProjectsTab({ projects, failed, tiles }: { projects: FinanceProj
                                 const internal = f.billingType === "internal";
                                 const go = open(`projects/${f.projectId}`);
                                 return (
-                                    <tr key={f.projectId} className={cx(go && "click")} {...clickable(go)}>
+                                    <tr key={f.projectId} className={cx(go && "click")} {...clickable(go)} {...rowProps("project", f.projectId)}>
                                         <td>
                                             <div className="pname">
                                                 <Tile tile={tiles.get(f.projectId)} />
@@ -266,7 +267,7 @@ export function ClientsTab({ clients, projects, failed }: ClientsTabProps) {
                 </div>
             </div>
 
-            <div className="panel mt">
+            <div className="panel mt" {...spotProps("financials_clients_ledger")}>
                 <div className="panel-head">
                     <div><div className="panel-title">Client ledger</div><div className="panel-sub">Revenue, cost and profit aggregated from each client's projects.</div></div>
                 </div>
@@ -280,7 +281,7 @@ export function ClientsTab({ clients, projects, failed }: ClientsTabProps) {
                             {rows.map((c) => {
                                 const go = open(`clients/${c.clientId}`);
                                 return (
-                                    <tr key={c.clientId} className={cx(go && "click")} {...clickable(go)}>
+                                    <tr key={c.clientId} className={cx(go && "click")} {...clickable(go)} {...rowProps("client", c.clientId)}>
                                         <td><ClientBadge client={{ id: c.clientId, displayName: c.name }} link={false} /></td>
                                         <td>{c.label && <span className="badge">{c.label}</span>}</td>
                                         <td className="r num">{c.money.projects}</td>
@@ -314,7 +315,7 @@ export function CostsTab({ costs, error, retry, tiles }: { costs: Costs | undefi
     if (!costs) return <div className="panel"><div className="panel-body"><SkeletonLines lines={8} /></div></div>;
     return (
         <div>
-            <div className="grid g-2">
+            <div className="grid g-2" {...spotProps("financials_cost_charts")}>
                 {domain === "design" ? (
                     <Figure title="Labour cost by employee" sub="Hours already logged, costed at each person's rate."
                         table={{ cols: [{ label: "Employee" }, { label: "Hours", right: true }, { label: "Cost", right: true }], rows: costs.labourByPerson.map((p) => [p.name, fmtH(p.minutes), money.fmt(p.usd)]) }}>
@@ -337,7 +338,7 @@ export function CostsTab({ costs, error, retry, tiles }: { costs: Costs | undefi
                 </Figure>
             </div>
 
-            <div className="panel mt">
+            <div className="panel mt" {...spotProps("financials_biggest_costs")}>
                 <div className="panel-head"><div><div className="panel-title">Biggest single expenses</div><div className="panel-sub">Across every project.</div></div></div>
                 <div className="tbl-wrap">
                     <table className="tbl tbl-min-sm">

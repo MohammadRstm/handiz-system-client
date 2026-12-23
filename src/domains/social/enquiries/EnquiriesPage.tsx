@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import Pager from "@/shared/components/Data-Tables/Pager";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
@@ -25,7 +26,15 @@ export default function EnquiriesPage() {
     const [status, setStatus] = useState<EnquiryStatus | "all">("all");
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
-    const [open, setOpen] = useState<number | null>(null);
+    // the open one is in the address (?enquiry=<id>), so a link, or Proton, opens it too
+    const [params, setParams] = useSearchParams();
+    const linked = Number(params.get("enquiry"));
+    const open = Number.isInteger(linked) && linked > 0 ? linked : null;
+    const setOpen = (id: number | null) => {
+        const next = new URLSearchParams(params);
+        if (id != null) next.set("enquiry", String(id)); else next.delete("enquiry");
+        setParams(next, { replace: id == null });
+    };
     const top = useRef<HTMLDivElement>(null);
     const searched = useDebounce({ value: search.trim(), debounceTimeMs: 300 });
     const query = useEnquiries({ status: status === "all" ? undefined : status, search: searched || undefined, page, pageSize: PAGE_SIZE });

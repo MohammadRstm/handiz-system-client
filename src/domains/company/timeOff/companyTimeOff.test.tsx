@@ -52,6 +52,23 @@ describe("the super admins' time off", () => {
         expect(asked).toEqual(["pending"]);
     });
 
+    it("finds the request ?request= names in a later view, marking its row", async () => {
+        const asked: string[] = [];
+        renderApp("/company/time-off?request=9", rana, listHandler({
+            pending: [request()], current: [request({ id: 7, reason: "Conference", status: "approved", isPaid: true })],
+            past: [request({ id: 9, reason: "Wedding abroad", status: "approved", isPaid: true, firstDay: "2026-10-01", lastDay: "2026-10-03" })],
+        }, asked));
+        const row = rowOf(await screen.findByText("Wedding abroad"));
+        expect(row).toHaveAttribute("aria-current", "true");
+        expect(asked).toEqual(["pending", "current", "past"]);
+        expect(screen.queryByText("Conference")).toBeNull();
+    });
+
+    it("gives up quietly when the request named is in no view", async () => {
+        renderApp("/company/time-off?request=99", rana, listHandler({ pending: [request()] }));
+        expect(await screen.findByText("No past time off")).toBeInTheDocument();
+    });
+
     it("shows an empty tab plainly", async () => {
         renderApp("/company/time-off", rana, listHandler({}));
         expect(await screen.findByText("Nothing waiting")).toBeInTheDocument();

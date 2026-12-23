@@ -59,7 +59,7 @@ function AccountBlock({ account: a, hours }: { account: AccountPublishing; hours
                     {a.slots.length > 0 ? <SlotGrid slots={a.slots} hours={hours} label={`When posts on ${name} did well`} /> : <p className="muted">Nothing went out in the last year.</p>}
                 </Panel>
             </div>
-            <Panel title="Consistency" sub="This period's posts, week by week. Posts and followers are set side by side: one isn't the cause of the other.">
+            <Panel spot="social_consistency" title="Consistency" sub="This period's posts, week by week. Posts and followers are set side by side: one isn't the cause of the other.">
                 <KpiStrip items={[
                     { key: "posts", label: "Posts out", value: fmtNumber(c.posts) },
                     { key: "week", label: "Posts a week", value: c.postsPerWeek.toFixed(1) },

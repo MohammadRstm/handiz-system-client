@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
@@ -22,7 +22,8 @@ type DayTotal = { minutes: number; people: number; off: number };
  * darker the more hours, the company holidays in red, and the days someone was on time off in yellow (half green, half
  * yellow when hours were logged too). Execution logs no hours, so it has none here. A month opens on its own
  * (`?month=`), where super admins add holidays; a day opens as the project Timeline's day does, across every project
- * (`?day=`). A holiday link (`?holidays=` from a notification, Proton or search) opens on its month.
+ * (`?day=`). A holiday link (`?holidays=` from a notification, Proton or search) opens on its month; `?holiday={id}`
+ * (Proton) opens that holiday in its month, in its window for those who set holidays.
  */
 export default function CompanyCalendarPage() {
     const today = companyToday();
@@ -35,6 +36,28 @@ export default function CompanyCalendarPage() {
         : Number.isInteger(yearParam) && yearParam >= CALENDAR_FIRST_YEAR && yearParam <= thisYear + 1 ? yearParam : thisYear;
     const day = /^\d{4}-\d{2}-\d{2}$/.test(params.get("day") ?? "") ? params.get("day") : null;
     const [holiday, setHoliday] = useState<Holiday | "new" | null>(null);
+
+    // ?holiday={id} (Proton): the calendar moves to that holiday's month and, for those who set holidays, opens it
+    const linkedId = Number(params.get("holiday")) || null;
+    const nearby = [useHolidays(thisYear - 1), useHolidays(thisYear), useHolidays(thisYear + 1)];
+    const linkedLoaded = nearby.every((q) => q.data || q.isError);
+    const linkedHoliday = linkedId != null ? nearby.flatMap((q) => q.data ?? []).find((h) => h.id === linkedId) ?? null : null;
+    const linkedMonthKey = linkedHoliday?.days.length ? [...linkedHoliday.days].sort()[0].slice(0, 7) : null;
+    const linkedOpen = linkedHoliday && canSet ? linkedHoliday : null;
+    useEffect(() => {
+        if (linkedId == null || !linkedLoaded) return;
+        setParams((current) => {
+            const out = new URLSearchParams(current);
+            if (linkedMonthKey && out.get("month") !== linkedMonthKey) out.set("month", linkedMonthKey);
+            // the link is spent once the month is shown, unless its window is still to be shown
+            if (!linkedOpen) out.delete("holiday");
+            return out.toString() === current.toString() ? current : out;
+        }, { replace: true });
+    }, [linkedId, linkedLoaded, linkedMonthKey, linkedOpen, setParams]);
+    const closeHoliday = () => {
+        setHoliday(null);
+        if (linkedId != null) setParams((current) => { const out = new URLSearchParams(current); out.delete("holiday"); return out; }, { replace: true });
+    };
 
     const work = useCalendarYear(year);
     const holidays = useHolidays(year);
@@ -105,8 +128,8 @@ export default function CompanyCalendarPage() {
                     )}
 
             {day && <DayModal day={day} prev={prevDay} next={nextDay} onDay={openDay} onClose={() => go({ day: null })} />}
-            {holiday && <HolidayModal holiday={holiday === "new" ? undefined : holiday} month={month ?? undefined}
-                year={holiday === "new" && !month ? year : undefined} onClose={() => setHoliday(null)} />}
+            {(holiday || linkedOpen) && <HolidayModal holiday={(holiday ?? linkedOpen) === "new" ? undefined : (holiday ?? linkedOpen) as Holiday} month={month ?? undefined}
+                year={holiday === "new" && !month ? year : undefined} onClose={closeHoliday} />}
         </div>
     );
 }

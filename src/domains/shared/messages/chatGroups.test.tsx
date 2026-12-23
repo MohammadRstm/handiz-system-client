@@ -92,6 +92,31 @@ describe("Chat groups", () => {
         await waitFor(() => expect(window.location.search).toBe("?custom=41"));
     });
 
+    // Proton opens these windows from the link: showing them, never changing a group
+    it("open their window from the link, for whoever manages groups, and take the flag out of the address", async () => {
+        renderApp("/design/messages?groups=new", rana, ...groupHandlers);
+        expect(await screen.findByRole("dialog", { name: "New group" })).toBeInTheDocument();
+        await waitFor(() => expect(window.location.search).not.toContain("groups="));
+    });
+
+    it("open the list of every group and one group's own window from the link", async () => {
+        renderApp("/design/messages?groups=all", rana, ...groupHandlers);
+        expect(await screen.findByRole("dialog", { name: "Chat groups" })).toBeInTheDocument();
+    });
+
+    it("open one group's window from the link", async () => {
+        renderApp("/design/messages?managegroup=40", rana, ...groupHandlers);
+        expect(await screen.findByRole("dialog", { name: "Manage Site leads" })).toBeInTheDocument();
+        await waitFor(() => expect(window.location.search).not.toContain("managegroup="));
+    });
+
+    it("open no group window from the link for someone who can't manage groups", async () => {
+        renderApp("/design/messages?groups=new", sarah, ...groupHandlers);
+        await screen.findByText("Pour on Monday").catch(() => undefined);
+        await waitFor(() => expect(window.location.search).not.toContain("groups="));
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
     it("show no way to make groups to someone without the permission, but let them leave a group they're in", async () => {
         let left = false;
         renderApp("/design/messages?custom=40", sarah,

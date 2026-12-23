@@ -24,7 +24,7 @@ const PANELS: Record<Domain, ProjectPanels> = {
         hasOverview: (p) => p.has(P.WORK_ENTRY_VIEW_OWN) || (!p.has(P.FINANCIAL_VIEW) && !p.has(P.WORK_ENTRY_VIEW_ALL)),
         financials: (project) => <DesignFinancials project={project} />,
         // what the client was asked and paid, apart from the profit: the invoices, then each payment under them
-        payments: (project) => <><BillingBand project={project} /><ProjectPayments project={project} /></>,
+        payments: (project) => <><BillingBand project={project} spot="project_invoices" /><ProjectPayments project={project} spot="project_payments_received" /></>,
         vos: (project) => <DesignVosTab project={project} />,
         analytics: (project) => <DesignAnalytics project={project} />,
         contributors: (project) => <DesignContributors project={project} />,

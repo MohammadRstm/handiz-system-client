@@ -154,7 +154,7 @@ function RecentWork({ projectId, entries, total, canLog }: { projectId: number; 
     return (
         <Panel title="Your recent work" sub="Every entry keeps the exact start and end time you recorded." bodyStyle={{ paddingTop: 2 }}
             tools={canLog && <button className="btn btn-sm" onClick={() => openLogWork({ projectId })}><Icon name="plus" />Log work</button>}
-            foot={total > 12 && myWork && <button className="btn btn-sm btn-quiet" onClick={() => navigate(`/design/my-work?project=${projectId}`)}>See all {total} entries in My work</button>}>
+            foot={total > 12 && myWork && <button className="btn btn-sm btn-quiet" onClick={() => navigate(`/design/my-work?project=${projectId}`)}>See all {total} entries in My work</button>} spot="project_recent_work">
             {!entries ? <SkeletonLines lines={4} /> : entries.slice(0, 12).map((e) => (
                 <EntryRow key={e.id} entry={e} showProject={false} showCreated canAttach
                     right={canLog ? <EntryActions entry={e} onDelete={del} /> : null} />
