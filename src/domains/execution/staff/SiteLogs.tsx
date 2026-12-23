@@ -25,6 +25,7 @@ import { SITE_LOG_EMPTY, SITE_LOG_MAX, useEditSiteLog, useSiteLogs, useWriteSite
 import { useLogPhotos } from "./useLogPhotos";
 import { useVoiceNote } from "./useVoiceNote";
 import VoiceNoteField from "./VoiceNoteField";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 const PAGE_SIZE = 25;
 
@@ -102,10 +103,12 @@ type SiteLogBrowserProps = {
     projectId?: number;
     userId?: number;
     title?: string;
+    /** The part Proton names for these logs on the page they are on. */
+    spot?: ProtonSpot;
 };
 
 /** Daily logs, newest first, grouped by day, with filters for the site, the person, the days and words in them. */
-export function SiteLogBrowser({ mine, sites, people, projectId, userId, title = "Logs" }: SiteLogBrowserProps) {
+export function SiteLogBrowser({ mine, sites, people, projectId, userId, title = "Logs", spot }: SiteLogBrowserProps) {
     const [site, setSite] = useState("");
     const [person, setPerson] = useState("");
     const [from, setFrom] = useState("");
@@ -122,7 +125,7 @@ export function SiteLogBrowser({ mine, sites, people, projectId, userId, title =
     const filtered = !!(site || person || from || to || words);
 
     return (
-        <div className="panel mt">
+        <div className="panel mt" {...spotProps(spot)}>
             <div className="panel-head">
                 <div className="grow"><div className="panel-title">{title}</div>{data && <div className="panel-sub">{data.totalCount} {data.totalCount === 1 ? "log" : "logs"}</div>}</div>
             </div>

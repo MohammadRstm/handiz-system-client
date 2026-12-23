@@ -13,6 +13,7 @@ import EntryComments from "./EntryComments";
 import { commentCount } from "./entryWords";
 import { entryBody, uploadFile, useSaveEntry, type WorkEntry } from "./workApi";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps } from "@/shared/utils/protonSpot";
 import { ScopeTag } from "./Scope";
 
 
@@ -87,7 +88,7 @@ export default function EntryRow({ entry: e, showProject = true, showPerson, sho
             )}
             {/* its left edge in its project's colour */}
             <div className={cx("entry", variant === "day" && "entry-day", e.project.tint && "pc", onOpen && "click")} style={e.project.tint ? { ["--pc" as string]: e.project.tint } : undefined}
-                title={onOpen ? "Open this entry" : undefined} {...clickable(onOpen ? () => onOpen(e) : undefined, "button")}>
+                title={onOpen ? "Open this entry" : undefined} {...clickable(onOpen ? () => onOpen(e) : undefined, "button")} {...rowProps("work_entry", e.id)}>
                 {variant === "day" ? (
                     <>
                         <div className="grow" style={{ minWidth: 0 }}>

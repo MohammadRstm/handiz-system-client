@@ -29,7 +29,7 @@ const PATHS = [
     "overview", "projects", "projects/:id", "clients", "clients/:id", "people", "people/:id", "financials",
     "my-work", "meetings", "calendar", "activity", "reports", "profile", "settings", "notifications", "messages", "assistant/:chatId?", "help",
     "daily-log", "sites", "site-logs", "pocket", "time-off", "boq-sites", "boq-sites/:id", "advances", "log-hours", "requirements", "overview/not-logging",
-    "overview/workload", "overview/handed-out",
+    "overview/workload", "overview/handed-out", "supplier-orders", "supplier-orders/:id",
 ] as const;
 
 // one letter per path, in PATHS order: o open, h home, d denied (everyone here has Proton, so its page opens in their business)
@@ -37,19 +37,19 @@ const PATHS = [
 // the Calendar is everyone's in their businesses (the meetings they see and Proton's follow-ups); Home (log-hours) is a Design employee's start page
 // Settings are everyone's: the theme and Contact the developer, and the sections each person may change
 const MATRIX: Record<PersonaName, Record<Domain, string>> = {
-    superAdmin:        { design: "oooooooohhooohooooo hhdd h dd o hh o o o", execution: "ooooodoohhoddhooooo hhoo h dd o hh d o o" },
+    superAdmin:        { design: "oooooooohhooohooooo hhdd h dd o hh o o o dd", execution: "ooooodoohhoddhooooo hhoo h dd o hh d o o oo" },
     // admins: no Financials until a super admin hands them the money
-    designAdmin:       { design: "ooooooodhhooohooooo hhdd h dd o hh o o o", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h" },
-    executionAdmin:    { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h", execution: "ooooododhhoddhooooo hhod h dd o hh d o o" },
-    designEmployee:    { design: "doodddddoooddoooooo dddd o dd o oo d d d", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h" },
+    designAdmin:       { design: "ooooooodhhooohooooo hhdd h dd o hh o o o dd", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
+    executionAdmin:    { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "ooooododhhoddhooooo hhod h dd o hh d o o oo" },
+    designEmployee:    { design: "doodddddoooddoooooo dddd o dd o oo d d d dd", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
     // site staff: their daily log and their sites, which open from My sites, not the project list
-    executionEmployee: { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h", execution: "ddodddddddoddoooooo oodd d dd o dd d d d" },
+    executionEmployee: { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "ddodddddddoddoooooo oodd d dd o dd d d d oo" },
     // the website's staff belong to no business
-    websiteAdmin:      { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h" },
+    websiteAdmin:      { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
     // so do social media's
-    socialAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h" },
+    socialAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
     // and Talent's
-    talentAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h" },
+    talentAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
 };
 
 const LETTER: Record<string, Outcome> = { o: "open", h: "home", d: "denied" };

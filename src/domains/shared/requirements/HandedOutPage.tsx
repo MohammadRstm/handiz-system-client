@@ -11,6 +11,7 @@ import { fmtDate } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
 import { cx } from "@/shared/utils/cx";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 import { useHandedOut, type HandedOut, type HandedOutItem } from "./requirementsApi";
 
 /** Where a piece of work stands, in the API's words: late, due soon, open or done. */
@@ -47,10 +48,10 @@ function HandedOutRow({ item: i }: { item: HandedOutItem }) {
     );
 }
 
-function Section({ title, items }: { title: string; items: HandedOutItem[] }) {
+function Section({ title, items, spot }: { title: string; items: HandedOutItem[]; spot: ProtonSpot }) {
     if (!items.length) return null;
     return (
-        <div className="panel mt" role="region" aria-label={title}>
+        <div className="panel mt" role="region" aria-label={title} {...spotProps(spot)}>
             <div className="panel-head"><div className="panel-title grow">{title}</div></div>
             <div className="panel-body" style={{ paddingTop: 2 }}>
                 {items.map((i) => <HandedOutRow key={i.id} item={i} />)}
@@ -70,10 +71,10 @@ function Work({ work: w }: { work: HandedOut }) {
     const of = (state: HandedOutItem["state"]) => w.items.filter((i) => i.state === state);
     return (
         <>
-            <Section title="Late" items={of("overdue")} />
-            <Section title="Due soon" items={of("due_soon")} />
-            <Section title="Open" items={of("open")} />
-            <Section title={`Done in the last ${w.days} days`} items={of("done")} />
+            <Section title="Late" items={of("overdue")} spot="handed_out_late" />
+            <Section title="Due soon" items={of("due_soon")} spot="handed_out_due_soon" />
+            <Section title="Open" items={of("open")} spot="handed_out_open" />
+            <Section title={`Done in the last ${w.days} days`} items={of("done")} spot="handed_out_done" />
         </>
     );
 }

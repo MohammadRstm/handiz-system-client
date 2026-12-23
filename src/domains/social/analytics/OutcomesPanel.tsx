@@ -37,7 +37,7 @@ export default function OutcomesPanel({ range, platform }: { range: Span; platfo
     const data = query.data;
     return (
         <div className="sa">
-            <Panel title="What it led to"
+            <Panel spot="social_outcomes" title="What it led to"
                 sub="Each campaign's tagged links, from its posts to its clients. Every step is counted by a different system, so read them side by side: one step is not a share of the one before.">
                 {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="what the campaigns led to" />
                     : !data ? <SkeletonLines lines={4} />

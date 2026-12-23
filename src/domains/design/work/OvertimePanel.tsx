@@ -8,6 +8,7 @@ import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { addMonths, companyToday, fmtDayDate, fmtDur, fmtH, fmtMonthY, fmtRange, monthKey } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
+import { spotProps } from "@/shared/utils/protonSpot";
 import { useMyOvertime } from "./workApi";
 import { loadFailed } from "@/api/queryState";
 
@@ -33,7 +34,7 @@ export default function OvertimePanel({ userId }: OvertimePanelProps) {
     const entries = ot?.entries ?? 0;
 
     return (
-        <div className="panel mt">
+        <div className="panel mt" {...spotProps("person_overtime")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">Overtime</div>

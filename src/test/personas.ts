@@ -29,6 +29,7 @@ const TALENT: PermissionCode[] = [P.TALENT_VIEW, P.TALENT_MANAGE];
 const EXECUTION_ONLY: PermissionCode[] = [
     P.PROJECT_PRICING_MANAGE, P.MATERIAL_CREATE, P.MATERIAL_MANAGE,
     P.LABOUR_REPORT_CREATE, P.LABOUR_REPORT_MANAGE, P.SITE_LOG_CREATE, P.SITE_LOG_VIEW_ALL,
+    P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE,
 ];
 /** Money, hiring, writing to everyone in Announcements and making chat groups: super admins only, unless granted. */
 const SUPER_ADMIN_ONLY: PermissionCode[] = [
@@ -79,7 +80,7 @@ export const personas: Record<PersonaName, CurrentUser> = {
     designEmployee: user(4, "Sarah", "employee", "design",
         [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, P.TIME_OFF_REQUEST, P.PROTON_USE], "Interior designer"),
     executionEmployee: user(5, "Tarek", "employee", "execution",
-        [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.LABOUR_REPORT_CREATE, P.SITE_LOG_CREATE, P.PROTON_USE], "Site engineer"),
+        [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.LABOUR_REPORT_CREATE, P.SITE_LOG_CREATE, P.SUPPLIER_ORDER_CREATE, P.PROTON_USE], "Site engineer"),
     // the website's staff: admins with the website's permissions and nothing else
     websiteAdmin: user(6, "Lea", "admin", "website", WEBSITE, "Web editor"),
     // social media's staff: admins who view, draft and see how their posts do, but cannot publish or change the settings unless it is given them.

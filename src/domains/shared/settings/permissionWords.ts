@@ -25,6 +25,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
             { title: "Own hours", codes: [P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, P.TIME_OFF_REQUEST] },
             { title: "Department's hours", codes: [P.WORK_ENTRY_VIEW_ALL, P.WORK_ENTRY_COMMENT] },
             { title: "Site work", codes: [P.MATERIAL_CREATE, P.MATERIAL_MANAGE, P.LABOUR_REPORT_CREATE, P.LABOUR_REPORT_MANAGE, P.SITE_LOG_CREATE, P.SITE_LOG_VIEW_ALL] },
+            { title: "Supplier orders", codes: [P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE] },
         ],
     },
     {

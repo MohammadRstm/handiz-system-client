@@ -15,6 +15,7 @@ import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { useAppName } from "@/shared/brand";
+import { rowProps, spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 const COLOURS = { paid: "var(--heat-3)", out: "var(--warn-mark)" };
 
@@ -22,7 +23,8 @@ const COLOURS = { paid: "var(--heat-3)", out: "var(--warn-mark)" };
  * A project's client payments (the prototype's BL.BillingBand): what was received of its value, what is
  * owed, its invoices, and New invoice and Record payment. Cash only: it never changes profit or margin.
  */
-export default function BillingBand({ project }: { project: Project }) {
+/** `spot`: the part Proton names for it, a Design project's invoices or a site's. */
+export default function BillingBand({ project, spot }: { project: Project; spot?: ProtonSpot }) {
     const appName = useAppName();
     const permissions = usePermissions();
     const links = useBillingLinks();
@@ -56,7 +58,7 @@ export default function BillingBand({ project }: { project: Project }) {
     const paidInFull = m.revenue > 0.5 && b.received >= m.revenue - 0.5;
 
     return (
-        <div className="panel mt bill-panel">
+        <div className="panel mt bill-panel" {...spotProps(spot)}>
             <div className="money-band">
                 <div>
                     <div className="money-head">
@@ -106,7 +108,7 @@ export default function BillingBand({ project }: { project: Project }) {
                     {voided.length > 0 && (
                         <div className="mt-s">
                             {voided.map((inv) => (
-                                <div key={inv.id} className="cost-row voided click" {...clickable(() => links.openInvoice(inv.id), "button")}>
+                                <div key={inv.id} className="cost-row voided click" {...clickable(() => links.openInvoice(inv.id), "button")} {...rowProps("invoice", inv.id)}>
                                     <span className="mono nowrap" style={{ fontSize: 12 }}>{inv.number}</span>
                                     <span className="grow muted trunc" style={{ fontSize: "11.5px" }}>Voided</span>
                                     <InvoiceStatusPill invoice={inv} />

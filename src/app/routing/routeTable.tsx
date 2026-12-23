@@ -14,6 +14,8 @@ import {
     CompanyExpensesPage,
     DailyLogPage,
     MySitesPage,
+    SupplierOrderPage,
+    SupplierOrdersPage,
     SiteLogsPage,
     PocketPage,
     CompanyOverviewPage,
@@ -214,6 +216,19 @@ export const domainRoutes: DomainRoute[] = [
         path: "site-logs",
         nav: { label: "Daily logs", icon: "file" },
         admin: { element: <SiteLogsPage />, access: executionOnly(all(P.SITE_LOG_VIEW_ALL)) },
+    },
+    {
+        // orders to suppliers, kept under Execution projects and apart from their money: each person's own, everyone's for admins
+        path: "supplier-orders",
+        nav: { label: "Supplier orders", icon: "list" },
+        admin: { element: <SupplierOrdersPage />, access: executionOnly(any(P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE)) },
+        employee: { element: <SupplierOrdersPage />, access: executionOnly(any(P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE)) },
+    },
+    {
+        path: "supplier-orders/:id",
+        navKey: "supplier-orders",
+        admin: { element: <SupplierOrderPage />, access: executionOnly(any(P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE)) },
+        employee: { element: <SupplierOrderPage />, access: executionOnly(any(P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE)) },
     },
     {
         path: "financials",

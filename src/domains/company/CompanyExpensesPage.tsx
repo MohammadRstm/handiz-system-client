@@ -23,6 +23,7 @@ import OneOffPanel from "./OneOffPanel";
 import OverheadModal from "./OverheadModal";
 import OverheadGroupsModal from "./OverheadGroupsModal";
 import { loadFailed } from "@/api/queryState";
+import { spotProps, rowProps } from "@/shared/utils/protonSpot";
 
 const monthLabel = (m: string) => MONTHS[+m.slice(5, 7) - 1];
 /** The composition bar's colours, one per category shown. */
@@ -63,6 +64,9 @@ export default function CompanyExpensesPage() {
         setEditing(null);
         if (asked || params.has("edit")) { params.delete("add"); params.delete("edit"); setParams(params, { replace: true }); }
     };
+    // ?oneoff={id} (from Proton) opens that one-off expense, in whichever month it was spent
+    const linkedOneOff = canEdit || seesCompany ? Number(params.get("oneoff")) || null : null;
+    const closeLinkedOneOff = () => { params.delete("oneoff"); setParams(params, { replace: true }); };
     const closeOneOff = () => {
         setEditingOneOff(null);
         if (askedOneOff) { params.delete("add"); setParams(params, { replace: true }); }
@@ -148,7 +152,7 @@ export default function CompanyExpensesPage() {
                     ]} />
                     {loadFailed(monthsQuery) && <div className="mt-s"><LoadError error={monthsQuery.error} retry={() => monthsQuery.refetch()} what="the months" /></div>}
 
-                    <div className={seesCompany ? "grid g-8-4 mt" : "mt"}>
+                    <div className={seesCompany ? "grid g-8-4 mt" : "mt"} {...spotProps("expenses_charts")}>
                         {seesCompany && <Figure title={`What company expenses do to each month · ${chartYear}`}
                             sub="The company's net profit, after company expenses, one-off expenses, fixed salaries, paid leave, the overtime premium, advances written off, advertising and AI media, against what it would have been without them."
                             tools={
@@ -191,7 +195,7 @@ export default function CompanyExpensesPage() {
                         </div>
                     </div>
 
-                    <div className="panel mt">
+                    <div className="panel mt" {...spotProps("expenses_recurring")}>
                         <div className="panel-head">
                             <div>
                                 <div className="panel-title">Recurring monthly expenses</div>
@@ -210,7 +214,7 @@ export default function CompanyExpensesPage() {
                                     <thead><tr><th>Name</th><th>Category</th><th className="r">Monthly</th><th className="r">Per year</th><th>Status</th><th>Since</th>{canEdit && <th />}</tr></thead>
                                     <tbody>
                                         {o.lines.slice().sort((a, b) => (b.currentAmount ?? 0) - (a.currentAmount ?? 0)).map((line) => (
-                                            <tr key={line.id}>
+                                            <tr key={line.id} {...rowProps("company_expense", line.id)}>
                                                 <td><b>{line.name}</b></td>
                                                 <td className="muted">{line.group.name}</td>
                                                 <td className="r mono">{line.currentAmount != null ? money.fmt(line.currentAmount, line.currency) : <span className="muted">-</span>}</td>
@@ -247,7 +251,7 @@ export default function CompanyExpensesPage() {
                         <div className="panel-foot"><span className="muted">Cancelling a line stops it after this month - past months keep the cost they carried.</span></div>
                     </div>
 
-                    <OneOffPanel onEdit={setEditingOneOff} />
+                    <OneOffPanel onEdit={setEditingOneOff} linked={linkedOneOff} onLinked={closeLinkedOneOff} />
                 </>
             )}
             {managing && <OverheadGroupsModal onClose={() => setManaging(false)} />}

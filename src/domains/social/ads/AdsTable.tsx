@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Link } from "react-router";
 import Pager from "@/shared/components/Data-Tables/Pager";
 import Panel from "@/shared/components/Data/Panel";
+import { rowProps } from "@/shared/utils/protonSpot";
 import { ChipGroup, SearchInput } from "@/shared/components/Forms/Filters";
 import Select from "@/shared/components/Forms/Select";
 import { fmtNumber } from "@/shared/format/time";
@@ -42,7 +43,7 @@ export default function AdsTable({ rows, goal, status, search, onGoal, onStatus,
     // never past the last page when the list gets shorter
     const shown = Math.min(page, Math.max(1, Math.ceil(rows.length / ADS_PAGE_SIZE)));
     return (
-        <Panel title="Campaigns" sub="Every boost made here and every campaign made in Ads Manager, with what each spent and brought in this period. Reach adds up each day's, so someone shown an ad on two days counts twice.">
+        <Panel spot="ads_campaigns" title="Campaigns" sub="Every boost made here and every campaign made in Ads Manager, with what each spent and brought in this period. Reach adds up each day's, so someone shown an ad on two days counts twice.">
             <div className="filters" ref={top}>
                 <SearchInput value={search} onChange={onSearch} placeholder="Search the names" width={220} aria-label="Search the campaigns' names" />
                 <ChipGroup value={goal} onChange={onGoal} aria-label="Goal"
@@ -76,7 +77,7 @@ export default function AdsTable({ rows, goal, status, search, onGoal, onStatus,
 function Row({ row }: { row: AdRow }) {
     const status = AD_STATUS[row.status];
     return (
-        <tr>
+        <tr {...rowProps("social_ad", row.id)}>
             <td>
                 <Link className="link" to={`/social/ads/${row.id}`}>{row.name}</Link>
                 {!row.fromHourline && <div className="muted">Made in Ads Manager</div>}

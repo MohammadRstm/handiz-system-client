@@ -41,6 +41,7 @@ import { loadFailed } from "@/api/queryState";
 import MeetingNotes from "./MeetingNotes";
 import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillEmpty, useProtonForm } from "@/domains/shared/proton/formFill";
+import { openerProps, rowProps } from "@/shared/utils/protonSpot";
 
 /** A meeting's people by name: a general meeting's attendees, or those a project meeting invites. */
 export function MeetingNames({ people }: { people: Meeting["attendees"] }) {
@@ -264,14 +265,14 @@ export function ProjectMeetingsTab({ project }: { project: { id: number; title: 
                 sub={project.domain === "execution"
                     ? "Every meeting set for this project, and who set it. Anyone on the project can add one."
                     : "Schedule a meeting for this project. Once its time is set, it shows up on the Timeline alongside the work logged that day."}
-                tools={canCreate && <button className="btn btn-primary btn-sm" onClick={() => setShowNew(true)}><Icon name="plus" />New meeting</button>}>
+                tools={canCreate && <button className="btn btn-primary btn-sm" onClick={() => setShowNew(true)}><Icon name="plus" />New meeting</button>} spot="project_meetings">
                 {query.isPending ? <SkeletonLines lines={3} />
                     : loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the meetings" />
                         : !list.length ? (
                             <Empty art="time" title="No meetings scheduled yet" text="Meetings you add will appear here, and as a red block on the project's Timeline."
                                 action={canCreate && <button className="btn" onClick={() => setShowNew(true)}><Icon name="plus" />New meeting</button>} />
                         ) : list.map((m) => (
-                            <div key={m.id} className="row start" style={{ gap: 12, padding: "10px 0", borderBottom: "1px solid var(--line)" }}>
+                            <div key={m.id} className="row start" style={{ gap: 12, padding: "10px 0", borderBottom: "1px solid var(--line)" }} {...rowProps("meeting", m.id)}>
                                 <Icon name="calendar" style={{ width: 18, height: 18, flex: "none", marginTop: 2, color: "var(--now)" }} />
                                 <div className="grow" style={{ minWidth: 0 }}>
                                     <div className="row wrap" style={{ gap: 8 }}>
@@ -375,7 +376,7 @@ export function MeetingsBoard({ domain, newButton }: { domain: Domain | null; ne
                 {newButton && canCreate && <><span className="grow" /><button className="btn btn-primary btn-sm" onClick={() => setShowNew(true)}><Icon name="plus" />New meeting</button></>}
             </div>
 
-            <Panel className="mt" title="Upcoming" sub={`${upcoming.length} meeting${upcoming.length === 1 ? "" : "s"}`} bodyStyle={{ paddingTop: 2 }}>
+            <Panel className="mt" title="Upcoming" sub={`${upcoming.length} meeting${upcoming.length === 1 ? "" : "s"}`} bodyStyle={{ paddingTop: 2 }} spot="meetings_upcoming">
                 {query.isPending ? <SkeletonLines lines={4} />
                     : loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the meetings" />
                         : upcoming.length ? upcoming.map(Row) : (
@@ -388,8 +389,8 @@ export function MeetingsBoard({ domain, newButton }: { domain: Domain | null; ne
 
             {past.length > 0 && (
                 <Panel className="mt" title="Earlier" sub={`${past.length} meeting${past.length === 1 ? "" : "s"} that already happened`}
-                    tools={<button className="btn btn-sm btn-quiet" onClick={() => setShowPast(!showPast)}><Icon name={showPast ? "chevronUp" : "chevronDown"} />{showPast ? "Hide" : "Show"}</button>}
-                    bodyStyle={{ paddingTop: 2 }}>
+                    tools={<button className="btn btn-sm btn-quiet" {...openerProps(showPast)} onClick={() => setShowPast(!showPast)}><Icon name={showPast ? "chevronUp" : "chevronDown"} />{showPast ? "Hide" : "Show"}</button>}
+                    bodyStyle={{ paddingTop: 2 }} spot="meetings_earlier">
                     {showPast ? past.map(Row) : undefined}
                 </Panel>
             )}

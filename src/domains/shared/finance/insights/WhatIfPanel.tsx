@@ -18,6 +18,7 @@ import {
     COST_SOURCES, MAX_DELAY_WEEKS, useProjectScenario,
     type CostSource, type OwedSettlement, type ProjectInsight, type ProjectScenario, type ScenarioFigures, type ScenarioLevers,
 } from "./insightsApi";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 const WEEKS: NumberShape = { digits: 3, decimals: 0, max: MAX_DELAY_WEEKS };
 
@@ -87,7 +88,7 @@ function WhatIf({ insight, onClear }: { insight: ProjectInsight; onClear: () => 
     }
 
     return (
-        <div className="panel mt" role="region" aria-label="What if">
+        <div className="panel mt" role="region" aria-label="What if" {...spotProps("project_what_if")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">What if…</div>

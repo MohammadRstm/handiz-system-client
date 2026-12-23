@@ -96,7 +96,7 @@ function ShortDaysPanel({ today }: { today: string }) {
     const ongoing = month === thisMonth;
 
     return (
-        <Panel className="mt short-days" title="Days you were short"
+        <Panel className="mt short-days" title="Days you were short" spot="log_hours_short_days"
             sub={loadFailed(query) ? undefined : !data || query.isPlaceholderData ? "…" : days.length
                 ? `${days.length === 1 ? "1 day" : `${days.length} days`} · ${fmtDur(missing)} missing${ongoing ? " so far, up to yesterday" : ""}`
                 : ongoing ? "Up to yesterday" : undefined}
@@ -145,7 +145,7 @@ function MyRequirementsPanel() {
     const items = [...(query.data?.items ?? [])].sort((a, b) => (a.deadline ?? "9999").localeCompare(b.deadline ?? "9999"));
     const overdue = query.data?.overdue ?? 0;
     return (
-        <Panel className="mt" title="Your requirements"
+        <Panel className="mt" title="Your requirements" spot="log_hours_requirements"
             sub={query.data ? (items.length ? `${items.length} open${overdue ? ` · ${overdue} overdue` : ""}, the soonest due first` : undefined) : undefined}
             tools={items.length > 0 && <button className="btn btn-sm" onClick={() => navigate("/design/requirements")}>See all</button>}
             bodyStyle={{ paddingTop: 2 }}>

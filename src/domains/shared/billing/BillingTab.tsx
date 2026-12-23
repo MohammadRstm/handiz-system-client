@@ -23,6 +23,7 @@ import { invoiceStateOf } from "./invoiceStatus";
 import { loadFailed } from "@/api/queryState";
 import HelpHint from "@/domains/shared/help/HelpHint";
 import { useAppName } from "@/shared/brand";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 type Filter = "all" | "open" | "overdue" | "paid" | "draft";
 
@@ -87,7 +88,7 @@ export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: M
                 { key: "overdue", label: "Overdue invoices", value: p?.overdueCount ?? 0, sub: <span>{p?.oldestOverdueDays ? `oldest ${p.oldestOverdueDays} days` : "nothing late"}</span> },
             ]} />
 
-            <div className="grid g-8-4 mt">
+            <div className="grid g-8-4 mt" {...spotProps("financials_billing_trend")}>
                 <Figure title="Invoiced against collected, month by month" sub="Are we billing the work, and is the money following?"
                     table={{ cols: [{ label: "Month" }, { label: "Invoiced", right: true }, { label: "Collected", right: true }], rows: (b?.monthly ?? []).map((m) => [fmtMonthY(m.month), money.fmt(m.invoiced), money.fmt(m.collected)]) }}>
                     {!b ? <SkeletonLines lines={7} /> : (
@@ -115,7 +116,7 @@ export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: M
                 </Figure>
             </div>
 
-            <div className="grid g-2 mt">
+            <div className="grid g-2 mt" {...spotProps("financials_who_owes")}>
                 <Figure title="Who owes us money" sub="Outstanding balance by client - the chase list."
                     table={{ cols: [{ label: "Client" }, { label: "Invoiced", right: true }, { label: "Collected", right: true }, { label: "Outstanding", right: true }], rows: (b?.byClient ?? []).map((c) => [c.name, money.fmt(c.invoiced), money.fmt(c.received), money.fmt(c.outstanding)]) }}>
                     {!b ? <SkeletonLines lines={5} /> : owing.length ? (
@@ -136,7 +137,7 @@ export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: M
                 </Figure>
             </div>
 
-            <div className="panel mt">
+            <div className="panel mt" {...spotProps("financials_invoices")}>
                 <div className="panel-head">
                     <div className="grow">
                         <div className="panel-title">Invoice register</div>
@@ -162,7 +163,7 @@ export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: M
                 </div>
             </div>
 
-            <div className="panel mt">
+            <div className="panel mt" {...spotProps("financials_payments")}>
                 <div className="panel-head">
                     <div><div className="panel-title">Payments received</div><div className="panel-sub">Cash recorded by an admin after it arrived - bank, cheque or cash.</div></div>
                 </div>

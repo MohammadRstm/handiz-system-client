@@ -14,6 +14,7 @@ import { money } from "@/shared/format/money";
 import { dayKey, fmtDate, fmtDateY, fmtDayDateY, fmtNumber, relDay } from "@/shared/format/time";
 import { useSiteRecords, type SiteRecords } from "./siteRecordsApi";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 import { loadFailed } from "@/api/queryState";
 
 type Record_ = SiteRecords["recent"][number];
@@ -67,7 +68,7 @@ export default function SiteWork({ userId, joinedOn }: { userId: number | null; 
             </div>
 
             <div className="grid g-7-5 mt">
-                <div className="panel" ref={anchor} aria-label="Recent activity">
+                <div className="panel" ref={anchor} aria-label="Recent activity" {...spotProps("person_site_activity")}>
                     <div className="panel-head"><div><div className="panel-title">Recent activity</div><div className="panel-sub">Newest entries, grouped by day.</div></div></div>
                     <div className="panel-body" style={{ paddingTop: 2 }}>
                         {!r ? <SkeletonLines lines={6} /> : r.recent.length === 0 ? <Empty art="time" title="No activity recorded yet" /> : groupByDay(r.recent).map((g) => (
@@ -91,14 +92,14 @@ export default function SiteWork({ userId, joinedOn }: { userId: number | null; 
                     </div>
                 </div>
 
-                <div className="panel">
+                <div className="panel" {...spotProps("person_site_projects")}>
                     <div className="panel-head"><div><div className="panel-title">Projects</div></div></div>
                     <div className="tbl-wrap">
                         <table className="tbl">
                             <thead><tr><th>Project</th><th className="r">Value</th><th className="r">Entries</th><th>Last</th></tr></thead>
                             <tbody>
                                 {projects.map((p) => (
-                                    <tr key={p.projectId} className="click" {...clickable(() => openProject(p.projectId))}>
+                                    <tr key={p.projectId} className="click" {...clickable(() => openProject(p.projectId))} {...rowProps("project", p.projectId)}>
                                         <td>
                                             <div className="pname">
                                                 <ProjectTile size="sm" />

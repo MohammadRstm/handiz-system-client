@@ -9,6 +9,7 @@ import { usePayments } from "../../shared/billing/billingApi";
 import type { Project } from "../../shared/projects/projectsApi";
 import { SITE_COLORS, siteMoneyOf } from "./siteMoney";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 type SiteMoneyPanelProps = {
     project: Project;
@@ -58,7 +59,7 @@ export default function SiteMoneyPanel({ project, onRecordPayment, onEditPricing
     ];
 
     return (
-        <div className="panel mt xm-panel">
+        <div className="panel mt xm-panel" {...spotProps("site_money")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">Project money</div>

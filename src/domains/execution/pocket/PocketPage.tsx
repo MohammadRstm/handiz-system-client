@@ -23,6 +23,7 @@ import { fmtDateY } from "@/shared/format/time";
 import useDebounce from "@/shared/hooks/useDebounce";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
+import { spotProps } from "@/shared/utils/protonSpot";
 import { projectLabel } from "../../shared/projects/projectCodes";
 import { useProjects } from "../../shared/projects/projectsApi";
 import {
@@ -132,7 +133,7 @@ function Requests({ requests, balance }: { requests: PocketRequest[]; balance: n
     const [approving, setApproving] = useState<PocketRequest | null>(null);
     const [denying, setDenying] = useState<PocketRequest | null>(null);
     return (
-        <div className="panel mt" aria-label="Waiting for a decision">
+        <div className="panel mt" aria-label="Waiting for a decision" {...spotProps("pocket_requests")}>
             <div className="panel-head">
                 <div>
                     <div className="panel-title">Waiting for a decision</div>
@@ -201,7 +202,7 @@ function Contributions() {
     const anchor = useRef<HTMLDivElement>(null);
     const data = entries.data;
     return (
-        <div className="panel mt" ref={anchor} aria-label="Contributions">
+        <div className="panel mt" ref={anchor} aria-label="Contributions" {...spotProps("pocket_contributions")}>
             <div className="panel-head">
                 <div>
                     <div className="panel-title">Contributions</div>

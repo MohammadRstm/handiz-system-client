@@ -15,6 +15,7 @@ import { loadFailed } from "@/api/queryState";
 import MetricChecksPanel from "./analytics/MetricChecksPanel";
 import TaggedLinksWindow from "./links/TaggedLinksWindow";
 import { PlatformLogo } from "./PlatformLogo";
+import { useAskedWindow } from "./useAskedWindow";
 import { useCheckSocialConnection, useSocialConnection, type SocialAccount, type SocialConnection } from "./socialApi";
 
 const PLATFORM: Record<SocialAccount["platform"], string> = { facebook: "Facebook Page", instagram: "Instagram" };
@@ -32,11 +33,13 @@ export default function SocialAccountsPage() {
     const query = useSocialConnection();
     const connection = query.data;
     const [linking, setLinking] = useState(false);
+    // ?links=1 (from Proton) opens the bio's link window, as the button does
+    const [askedLinks, clearLinks] = useAskedWindow("links", true);
     return (
         <div className="page">
             <PageHead title="Accounts" sub="The Facebook Page and Instagram account the company posts to."
                 actions={<button type="button" className="btn" onClick={() => setLinking(true)}><Icon name="external" />Link for the bio</button>} />
-            {linking && <TaggedLinksWindow campaignId={null} onClose={() => setLinking(false)} />}
+            {(linking || askedLinks) && <TaggedLinksWindow campaignId={null} onClose={() => { setLinking(false); clearLinks(); }} />}
             {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the connection" />
                 : !connection ? <div className="panel"><div className="panel-body"><SkeletonLines lines={5} /></div></div>
                     : !connection.configured ? <NotConnected />

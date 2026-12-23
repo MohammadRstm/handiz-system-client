@@ -53,6 +53,14 @@ describe("support staff on the company's people", () => {
         expect(within(row).queryByText(/support-staff\.invalid/)).not.toBeInTheDocument();
     });
 
+    it("opens the add window and a support staff member's time off window from ?addStaff= and ?staffOff=", async () => {
+        const { handlers } = api();
+        renderApp("/company/overview?tab=people&addStaff=1", rana, ...handlers);
+        expect(await screen.findByRole("dialog")).toHaveTextContent(/support staff/i);
+        renderApp("/company/overview?tab=people&staffOff=50", rana, ...handlers);
+        expect(await screen.findByRole("dialog", { name: /time off/i })).toBeInTheDocument();
+    });
+
     it("adds one, saying what is missing before sending", async () => {
         const { calls, handlers } = api();
         renderApp("/company/overview?tab=people", rana, ...handlers);

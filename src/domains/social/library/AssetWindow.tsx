@@ -27,6 +27,8 @@ type Props = {
     canManage: boolean;
     /** Higgsfield is set up and the caller may ask it to make something from a picture. */
     canMake: boolean;
+    /** Open the Make window at once (Proton's link): only where its button would show. */
+    startMaking?: boolean;
     onClose: () => void;
 };
 
@@ -34,7 +36,7 @@ type Props = {
  * A picture or video of the library, opened from its link (?item=): the larger working copy (a video plays), what is
  * known about it, its name, note and credit, and downloads. Someone who manages social media changes and deletes it.
  */
-export default function AssetWindow({ id, canManage, canMake, onClose }: Props) {
+export default function AssetWindow({ id, canManage, canMake, startMaking = false, onClose }: Props) {
     const query = useSocialAsset(id);
     const detail = query.data;
     // the working copy's link may have run out: it is asked for again, once
@@ -45,7 +47,7 @@ export default function AssetWindow({ id, canManage, canMake, onClose }: Props) 
         void query.refetch();
     };
 
-    if (detail) return <Details detail={detail} canManage={canManage} canMake={canMake} onPreviewFailed={previewFailed} onClose={onClose} />;
+    if (detail) return <Details detail={detail} canManage={canManage} canMake={canMake} startMaking={startMaking} onPreviewFailed={previewFailed} onClose={onClose} />;
     return (
         <Modal title="Library item" size="lg" onClose={onClose}>
             {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="this item" /> : <SkeletonLines lines={6} />}
@@ -53,7 +55,7 @@ export default function AssetWindow({ id, canManage, canMake, onClose }: Props) 
     );
 }
 
-function Details({ detail, canManage, canMake, onPreviewFailed, onClose }: { detail: SocialAssetDetail; canManage: boolean; canMake: boolean; onPreviewFailed: () => void; onClose: () => void }) {
+function Details({ detail, canManage, canMake, startMaking, onPreviewFailed, onClose }: { detail: SocialAssetDetail; canManage: boolean; canMake: boolean; startMaking: boolean; onPreviewFailed: () => void; onClose: () => void }) {
     const { asset } = detail;
     const video = asset.kind === "video";
     const noun = video ? "video" : "picture";
@@ -67,6 +69,9 @@ function Details({ detail, canManage, canMake, onPreviewFailed, onClose }: { det
     const [making, setMaking] = useState(false);
     // Higgsfield makes from a ready picture, never from a video
     const makeable = canMake && !video && asset.status === "ready";
+    // asked for by link: shown while it is makeable, until it is closed once
+    const [askedDone, setAskedDone] = useState(false);
+    const showMake = making || (startMaking && makeable && !askedDone);
 
     const trimmed = name.trim();
     const problems = {
@@ -172,7 +177,7 @@ function Details({ detail, canManage, canMake, onPreviewFailed, onClose }: { det
                     </div>
                 </div>
             </div>
-            {making && <MakeWindow source={asset} onClose={() => setMaking(false)} />}
+            {showMake && <MakeWindow source={asset} onClose={() => { setMaking(false); setAskedDone(true); }} />}
             {deleting && <DeleteWindow id={asset.id} name={asset.name} noun={noun} onClose={() => setDeleting(false)} onDeleted={onClose} />}
         </Modal>
     );

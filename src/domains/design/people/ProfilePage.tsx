@@ -47,6 +47,7 @@ import EditProfileModal, { type ProfilePerson } from "./EditProfileModal";
 import PersonActions from "./PersonActions";
 import { useEmployee, useLabourCost, usePayHistory, usePersonEntries, usePersonHours, usePersonWorkSummary } from "./peopleWorkApi";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 import { loadFailed } from "@/api/queryState";
 import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 
@@ -186,7 +187,7 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
                         <SiteWork userId={self ? null : person.id} joinedOn={extra.joinedOn ?? null} />
                         {/* their daily logs: their own, or anyone's for whoever reads every site's */}
                         {self ? permissions.has(P.SITE_LOG_CREATE) && <SiteLogBrowser mine title="Daily logs" />
-                            : permissions.has(P.SITE_LOG_VIEW_ALL) && <SiteLogBrowser mine={false} userId={person.id} title="Daily logs" />}
+                            : permissions.has(P.SITE_LOG_VIEW_ALL) && <SiteLogBrowser mine={false} userId={person.id} title="Daily logs" spot="person_daily_logs" />}
                     </>
                 )
             ) : seesWork ? (
@@ -251,17 +252,17 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
             ]} />
 
             {userId != null && <OvertimePanel userId={userId} />}
-            {self ? <MyHoursBalance /> : hours.data ? <HoursBalance hours={hours.data} self={false} /> : null}
+            {self ? <MyHoursBalance spot="profile_hours_balance" /> : hours.data ? <HoursBalance hours={hours.data} self={false} spot="person_hours_balance" /> : null}
             {userId != null && permissions.has(P.FINANCIAL_VIEW) && <CostPanel userId={userId} first={first} entries={s?.entryCount ?? 0} />}
 
-            <div className="panel mt">
+            <div className="panel mt" {...spotProps(self ? "profile_activity" : "person_activity")}>
                 <div className="panel-head">
                     <div><div className="panel-title">Activity</div><div className="panel-sub">Every day {self ? "you" : first} logged work in the last year.</div></div>
                 </div>
                 <div className="panel-body">{!s ? <SkeletonLines lines={4} /> : <CalendarHeat weeks={52} value={(k) => daily.get(k)?.minutes ?? 0} color={(k) => daily.get(k)?.tint} />}</div>
             </div>
 
-            <div className="grid g-7-5 mt">
+            <div className="grid g-7-5 mt" {...spotProps(self ? "profile_charts" : "person_hours_charts")}>
                 <Figure title="Hours per week" sub="Last 16 weeks - is the pace changing?"
                     table={{ cols: [{ label: "Week of" }, { label: "Hours", right: true }, { label: "Entries", right: true }], rows: weekly.map((w) => [fmtDateY(w.weekStart), (w.minutes / 60).toFixed(1), w.entries]) }}>
                     {!s ? <SkeletonLines lines={5} /> : (
@@ -278,7 +279,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
             </div>
 
             <div className="grid g-7-5 mt">
-                <div className="panel" ref={recentRef}>
+                <div className="panel" ref={recentRef} {...spotProps(self ? "profile_recent_work" : "person_recent_work")}>
                     <div className="panel-head">
                         <div><div className="panel-title">Recent work</div><div className="panel-sub">Newest entries, grouped by day, {ENTRIES_PER_PAGE} to a page.</div></div>
                         <div className="panel-tools">
@@ -312,7 +313,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                     </div>
                 </div>
 
-                <div className="panel">
+                <div className="panel" {...spotProps(self ? "profile_projects" : "person_projects")}>
                     <div className="panel-head"><div><div className="panel-title">Projects</div></div></div>
                     {!s ? <div className="panel-body"><SkeletonLines lines={4} /></div> : (
                         <div className="tbl-wrap">
@@ -320,7 +321,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                                 <thead><tr><th>Project</th><th className="r">Normal</th><th className="r">Overtime</th><th className="r">Total</th><th className="r">Entries</th><th>Last</th></tr></thead>
                                 <tbody>
                                     {s.byProject.map((p) => (
-                                        <tr key={p.projectId} className="click" {...clickable(() => navigate(projectPath(p.projectId)))}>
+                                        <tr key={p.projectId} className="click" {...clickable(() => navigate(projectPath(p.projectId)))} {...rowProps("project", p.projectId)}>
                                             <td>
                                                 <div className="pname">
                                                     <ProjectTile icon={p.icon} tint={p.tint} size="sm" />
@@ -361,7 +362,7 @@ function CostPanel({ userId, first, entries }: { userId: number; first: string; 
     const history = [...(pays.data ?? [])].sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom));
 
     return (
-        <div className="panel mt">
+        <div className="panel mt" {...spotProps("person_cost")}>
             <div className="panel-head">
                 <div>
                     <div className="panel-title">Cost to the company</div>

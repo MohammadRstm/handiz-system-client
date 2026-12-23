@@ -107,7 +107,7 @@ function Posts({ cards, onImageFailed }: { cards: PostCard[]; onImageFailed: () 
     });
     const reset = () => setShown(SHOWN);
     return (
-        <Panel title="Posts" sub="Each place a post went out in this period, set against what posts of its format usually reach at the same age."
+        <Panel spot="social_post_results" title="Posts" sub="Each place a post went out in this period, set against what posts of its format usually reach at the same age."
             tools={<Segmented value={view} onChange={setView} aria-label="View" options={[{ value: "cards", label: "Cards" }, { value: "table", label: "Table" }]} />}>
             {view === "table" ? <PostsTable rows={cards} /> : (
                 <>

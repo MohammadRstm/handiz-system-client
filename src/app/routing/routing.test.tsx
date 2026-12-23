@@ -25,13 +25,13 @@ describe("the route table", () => {
             .toEqual(["Overview", "Projects", "Clients", "Employees", "Calendar", "Activity", "Reports", "Settings"]);
         // Execution runs on site, not on a clock: no Employees list, Activity or Reports.
         expect(navLabels(personas.executionAdmin, "execution"))
-            .toEqual(["Dashboard", "Projects", "Clients", "Daily logs", "Calendar", "Settings"]);
+            .toEqual(["Dashboard", "Projects", "Clients", "Daily logs", "Supplier orders", "Calendar", "Settings"]);
         // everyone has Settings: the theme and Contact the developer
         expect(navLabels(personas.designEmployee, "design")).toEqual(["Home", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Profile", "Settings"]);
         // site staff: what happens on their sites, the sites themselves, and the meetings they can see
-        expect(navLabels(personas.executionEmployee, "execution")).toEqual(["Daily log", "My sites", "Calendar", "Profile", "Settings"]);
+        expect(navLabels(personas.executionEmployee, "execution")).toEqual(["Daily log", "My sites", "Supplier orders", "Calendar", "Profile", "Settings"]);
         expect(navLabels(personas.superAdmin, "execution"))
-            .toEqual(["Dashboard", "Pocket money", "Projects", "Clients", "Daily logs", "Financials", "Calendar", "Settings"]);
+            .toEqual(["Dashboard", "Pocket money", "Projects", "Clients", "Daily logs", "Supplier orders", "Financials", "Calendar", "Settings"]);
         expect(companyNav(permissionsOf(personas.superAdmin)).map((i) => i.label))
             .toEqual(["Overview", "Calendar", "Reports", "Expenses", "Salaries", "Project pay", "Schedules", "Time off", "Proton", "Higgsfield", "Settings"]);
         expect(companyNav(permissionsOf(personas.designAdmin))).toEqual([]);
@@ -69,7 +69,7 @@ describe("the route table", () => {
         expect(navLabels(designAuthor, "design")).toEqual(["Home", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "BOQs", "Profile", "Settings"]);
         // boq:create no longer opens Execution
         expect(permissionsOf(designAuthor).canSeeDomain("execution")).toBe(false);
-        expect(navLabels(withPermissions(personas.executionEmployee, { grant: [P.BOQ_CREATE] }), "execution")).toEqual(["Daily log", "My sites", "Calendar", "BOQs", "Profile", "Settings"]);
+        expect(navLabels(withPermissions(personas.executionEmployee, { grant: [P.BOQ_CREATE] }), "execution")).toEqual(["Daily log", "My sites", "Supplier orders", "Calendar", "BOQs", "Profile", "Settings"]);
         // without it, and for the super admin who manages the pricing from the site's page, there is none
         expect(navLabels(personas.designEmployee, "design")).not.toContain("BOQs");
         expect(navLabels(personas.executionEmployee, "execution")).not.toContain("BOQs");

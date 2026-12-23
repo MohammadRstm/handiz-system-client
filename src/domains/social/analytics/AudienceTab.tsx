@@ -97,7 +97,7 @@ function Places({ title, parts, nameOf }: { title: string; parts: Share[]; nameO
 function DiscoveryPanel({ discovery: d, name }: { discovery: Discovery; name: string }) {
     const read = d.days.filter((day) => day.reachNonFollowers != null && day.reachFollowers != null);
     return (
-        <Panel title="Discovery" sub={`Followers against people who don't follow ${name}, over the ${d.daysRead === 1 ? "1 day" : `${d.daysRead} days`} read in this period.`}>
+        <Panel spot="social_discovery" title="Discovery" sub={`Followers against people who don't follow ${name}, over the ${d.daysRead === 1 ? "1 day" : `${d.daysRead} days`} read in this period.`}>
             <div className="sa-grid">
                 <div>
                     <SplitFact label="Average daily reach" note="The average day: people overlap from one day to the next, so days are never added up." split={d.reach} />

@@ -28,7 +28,7 @@ export default function ProjectRegionsPanel({ data }: { data: WebsiteAnalytics }
     const rows = regions.rows.slice(0, 12);
 
     return (
-        <Panel className="mt" title="Projects by region" flush
+        <Panel className="mt" title="Projects by region" flush spot="website_regions"
             sub="Views of each project's page by where the visitor was. Shading is each region's own share, so its favourites stand out."
             tools={<Segmented value={mode} onChange={setMode} aria-label="Show" options={[{ value: "share", label: "Share of region" }, { value: "views", label: "Views" }]} />}>
             <div className="pr-leaders">

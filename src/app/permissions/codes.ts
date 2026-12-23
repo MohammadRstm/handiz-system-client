@@ -26,6 +26,8 @@ export const P = {
     LABOUR_REPORT_MANAGE: "labour_report:manage",
     SITE_LOG_CREATE: "site_log:create",
     SITE_LOG_VIEW_ALL: "site_log:view_all",
+    SUPPLIER_ORDER_CREATE: "supplier_order:create",
+    SUPPLIER_ORDER_MANAGE: "supplier_order:manage",
     CLIENT_VIEW: "client:view",
     CLIENT_CREATE: "client:create",
     CLIENT_MANAGE: "client:manage",

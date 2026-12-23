@@ -22,6 +22,7 @@ import { buildHistory, dayEnd, dayStart, daysIn, earliestOf, nearestDays, shiftW
 import HistoryCalendar from "./HistoryCalendar";
 import { HistoryStatus } from "./HistoryParts";
 import ProgressRail from "./ProgressRail";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 /** A Design project's Timeline tab: its progress over time (when it has requirements) and its work as a calendar. */
 export default function ProjectHistoryTab({ project }: { project: Project }) {
@@ -162,7 +163,7 @@ function HistoryView({ project, history: h }: { project: Project; history: Histo
                 </div>
             )}
 
-            <div className="panel mt">
+            <div className="panel mt" {...spotProps("project_timeline_calendar")}>
                 <div className="panel-head">
                     <div className="grow" style={{ minWidth: 200 }}>
                         <div className="panel-title">Project history</div>

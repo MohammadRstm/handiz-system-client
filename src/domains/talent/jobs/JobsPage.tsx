@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import LoadError from "@/shared/components/Feedback/LoadError";
@@ -8,6 +8,7 @@ import { ChipGroup } from "@/shared/components/Forms/Filters";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps } from "@/shared/utils/protonSpot";
 import { useJobs, type JobStatus, type JobSummary } from "../talentApi";
 import { CONTRACT, jobState, placeOf } from "../talentLabels";
 import JobEditor from "./JobEditor";
@@ -25,6 +26,16 @@ export default function JobsPage() {
     const data = query.data;
     const [shown, setShown] = useState<JobStatus | "all">("all");
     const [writing, setWriting] = useState(false);
+    // a link (?new=1, as Proton opens it) opens the new job's form for those who manage jobs
+    const [params, setParams] = useSearchParams();
+    const linked = params.get("new") === "1" && data?.canManage === true;
+    const closeEditor = () => {
+        setWriting(false);
+        if (params.has("new")) {
+            params.delete("new");
+            setParams(params, { replace: true });
+        }
+    };
     const jobs = data?.jobs.filter((j) => shown === "all" || j.status === shown) ?? [];
     const count = (s: JobStatus | "all") => (s === "all" ? data?.jobs.length : data?.jobs.filter((j) => j.status === s).length);
 
@@ -44,7 +55,7 @@ export default function JobsPage() {
                     <Icon name="chevronRight" />
                 </Link>
             )}
-            <Panel>
+            <Panel spot="jobs_list">
                 <div className="filters">
                     <ChipGroup value={shown} onChange={setShown} aria-label="Status"
                         options={SHOWN.map((s) => ({ value: s, label: SHOWN_LABEL[s], count: count(s) }))} />
@@ -65,7 +76,7 @@ export default function JobsPage() {
                                 </div>
                             )}
             </Panel>
-            {writing && <JobEditor onClose={() => setWriting(false)} onSaved={(job) => navigate(`/talent/jobs/${job.summary.id}`)} />}
+            {(writing || linked) && <JobEditor onClose={closeEditor} onSaved={(job) => navigate(`/talent/jobs/${job.summary.id}`)} />}
         </div>
     );
 }
@@ -73,7 +84,7 @@ export default function JobsPage() {
 function Row({ job, onOpen }: { job: JobSummary; onOpen: () => void }) {
     const state = jobState(job);
     return (
-        <tr className="click" {...clickable(onOpen)}>
+        <tr className="click" {...clickable(onOpen)} {...rowProps("talent_job", job.id)}>
             <td>
                 <div style={{ fontWeight: 600 }}>{job.title}</div>
                 <div className="sec" style={{ fontSize: 12 }}>{placeOf(job)} · {CONTRACT[job.contractType]}</div>

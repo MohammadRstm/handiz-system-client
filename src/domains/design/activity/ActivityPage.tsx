@@ -24,6 +24,7 @@ import { useProjects } from "../../shared/projects/projectsApi";
 import { usePeopleWork } from "../people/peopleWorkApi";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 type Kind = "all" | ActivityGroup;
 
@@ -93,7 +94,7 @@ export default function ActivityPage() {
             </div>
 
             <div className="grid g-8-4">
-                <div className="panel">
+                <div className="panel" {...spotProps("activity_feed")}>
                     <div className="panel-body" style={{ paddingTop: 2 }}>
                         {loadFailed(feed) ? <div style={{ paddingTop: 12 }}><LoadError error={feed.error} retry={() => feed.refetch()} what="the activity" /></div>
                             : !feed.data ? <div style={{ paddingTop: 12 }}><SkeletonLines lines={8} /></div>
@@ -116,7 +117,7 @@ export default function ActivityPage() {
 
                 {seesWork && (
                     <div className="stack">
-                        <Figure title="Today at a glance" sub={fmtDayDateY(new Date())}>
+                        <Figure title="Today at a glance" sub={fmtDayDateY(new Date())} spot="activity_today">
                             {loadFailed(today) ? <LoadError error={today.error} retry={() => today.refetch()} what="today's work" /> : (
                                 <>
                                     <div className="kpis" style={{ border: 0, marginBottom: 10 }}>
@@ -130,7 +131,7 @@ export default function ActivityPage() {
                             )}
                         </Figure>
 
-                        <div className="panel">
+                        <div className="panel" {...spotProps("activity_online")}>
                             <div className="panel-head"><div><div className="panel-title">Online now</div><div className="panel-sub">{peopleWork.data ? `${online.length} people` : " "}</div></div></div>
                             <div className="panel-body" style={{ paddingTop: 4 }}>
                                 {loadFailed(peopleWork) ? <LoadError error={peopleWork.error} retry={() => peopleWork.refetch()} what="who is online" /> : !peopleWork.data ? <SkeletonLines lines={3} /> : online.map((r) => (

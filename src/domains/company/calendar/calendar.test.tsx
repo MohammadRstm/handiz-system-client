@@ -89,6 +89,19 @@ describe("The company calendar", () => {
         expect(screen.getByRole("button", { name: "Christmas" })).toBeInTheDocument();
     });
 
+    it("opens the holiday ?holiday= names on its month, in its window for those who set holidays", async () => {
+        renderApp("/company/calendar?holiday=4", rana, ...handlers);
+        expect(await screen.findByText("December 2026", { selector: ".cc-period" })).toBeInTheDocument();
+        expect(await screen.findByRole("dialog", { name: /holiday/i })).toBeInTheDocument();
+        expect(screen.getByDisplayValue("Christmas")).toBeInTheDocument();
+    });
+
+    it("moves to the month of a holiday that isn't known, leaving the year", async () => {
+        renderApp("/company/calendar?holiday=99", rana, ...handlers);
+        expect(await screen.findByText("2026", { selector: ".cc-period" })).toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
     it("opens a day as the project Timeline does, across every project, with who was on time off", async () => {
         renderApp("/company/calendar?month=2026-12", rana, ...handlers);
         await userEvent.click(await screen.findByRole("button", { name: `${fmtDayDateY("2026-12-01")}, 16h by 3 people, 1 on time off` }));

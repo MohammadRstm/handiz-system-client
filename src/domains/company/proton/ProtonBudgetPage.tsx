@@ -11,6 +11,7 @@ import { FieldError } from "@/shared/components/Forms/Field";
 import { money } from "@/shared/format/money";
 import { fmtDate, fmtDateY, fmtMonthY, fmtNumber } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 /** Proton's costs are small: a question is a few cents, so they keep a third decimal below a dollar. */
 const cost = (usd: number) => (usd < 1 ? `$${usd.toFixed(3)}` : money.exact(usd, "USD", { cents: true }));
@@ -54,7 +55,7 @@ function Breakdown({ budget: b }: { budget: ProtonBudget }) {
     return (
         <>
             <div className="grid g-8-4 mt">
-                <Table title="By person" sub="Who asked, and what their questions cost." empty={b.byUser.length === 0}
+                <Table title="By person" spot="proton_budget_by_person" sub="Who asked, and what their questions cost." empty={b.byUser.length === 0}
                     head={["Person", "Questions", "Tokens", "Cost"]}
                     rows={b.byUser.map((u) => [<b key="n">{u.name}</b>, fmtNumber(u.questions), fmtNumber(u.tokens), cost(u.costUsd)])} />
                 <TopUp budget={b} />
@@ -63,16 +64,16 @@ function Breakdown({ budget: b }: { budget: ProtonBudget }) {
                 <Table title="By domain" sub="The people's domain as it is now." empty={b.byDomain.length === 0}
                     head={["Domain", "Questions", "Cost"]}
                     rows={b.byDomain.map((d) => [domainName(d.domain), fmtNumber(d.questions), cost(d.costUsd)])} />
-                <Table title="By day" empty={b.byDay.length === 0}
+                <Table title="By day" spot="proton_budget_by_day" empty={b.byDay.length === 0}
                     head={["Day", "Questions", "Cost"]}
                     rows={b.byDay.map((d) => [fmtDate(d.day), fmtNumber(d.questions), cost(d.costUsd)])} />
             </div>
-            <Table title="By tool" className="mt"
+            <Table title="By tool" spot="proton_budget_by_tool" className="mt"
                 sub="How often each tool ran and how long it took. A tool's own share of a question's cost can't be told apart, so the cost is that of the questions it was part of."
                 empty={b.byTool.length === 0}
                 head={["Tool", "Calls", "Average time", "Questions", "Their cost"]}
                 rows={b.byTool.map((t) => [<span key="t" className="mono">{t.tool}</span>, fmtNumber(t.calls), `${fmtNumber(t.averageMs)} ms`, fmtNumber(t.questions), cost(t.questionCostUsd)])} />
-            <Table title="Most expensive conversations" className="mt" sub="Long conversations re-send their history with every question." empty={b.topConversations.length === 0}
+            <Table title="Most expensive conversations" spot="proton_budget_conversations" className="mt" sub="Long conversations re-send their history with every question." empty={b.topConversations.length === 0}
                 head={["Person", "Questions", "Tool calls", "Cost"]}
                 rows={b.topConversations.map((c) => [c.name, fmtNumber(c.questions), fmtNumber(c.toolCalls), cost(c.costUsd)])} />
             <Table title="Top-ups this month" className="mt" empty={b.topUps.length === 0}
@@ -90,10 +91,10 @@ const STATUS: Record<string, string> = {
 /** What Proton proposed to whom, and what became of it: the last 50 changes, everyone's. */
 function Proposals() {
     const actions = useAllProtonActions();
-    if (loadFailed(actions)) return <div className="panel mt"><div className="panel-body"><LoadError error={actions.error} retry={() => actions.refetch()} what="Proton's changes" /></div></div>;
-    if (!actions.data) return <div className="panel mt"><div className="panel-body"><SkeletonLines lines={3} /></div></div>;
+    if (loadFailed(actions)) return <div className="panel mt" {...spotProps("proton_budget_changes")}><div className="panel-body"><LoadError error={actions.error} retry={() => actions.refetch()} what="Proton's changes" /></div></div>;
+    if (!actions.data) return <div className="panel mt" {...spotProps("proton_budget_changes")}><div className="panel-body"><SkeletonLines lines={3} /></div></div>;
     return (
-        <Table title="Changes Proton proposed" className="mt" sub="The last 50, everyone's. Nothing runs until the person confirms it." empty={actions.data.length === 0}
+        <Table title="Changes Proton proposed" spot="proton_budget_changes" className="mt" sub="The last 50, everyone's. Nothing runs until the person confirms it." empty={actions.data.length === 0}
             emptyText="Proton hasn't proposed any changes yet."
             head={["Proposed", "Person", "Change", "Outcome"]}
             rows={actions.data.map((a) => [fmtDateY(a.createdAt), a.who ?? "", a.title, a.status === "failed" && a.errorMessage ? `Failed: ${a.errorMessage}` : STATUS[a.status] ?? a.status])} />
@@ -121,7 +122,7 @@ function TopUp({ budget }: { budget: ProtonBudget }) {
     };
 
     return (
-        <div className="panel">
+        <div className="panel" {...spotProps("proton_budget_top_up")}>
             <div className="panel-head"><div><div className="panel-title">Add to this month</div><div className="panel-sub">Top-ups are kept as they are, never edited.</div></div></div>
             <form className="panel-body stack" onSubmit={(e) => { e.preventDefault(); submit(); }}>
                 <div className="field">
@@ -140,7 +141,7 @@ function TopUp({ budget }: { budget: ProtonBudget }) {
     );
 }
 
-function Table({ title, sub, head, rows, empty, emptyText = "Nothing this month yet.", className }: {
+function Table({ title, sub, head, rows, empty, emptyText = "Nothing this month yet.", className, spot }: {
     title: string;
     sub?: string;
     emptyText?: string;
@@ -148,9 +149,10 @@ function Table({ title, sub, head, rows, empty, emptyText = "Nothing this month 
     rows: ReactNode[][];
     empty: boolean;
     className?: string;
+    spot?: ProtonSpot;
 }) {
     return (
-        <div className={`panel${className ? ` ${className}` : ""}`}>
+        <div className={`panel${className ? ` ${className}` : ""}`} {...spotProps(spot)}>
             <div className="panel-head"><div><div className="panel-title">{title}</div>{sub && <div className="panel-sub">{sub}</div>}</div></div>
             {empty ? <p className="muted" style={{ padding: 14 }}>{emptyText}</p> : (
                 <div className="tbl-wrap">

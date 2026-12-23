@@ -98,6 +98,15 @@ describe("the Leads page", () => {
         expect(within(dialog).getByText("A client")).toBeInTheDocument();
     });
 
+    it("opens the lead named in the address (Proton's link), and drops it from the address when closed", async () => {
+        const live = liveLeads();
+        renderApp("/social/leads?lead=1", boss, ...live.handlers);
+        const dialog = await screen.findByRole("dialog", { name: /Rana Saad/ });
+        expect(within(dialog).getByText("When do you want to build?")).toBeInTheDocument();
+        await userEvent.click(within(dialog).getAllByRole("button", { name: "Close" }).at(-1)!);
+        await waitFor(() => expect(screen.queryByRole("dialog", { name: /Rana Saad/ })).toBeNull());
+    });
+
     it("is neither listed nor opened for social media's own staff, who don't hold it by default", async () => {
         const live = liveLeads();
         renderApp("/social/leads", maya, ...live.handlers);

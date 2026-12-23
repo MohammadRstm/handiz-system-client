@@ -1,7 +1,7 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetSessionState } from "@/app/session/sessionReset";
 import { currentChat, resetProton } from "./protonStore";
 import { liveReply, sseError, sseReply } from "./protonTesting";
@@ -321,6 +321,30 @@ describe("Proton", () => {
         expect(await within(panel).findByText(/Message sounds are off\./)).toBeInTheDocument();
     });
 
+    it("scroll to the part it names on this page, and say so in the chat when the page doesn't show it", async () => {
+        const showing = {
+            ...reply("The list of clients is on the Clients page."),
+            uiCommands: [{ type: "show_spot", label: "the list of clients", spot: "clients_list" }],
+        };
+        const { handlers } = protonHandlers([showing]);
+        // time runs as usual, and jumps ahead below while Proton looks for the part
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        try {
+            renderApp("/design/help", personas.designAdmin, ...handlers);
+
+            const { panel } = await openAndAsk("Show me the clients list");
+            await within(panel).findByText("The list of clients is on the Clients page.");
+            // nothing moves: the person stays on Help
+            expect(window.location.pathname).toBe("/design/help");
+
+            // Help has no list of clients: once Proton has looked for it long enough, the chat says so
+            await act(async () => { await vi.advanceTimersByTimeAsync(9_000); });
+            expect(await within(panel).findByText("I couldn't find the list of clients on this page.")).toBeInTheDocument();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it("refuse commands it doesn't know or the person may not follow", async () => {
         const bad = {
             ...reply("Opening it."),
@@ -360,7 +384,7 @@ describe("Proton", () => {
         expect(within(options).getByRole("button", { name: /Alpha House/ })).toBeDisabled();
     });
 
-    it("open the result of a confirmed change when the card said so", async () => {
+    it("open where a confirmed change's result shows, and again from the finished card", async () => {
         const created = {
             ...action,
             tool: "propose_create_project",
@@ -378,6 +402,28 @@ describe("Proton", () => {
 
         await waitFor(() => expect(window.location.pathname).toBe("/design/projects/77"));
         expect(await within(card).findByText("Villa Mounir is now on hold. Opened Website Redesign.")).toBeInTheDocument();
+
+        // the person moves on; the finished card still opens where the result shows
+        act(() => {
+            window.history.pushState(null, "", "/design/help");
+            window.dispatchEvent(new PopStateEvent("popstate"));
+        });
+        await waitFor(() => expect(window.location.pathname).toBe("/design/help"));
+        await user.click(within(card).getByRole("button", { name: "Open" }));
+        await waitFor(() => expect(window.location.pathname).toBe("/design/projects/77"));
+    });
+
+    it("open nothing after a confirmed change the API sends no place for", async () => {
+        const { handlers } = protonHandlers([reply("Shall I put it on hold?", action)], []);
+        renderApp("/design/help", personas.superAdmin, ...handlers);
+        const { user, panel } = await openAndAsk("Put Villa Mounir on hold, but keep me here");
+
+        const card = await within(panel).findByRole("group", { name: action.preview.title });
+        await user.click(within(card).getByRole("button", { name: "Confirm" }));
+
+        expect(await within(card).findByText("Villa Mounir is now on hold.")).toBeInTheDocument();
+        expect(window.location.pathname).toBe("/design/help");
+        expect(within(card).queryByRole("button", { name: "Open" })).not.toBeInTheDocument();
     });
 
     it("greet the person by name, brief them without asking the model, and offer ways to start", async () => {

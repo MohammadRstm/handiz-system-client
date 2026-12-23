@@ -68,7 +68,7 @@ export default function MetricChecksPanel() {
     if (!canSee || checks?.configured === false) return null;
 
     return (
-        <Panel className="mt" title="What the platforms give"
+        <Panel className="mt" spot="social_platform_data" title="What the platforms give"
             sub={checks?.checkedAt
                 ? `Which figures Facebook and Instagram let Hourline read for these accounts. Asked ${relTime(checks.checkedAt)}.`
                 : "Which figures Facebook and Instagram let Hourline read for these accounts."}

@@ -14,6 +14,7 @@ import type { Project } from "../../shared/projects/projectsApi";
 import { useCategoryChoices, useCategoryName } from "@/domains/shared/finance/expenseCategoriesApi";
 import { pctOf } from "../projects/siteMoney";
 import { useAccountFigures, type AccountFigures } from "./accountApi";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 const usd = (amount: number) => money.exact(amount, "USD", { cents: true });
 
@@ -82,11 +83,11 @@ export default function AccountSection({ project, onSupervision }: { project: Pr
                 </div>
             </Card>
 
-            <Card title="Rest in account by label" sub="What is left under each account label; the rows add up to the cash in the account.">
+            <Card spot="site_account_labels" title="Rest in account by label" sub="What is left under each account label; the rows add up to the cash in the account.">
                 <ByLabel f={f} />
             </Card>
 
-            <Card title="Spending" sub="The site expenses, by category and by payee.">
+            <Card spot="site_spending" title="Spending" sub="The site expenses, by category and by payee.">
                 <h3 className="sec-head">Spending by category</h3>
                 <RankBars unit="Spent" format={usd} empty="No site expenses with an exchange rate yet."
                     items={f.byCategory.map((c) => ({ id: c.category, label: categoryName(c.category), value: c.spentUsd }))} />
@@ -96,9 +97,9 @@ export default function AccountSection({ project, onSupervision }: { project: Pr
     );
 }
 
-function Card({ title, sub, help, children }: { title: string; sub?: string; help?: string; children: ReactNode }) {
+function Card({ title, sub, help, spot, children }: { title: string; sub?: string; help?: string; spot?: ProtonSpot; children: ReactNode }) {
     return (
-        <section className="panel mt xm-panel" aria-label={title}>
+        <section className="panel mt xm-panel" aria-label={title} {...spotProps(spot)}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">{title}{help && <HelpHint article="account-figures" label={title.toLowerCase()}>{help}</HelpHint>}</div>

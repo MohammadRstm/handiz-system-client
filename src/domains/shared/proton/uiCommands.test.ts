@@ -3,7 +3,7 @@ import { permissionsOf } from "@/app/permissions/permissions";
 import { P } from "@/app/permissions/codes";
 import { personas, withPermissions } from "@/test/personas";
 import { SURFACES, type ProtonSurface } from "./surfaces";
-import { stepOf } from "./uiCommands";
+import { spotOf, stepOf } from "./uiCommands";
 import { pageContextOf } from "./useProtonPageContext";
 
 const designAdmin = permissionsOf(personas.designAdmin);
@@ -59,6 +59,8 @@ describe("Proton's UI commands", () => {
         expect(go({ page: "talent_staff" })).toMatchObject({ path: "/talent/staff" });
         expect(go({ page: "talent_settings" })).toMatchObject({ path: "/talent/settings" });
         expect(go({ page: "talent_jobs", id: 7 })).toMatchObject({ path: "/talent/jobs/7" });
+        expect(go({ page: "talent_applicants", id: 7 })).toMatchObject({ path: "/talent/applicants?job=7" });
+        expect(go({ page: "talent_applicants" })).toMatchObject({ path: "/talent/applicants" });
         // the company's reports and calendar, on the period asked for
         expect(go({ page: "company_reports", tab: "annual", year: 2025 })).toMatchObject({ path: "/company/reports?kind=annual&year=2025" });
         expect(go({ page: "company_reports", year: 2026, month: 3 })).toMatchObject({ path: "/company/reports?year=2026&month=2026-03" });
@@ -191,16 +193,17 @@ describe("the page context", () => {
         expect(pageContextOf("/social/analytics", "")).toMatchObject({ area: "social", page: "social_analytics", entityType: null, entityId: null });
         expect(pageContextOf("/social/ads", "")).toMatchObject({ area: "social", page: "social_ads" });
         expect(pageContextOf("/social/leads", "")).toMatchObject({ area: "social", page: "social_leads" });
-        // a post or a campaign is a record of its page, but one Proton has no reference type for
-        expect(pageContextOf("/social/posts/5", "")).toMatchObject({ area: "social", page: "social_posts", entityType: null, entityId: null });
-        expect(pageContextOf("/social/campaigns/3", "")).toMatchObject({ page: "social_campaigns", entityId: null });
+        // a post or a campaign is a record of its page, named to Proton only for someone who may see it (22 Dec 2026)
+        expect(pageContextOf("/social/posts/5", "")).toMatchObject({ area: "social", page: "social_posts", entityType: "social_post", entityId: 5 });
+        expect(pageContextOf("/social/campaigns/3", "")).toMatchObject({ page: "social_campaigns", entityType: "social_campaign", entityId: 3 });
         // the pages with nothing for Proton to know
         expect(pageContextOf("/social/settings", "?section=media")).toMatchObject({ area: "social", page: null });
     });
 
-    it("tells Proton the Lead Search area and which of its pages the person is on, never which lead", () => {
+    it("tells Proton the Lead Search area, which of its pages the person is on, and the lead open there", () => {
         expect(pageContextOf("/leads/leads", "")).toEqual({ area: "leads", page: "lead_search_leads", entityType: null, entityId: null, section: null, part: null, surface: null });
-        expect(pageContextOf("/leads/leads/12", "")).toMatchObject({ area: "leads", page: "lead_search_leads", entityType: null, entityId: null });
+        // one lead, by its id: the API names it only to someone who sees Lead Search, and never passes on its quotes
+        expect(pageContextOf("/leads/leads/12", "")).toMatchObject({ area: "leads", page: "lead_search_leads", entityType: "lead_search_lead", entityId: 12 });
         expect(pageContextOf("/leads/searches", "")).toMatchObject({ area: "leads", page: "lead_search_searches" });
         expect(pageContextOf("/leads/setup", "")).toMatchObject({ area: "leads", page: "lead_search_setup" });
         expect(pageContextOf("/leads/profile", "")).toMatchObject({ area: "leads", page: "company_profile" });
@@ -406,5 +409,43 @@ describe("Proton opening forms and windows", () => {
         expect(stepOf(command({ type: "open_page", page: "proton_budget" }), superAdmin, "design")).toMatchObject({ path: "/company/proton" });
         expect(stepOf(command({ type: "open_page", page: "higgsfield_budget" }), superAdmin, "design")).toMatchObject({ path: "/company/higgsfield" });
         expect(stepOf(command({ type: "open_page", page: "higgsfield_budget" }), designAdmin, "design")).toBeNull();
+    });
+});
+
+describe("Proton naming a part of the page (spots)", () => {
+    it("open the page as before, and carry the part to scroll to", () => {
+        const list = command({ type: "open_page", page: "clients", domain: "design", spot: "clients_list" });
+        expect(stepOf(list, designAdmin, "design")).toEqual({ kind: "go", path: "/design/clients", label: "It" });
+        expect(spotOf(list, designAdmin, "design")).toEqual({ ask: { spot: "clients_list", row: null, label: "It" }, opens: null });
+    });
+
+    it("carry the row it means, and the record that row opens when the list doesn't show it", () => {
+        const row = { kind: "client", id: 7, opens: command({ type: "open_client", id: 7, domain: "design", label: "Acme" }) };
+        const list = command({ type: "open_page", page: "clients", domain: "design", spot: "clients_list", row });
+        expect(spotOf(list, designAdmin, "design")).toEqual({
+            ask: { spot: "clients_list", row: { kind: "client", id: 7 }, label: "It" },
+            opens: { kind: "go", path: "/design/clients/7", label: "Acme" },
+        });
+        // a record this person can't open stays closed: the scroll goes on, with no record to fall back to
+        const hidden = command({ type: "open_page", page: "clients", domain: "design", spot: "clients_list", row: { ...row, opens: { ...row.opens, domain: "execution" } } });
+        expect(spotOf(hidden, permissionsOf(personas.designEmployee), "design")?.opens).toBeNull();
+    });
+
+    it("scroll on the page the person is on, moving nowhere", () => {
+        const here = command({ type: "show_spot", label: "the list of clients", spot: "clients_list" });
+        expect(stepOf(here, designAdmin, "design")).toEqual({ kind: "spot", ask: { spot: "clients_list", row: null, label: "the list of clients" } });
+        // a show_spot without its part is nothing
+        expect(stepOf(command({ type: "show_spot", spot: null }), designAdmin, "design")).toBeNull();
+        expect(spotOf(command({ type: "open_page", page: "clients", domain: "design" }), designAdmin, "design")).toBeNull();
+    });
+
+    it("tell Proton which post, campaign, lead or job page the person is on", () => {
+        expect(pageContextOf("/social/posts/5", "")).toMatchObject({ area: "social", page: "social_posts", entityType: "social_post", entityId: 5 });
+        expect(pageContextOf("/social/campaigns/4", "")).toMatchObject({ page: "social_campaigns", entityType: "social_campaign", entityId: 4 });
+        expect(pageContextOf("/leads/leads/9", "")).toMatchObject({ page: "lead_search_leads", entityType: "lead_search_lead", entityId: 9 });
+        expect(pageContextOf("/talent/jobs/7", "")).toMatchObject({ page: "talent_jobs", entityType: "talent_job", entityId: 7 });
+        // the lists themselves are no record
+        expect(pageContextOf("/social/posts", "")).toMatchObject({ page: "social_posts", entityType: null, entityId: null });
+        expect(pageContextOf("/social/posts/new", "")?.entityType).toBeNull();
     });
 });

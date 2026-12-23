@@ -11,6 +11,7 @@ import { PersonLine } from "@/shared/components/Identity/People";
 import { money } from "@/shared/format/money";
 import { addMonths, fmtH, fmtMonthY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 import type { ReportPerson } from "./ReportTabs";
 import { useUtilization, type Utilization, type UtilizationPerson, type UtilizationTotals } from "./reportsApi";
 
@@ -73,7 +74,7 @@ export default function UtilizationTab({ month, thisMonth, onMonth, tabs, people
 
 function Departments({ utilization: u }: { utilization: Utilization }) {
     return (
-        <div className="panel" role="region" aria-label="Utilization by department">
+        <div className="panel" role="region" aria-label="Utilization by department" {...spotProps("reports_utilization_departments")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">
@@ -127,7 +128,7 @@ function People({ utilization: u, people }: { utilization: Utilization; people: 
         return next;
     });
     return (
-        <div className="panel mt" role="region" aria-label="Utilization by person">
+        <div className="panel mt" role="region" aria-label="Utilization by person" {...spotProps("reports_utilization_people")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">By person</div>
@@ -158,7 +159,7 @@ type PersonRowsProps = { person: UtilizationPerson; known?: ReportPerson; open: 
 function PersonRows({ person: p, known, open, onToggle }: PersonRowsProps) {
     return (
         <Fragment>
-            <tr aria-label={p.name}>
+            <tr aria-label={p.name} {...rowProps("person", p.userId)}>
                 <td>
                     <div className="row" style={{ gap: 6 }}>
                         <button type="button" className="icon-btn" aria-expanded={open} aria-label={`${open ? "Hide" : "Show"} ${p.name}'s projects`} onClick={onToggle}>

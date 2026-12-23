@@ -73,7 +73,7 @@ export function ExecutionFinancials({ project }: { project: Project }) {
                 </div>
             </div>
             {part === "overview" ? <SiteOverview project={project} />
-                : part === "payments" ? <><BillingBand project={project} /><ProjectPayments project={project} /></>
+                : part === "payments" ? <><BillingBand project={project} spot="site_invoices" /><ProjectPayments project={project} spot="site_payments_received" /></>
                     : part === "accounts" ? <AccountSection project={project} onSupervision={() => pick("supervision")} />
                         : part === "boqs" ? <><BoqPanel project={project} /><BoqProgressPanel project={project} /></>
                             : part === "supervision" ? <SupervisionTab project={project} />
@@ -101,7 +101,7 @@ function SiteOverview({ project }: { project: Project }) {
                     <SiteMoneyPanel project={project}
                         onRecordPayment={client && permissions.has(P.PAYMENT_RECORD) ? () => links.recordPayment() : undefined}
                         onEditPricing={canPrice ? open("pricing") : undefined} />
-                    <BudgetPanel project={project} />
+                    <BudgetPanel project={project} spot="site_budget" />
                 </>
             )}
         </>

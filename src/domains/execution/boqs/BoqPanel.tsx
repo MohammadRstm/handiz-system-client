@@ -31,6 +31,11 @@ export default function BoqPanel({ project }: { project: BoqSite }) {
     if (!access.seesBoqs) return null;
     const list = query.data;
     const chosen = agreedClient(list);
+    // ?boq=new-draft|new-client|new-vo opens the window to start one, for whoever may start that kind (a VO needs an agreed client BOQ)
+    const linked = list && links.starting && (links.starting === "internal" ? access.canStartDraft : links.starting === "client" ? access.canStartClient : access.canStartClient && !!chosen)
+        ? links.starting : null;
+    const starting = creating ?? linked;
+    const stopStarting = () => { setCreating(null); if (links.starting) links.close(); };
     const reviews = access.manages || access.isOwner;
     const showDrafts = access.writesDrafts || reviews;
 
@@ -68,8 +73,8 @@ export default function BoqPanel({ project }: { project: BoqSite }) {
                         </>
                     )}
             </div>
-            {creating && (
-                <NewBoqModal project={project} kind={creating} list={list} onClose={() => setCreating(null)}
+            {starting && (
+                <NewBoqModal project={project} kind={starting} list={list} onClose={stopStarting}
                     onCreated={(id) => { setCreating(null); links.open(id); }} />
             )}
         </section>

@@ -22,7 +22,7 @@ export default function AnalyticsLive({ enabled }: { enabled: boolean }) {
 
     return (
         <Panel
-            className="analytics-live"
+            className="analytics-live" spot="website_live_visitors"
             title={<><span className="live-dot" aria-hidden="true" />Live</>}
             sub={now ? `Last 30 minutes · updated ${relTime(now.retrievedAt)}` : "Last 30 minutes · updates every minute"}
         >

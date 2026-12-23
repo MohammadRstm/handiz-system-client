@@ -101,6 +101,12 @@ describe("the Enquiries page", () => {
         expect(within(enquiry).queryByText(/These details are deleted/)).toBeNull();
     });
 
+    it("opens the enquiry named in the address (Proton's link)", async () => {
+        const live = liveEnquiries([enquiryRowOf(1)]);
+        renderApp("/social/enquiries?enquiry=1", maya, ...live.handlers);
+        expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    });
+
     it("isn't opened for someone in the area who wasn't given enquiries", async () => {
         const live = liveEnquiries([enquiryRowOf(1)]);
         renderApp("/social/enquiries", withPermissions(maya, { revoke: [P.SOCIAL_ENQUIRIES_VIEW] }), ...live.handlers);

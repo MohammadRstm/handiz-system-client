@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { isStatus } from "@/api/errors";
 import { MissingRecord } from "@/app/pages/NotFound";
 import { P } from "@/app/permissions/codes";
@@ -68,7 +68,7 @@ function LeadView({ lead }: { lead: Lead }) {
                     <DeeperLook lead={lead} canRun={canRun} />
                 </div>
                 <div className="post-side">
-                    <Panel title="The lead">
+                    <Panel title="The lead" spot="lead_details">
                         <dl className="stack" style={{ gap: 8 }}>
                             <div>
                                 <dt className="muted">Page</dt>
@@ -196,14 +196,14 @@ function Note({ lead, canRun }: { lead: Lead; canRun: boolean }) {
         : null;
     if (!canRun) {
         return (
-            <Panel title="Note">
+            <Panel title="Note" spot="lead_note">
                 {lead.note ? <p style={{ whiteSpace: "pre-wrap", margin: 0 }}>{lead.note}</p> : <p className="muted">No note.</p>}
                 {decided}
             </Panel>
         );
     }
     return (
-        <Panel title="Note"
+        <Panel title="Note" spot="lead_note"
             foot={
                 <>
                     <div className="grow">{update.error ? <span className="err" role="alert"><Icon name="alert" /><ErrorMessage error={update.error} /></span> : null}</div>
@@ -226,6 +226,16 @@ function Note({ lead, canRun }: { lead: Lead; canRun: boolean }) {
  */
 function DeeperLook({ lead, canRun }: { lead: Lead; canRun: boolean }) {
     const [asking, setAsking] = useState(false);
+    // a link (?deeper=1, as Proton opens it) shows the window with its estimate; only its Start button spends
+    const [params, setParams] = useSearchParams();
+    const linkedAsk = params.get("deeper") === "1" && canRun && lead.canLookDeeper;
+    const stopAsking = () => {
+        setAsking(false);
+        if (params.has("deeper")) {
+            params.delete("deeper");
+            setParams(params, { replace: true });
+        }
+    };
     const [runId, setRunId] = useState<number | null>(null);
     const run = useSearch(runId).data?.run;
     const cancel = useCancelSearch();
@@ -234,7 +244,7 @@ function DeeperLook({ lead, canRun }: { lead: Lead; canRun: boolean }) {
             : null;
 
     return (
-        <Panel title="Deeper look"
+        <Panel title="Deeper look" spot="lead_deeper_look"
             sub={lead.lookedIntoAt ? `Looked into ${fmtDateY(lead.lookedIntoAt)}. Its quotes are among the fields above.` : "A search around this opportunity, for what its page doesn't say."}
             tools={lead.canLookDeeper && !(run && isRunning(run)) && (
                 <button type="button" className="btn btn-sm" onClick={() => setAsking(true)}><Icon name="search" />{lead.lookedIntoAt ? "Look deeper again" : "Look deeper"}</button>
@@ -255,7 +265,7 @@ function DeeperLook({ lead, canRun }: { lead: Lead; canRun: boolean }) {
             {cancel.error && <div className="err" role="alert"><Icon name="alert" /><ErrorMessage error={cancel.error} /></div>}
             {lead.deeperLookNote ? <p style={{ whiteSpace: "pre-wrap" }}>{lead.deeperLookNote}</p> : !run && <p className="muted">None yet.</p>}
             {canRun && !lead.canLookDeeper && why && <p className="muted">{why}</p>}
-            {asking && <StartDeeperLook lead={lead} onClose={() => setAsking(false)} onStarted={setRunId} />}
+            {(asking || linkedAsk) && <StartDeeperLook lead={lead} onClose={stopAsking} onStarted={setRunId} />}
         </Panel>
     );
 }

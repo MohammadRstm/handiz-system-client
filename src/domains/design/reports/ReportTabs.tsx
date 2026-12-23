@@ -16,6 +16,7 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { SearchInput } from "@/shared/components/Forms/Filters";
 import Avatar from "@/shared/components/Identity/Avatar";
+import { spotProps } from "@/shared/utils/protonSpot";
 import { PersonLine, type Person } from "@/shared/components/Identity/People";
 import useDebounce from "@/shared/hooks/useDebounce";
 import { money } from "@/shared/format/money";
@@ -62,7 +63,7 @@ export function OverviewTab({ report, label, tiles, people }: TabProps) {
 
     return (
         <>
-            <div className="grid g-8-4">
+            <div className="grid g-8-4" {...spotProps("reports_hours_per_week")}>
                 <Figure title="Hours per week" sub={`All logged time in ${label}.`}
                     table={{ cols: [{ label: "Week of" }, { label: "Hours", right: true }, { label: "Entries", right: true }], rows: weekly.map((w) => [fmtDateY(w.weekStart), (w.minutes / 60).toFixed(1), w.entries]) }}>
                     <Columns height={200} labelEvery={Math.max(1, Math.ceil(weekly.length / 8))} format={(v) => `${Math.round(v)}h`}
@@ -74,7 +75,7 @@ export function OverviewTab({ report, label, tiles, people }: TabProps) {
                 </Figure>
             </div>
 
-            <div className="grid g-2 mt">
+            <div className="grid g-2 mt" {...spotProps("reports_breakdown")}>
                 <Figure title="Hours by project" sub={label}
                     table={{ cols: [{ label: "Project" }, { label: "Hours", right: true }, { label: "Entries", right: true }], rows: report.byProject.map((p) => [projectLabel(p), fmtDur(p.minutes), p.entries]) }}>
                     <RankBars showPct onClick={(it) => open(`projects/${it.id}`)?.()}
@@ -98,7 +99,7 @@ export function OverviewTab({ report, label, tiles, people }: TabProps) {
                 </Figure>
             </div>
 
-            <div className="panel mt">
+            <div className="panel mt" {...spotProps("reports_completed")}>
                 <div className="panel-head">
                     <div><div className="panel-title">Projects completed in {label}</div><div className="panel-sub">Duration measured from start date to completion date.</div></div>
                 </div>
@@ -221,7 +222,7 @@ export function MoneyTab({ report, people }: TabProps) {
                 <Kpi label="Total cost" value={<Money short value={m.totalCostUsd} />} />
                 <Kpi label="Client profit (all time)" value={<Money short value={m.clientProfit} />} />
             </div>
-            <div className="grid g-8-4 mt">
+            <div className="grid g-8-4 mt" {...spotProps("reports_money_charts")}>
                 <Figure title="Revenue against cost" sub="Revenue received from clients, month by month.">
                     {loadFailed(months) ? <LoadError error={months.error} retry={() => months.refetch()} what="the months" />
                         : !months.data ? <SkeletonLines lines={5} /> : (
@@ -236,7 +237,7 @@ export function MoneyTab({ report, people }: TabProps) {
                     ]} />
                 </Figure>
             </div>
-            <div className="grid g-2 mt">
+            <div className="grid g-2 mt" {...spotProps("reports_profit_and_labour")}>
                 <Figure title="Profit by project" sub="Client work, all time.">
                     <ProfitBars onClick={(it) => open(`projects/${it.id}`)?.()}
                         items={[...m.profitByProject].sort((a, b) => b.profit - a.profit).map((p) => ({

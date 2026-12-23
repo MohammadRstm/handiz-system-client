@@ -23,6 +23,7 @@ import type { Project } from "../../shared/projects/projectsApi";
 import {
     SUPERVISION_AMOUNT_MAX, SUPERVISION_NOTE_MAX, useAccountFigures, useRemoveSupervision, useSupervisionWithdrawals, useTakeSupervision, type SupervisionWithdrawal,
 } from "./accountApi";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 const usd = (amount: number) => money.exact(amount, "USD", { cents: true });
 
@@ -52,7 +53,7 @@ export default function SupervisionPanel({ project }: { project: Project }) {
     const shown = list?.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE) ?? [];
 
     return (
-        <section className="panel mt" aria-label="Supervision taken" ref={anchor}>
+        <section className="panel mt" aria-label="Supervision taken" ref={anchor} {...spotProps("site_supervision_taken")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">Supervision taken<HelpHint article="supervision-taken" label="supervision taken">What the company has taken of its supervision fee. It lowers the cash in the account and what is left to take, but it is not a cost, so profit stays as it is.</HelpHint></div>

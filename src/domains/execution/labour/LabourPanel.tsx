@@ -22,6 +22,7 @@ import type { Project } from "../../shared/projects/projectsApi";
 import LabourDefaultsModal from "./LabourDefaultsModal";
 import { useLabourDefaults, useLabourWeek, useLabourWeeks, useSetLabourDefaults, useSubmitWeek, type LabourDefault, type LabourDefaults, type LabourWeek } from "./labourApi";
 import { loadFailed } from "@/api/queryState";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 // Two fields a row: workers, then pay per worker. The defaults bar is row -1, the days rows 0 to 5, and the
 // Submit button sits after them as row 6, so Enter walks from the defaults through the week to Submit.
@@ -73,7 +74,7 @@ export default function LabourPanel({ project }: { project: Project }) {
     };
 
     return (
-        <div className="panel mt">
+        <div className="panel mt" {...spotProps("site_labour_weeks")}>
             <div className="panel-head">
                 <div>
                     <div className="panel-title">Weekly labour</div>

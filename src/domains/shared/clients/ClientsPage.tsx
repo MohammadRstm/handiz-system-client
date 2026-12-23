@@ -28,6 +28,7 @@ import { secondaryLine, useClientOverview, useClients, type ClientFilter, type C
 import { clickable } from "@/shared/utils/clickable";
 import HelpHint from "@/domains/shared/help/HelpHint";
 import { useAppName } from "@/shared/brand";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 const PAGE_SIZE = 50;
 
@@ -130,7 +131,7 @@ export default function ClientsPage() {
 
             {figuresFailed ? (
                 <div className="panel"><div className="panel-body"><LoadError error={figuresFailed.error} retry={() => figuresFailed.refetch()} what="the client figures" /></div></div>
-            ) : <KpiStrip loading={!o || (seesMoney && !s)} items={[
+            ) : <KpiStrip spot="clients_figures" loading={!o || (seesMoney && !s)} items={[
                 { key: "clients", label: "Clients", value: o?.clients ?? 0, sub: <span>{o?.withActiveWork ?? 0} with active work · {o?.withoutProjects ?? 0} without projects</span> },
                 { key: "added", label: "Added this month", value: o?.addedThisMonth ?? 0, sub: <span>newest {o?.newest?.name ?? "-"}</span> },
                 ...(seesMoney ? [
@@ -148,7 +149,7 @@ export default function ClientsPage() {
                 ] : []),
             ]} />}
 
-            <div className="grid g-7-5 mt">
+            <div className="grid g-7-5 mt" {...spotProps("clients_charts")}>
                 <Figure title="Client growth" sub="Clients on the books at the end of each month."
                     table={o && { cols: [{ label: "Month" }, { label: "Added", right: true }, { label: "Total", right: true }], rows: o.growth.map((g) => [fmtMonthY(g.month), g.added.length, g.total]) }}>
                     {overview.isError && !o ? <LoadError error={overview.error} retry={() => overview.refetch()} what="the growth" />
@@ -190,8 +191,8 @@ export default function ClientsPage() {
                 </button>
             </div>
 
-            <div className="panel">
-                <DataTable columns={columns} rows={rows} rowKey={(c) => c.id} loading={list.isPending} error={list.error} onRetry={() => list.refetch()}
+            <div className="panel" {...spotProps("clients_list")}>
+                <DataTable columns={columns} rows={rows} rowKey={(c) => c.id} protonRow={(c) => ({ kind: "client", id: c.id })} loading={list.isPending} error={list.error} onRetry={() => list.refetch()}
                     what="the clients" minWidth="tbl-min" sort={sort} onSort={onSort} onRowClick={(c) => navigate(`/${domain}/clients/${c.id}`)} />
                 {rows && rows.length === 0 && (
                     <Empty art="search" title="No clients match" text="Try another search, or add the client you are looking for."

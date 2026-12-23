@@ -21,6 +21,7 @@ import LibraryUploadQueue from "./LibraryUploadQueue";
 import { KINDS, LIBRARY_PAGE_SIZE, useLibraryFollowsMaking, useSocialAssets, useSocialGenerations, type LibraryKind, type LibrarySource } from "./libraryApi";
 import MakingStrip from "./MakingStrip";
 import { useUploads } from "./useUploads";
+import { useAskedWindow } from "../useAskedWindow";
 import ProjectPicturesWindow from "./ProjectPicturesWindow";
 import WebsitePicturesWindow from "./WebsitePicturesWindow";
 
@@ -71,6 +72,8 @@ export default function LibraryPage() {
     const open = (id: number | null) => {
         if (id != null) params.set("item", String(id));
         else params.delete("item");
+        // ?make=1 asks for the Make window on the item it came with, and only that one
+        params.delete("make");
         setParams(params, { replace: id == null });
     };
 
@@ -91,6 +94,9 @@ export default function LibraryPage() {
     };
 
     const canUpload = !!data && data.canManage && data.storageReady;
+    // ?website=1 and ?project=1 (from Proton) open the import windows the buttons do, for whoever has those buttons
+    const [askedWebsite, clearWebsite] = useAskedWindow("website", canUpload);
+    const [askedProject, clearProject] = useAskedWindow("project", canUpload && canTakeFromProjects);
 
     function add(list: File[]) {
         if (data && list.length > 0) uploads.add(list, { extensions: data.acceptedExtensions, maxBytes: data.maxBytes, maxVideoBytes: data.maxVideoBytes });
@@ -179,9 +185,9 @@ export default function LibraryPage() {
                             </Panel>
                         </div>
                     )}
-            {data && openId != null && <AssetWindow id={openId} canManage={data.canManage} canMake={canMake} onClose={() => open(null)} />}
-            {data && bringing && <WebsitePicturesWindow onClose={() => setBringing(false)} />}
-            {data && fromProject && <ProjectPicturesWindow onClose={() => setFromProject(false)} />}
+            {data && openId != null && <AssetWindow id={openId} canManage={data.canManage} canMake={canMake} startMaking={params.get("make") === "1"} onClose={() => open(null)} />}
+            {data && (bringing || askedWebsite) && <WebsitePicturesWindow onClose={() => { setBringing(false); clearWebsite(); }} />}
+            {data && (fromProject || askedProject) && <ProjectPicturesWindow onClose={() => { setFromProject(false); clearProject(); }} />}
         </div>
     );
 }

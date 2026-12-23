@@ -4,6 +4,7 @@ import Skeleton from "@/shared/components/Feedback/Skeleton";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps, type ProtonRowKind } from "@/shared/utils/protonSpot";
 
 export type SortState<K extends string = string> = { key: K; dir: "asc" | "desc" };
 
@@ -40,11 +41,15 @@ type DataTableProps<T> = {
     skeletonRows?: number;
     /** A last row, such as totals. */
     foot?: ReactNode;
+    /** The record each row shows, so Proton can scroll to one of them. */
+    protonRow?: (row: T) => { kind: ProtonRowKind; id: number } | null;
 };
+
+const marked = (row: { kind: ProtonRowKind; id: number } | null | undefined) => (row ? rowProps(row.kind, row.id) : {});
 
 /** The prototype's .tbl, typed: columns, sorting, a loading state, an inline error and an empty state. */
 export default function DataTable<T>({
-    columns, rows, rowKey, loading, error, onRetry, what, empty, sort, onSort, onRowClick, rowClassName, minWidth, skeletonRows = 5, foot,
+    columns, rows, rowKey, loading, error, onRetry, what, empty, sort, onSort, onRowClick, rowClassName, minWidth, skeletonRows = 5, foot, protonRow,
 }: DataTableProps<T>) {
     const colSpan = columns.length;
     let body: ReactNode;
@@ -66,7 +71,7 @@ export default function DataTable<T>({
         body = empty ? <tr><td colSpan={colSpan} style={{ borderBottom: 0 }}>{empty}</td></tr> : null;
     } else {
         body = rows.map((row) => (
-            <tr key={rowKey(row)} className={cx(onRowClick && "click", rowClassName?.(row))} {...clickable(onRowClick ? () => onRowClick(row) : undefined)}>
+            <tr key={rowKey(row)} className={cx(onRowClick && "click", rowClassName?.(row))} {...clickable(onRowClick ? () => onRowClick(row) : undefined)} {...marked(protonRow?.(row))}>
                 {columns.map((c) => (
                     <td key={c.key} className={cx(c.right && "r", c.mono && "mono", c.nowrap && "nowrap", c.className)}>{c.cell(row)}</td>
                 ))}

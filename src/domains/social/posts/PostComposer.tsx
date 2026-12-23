@@ -227,10 +227,10 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
                     </div>
                 </Panel>
                 <div className="post-side">
-                    <Panel title="Preview">
+                    <Panel spot="post_preview" title="Preview">
                         <PostPreview draft={draft} accounts={options.accounts} limits={limits} saved={post} thumbnailOf={thumbnailOf} others={campaignPosts} />
                     </Panel>
-                    <Panel title="Checks">
+                    <Panel spot="post_checks" title="Checks">
                         <PostChecks ref={checks} problems={post?.problems ?? null} warnings={post?.warnings ?? []} stale={dirty} />
                     </Panel>
                 </div>

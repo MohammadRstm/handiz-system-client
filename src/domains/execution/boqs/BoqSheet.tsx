@@ -50,7 +50,8 @@ export default function BoqSheet({ project, boq, onClose }: { project: BoqSite; 
     const [draft, setDraft] = useState(() => draftFor(boq));
     // the save the draft started from: sent with the next save, so it can't undo one made since by someone else
     const [startedFrom, setStartedFrom] = useState(boq.updatedAt);
-    const [dialog, setDialog] = useState<Dialog>(null);
+    // ?boqsend=1 opens the send window at once, when this person may send it and it can be sent
+    const [dialog, setDialog] = useState<Dialog>(() => (links.sending && access.canDecide(boq) && !emptyBlock(boq) ? "send" : null));
     const reload = useBoq(project.id, boq.id);
 
     const name = boq.number ?? boq.title;
@@ -322,7 +323,7 @@ export default function BoqSheet({ project, boq, onClose }: { project: BoqSite; 
 
             {dialog === "agree" && <AgreeBoqModal project={project} boq={boq} onClose={() => setDialog(null)} />}
             {dialog === "withdraw" && <WithdrawBoqModal project={project} boq={boq} onClose={() => setDialog(null)} />}
-            {dialog === "send" && <SendBoqModal project={project} boq={boq} onClose={() => setDialog(null)} />}
+            {dialog === "send" && <SendBoqModal project={project} boq={boq} onClose={() => { setDialog(null); links.closeSend(); }} />}
             {dialog === "copy" && (
                 <CopyLinesModal project={project} boq={boq} list={list}
                     onCopied={(saved) => { startFrom(saved); setDialog(null); }} onClose={() => setDialog(null)} />

@@ -23,6 +23,7 @@ import {
     anomalyLabel, categoryColors, riskOf, TREND_MONTHS, useDomainRisks, useExpenseTrends,
     type ExpenseAnomaly, type ExpenseTrends, type ProjectRiskGroup, type ProjectRiskKind, type ProjectRisks, type TrendMonths,
 } from "./domainInsightsApi";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 
 type Tile = { icon: string | null; tint: string | null };
 type Tiles = Map<number, Tile>;
@@ -54,7 +55,7 @@ function Risks({ domain, tiles }: { domain: Domain; tiles?: Tiles }) {
     const [picked, setPicked] = useState<ProjectRiskKind | "all">("all");
     const x = risks.data;
     return (
-        <div className="panel" role="region" aria-label="Projects at risk">
+        <div className="panel" role="region" aria-label="Projects at risk" {...spotProps("financials_risks")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">
@@ -99,7 +100,7 @@ function RiskList({ risks: x, picked, onPick, domain, tiles }: RiskListProps) {
 /** One project and everything that fired for it: each risk's plain name, what was found, and the rule that found it. */
 function RiskRow({ group: g, domain, tile }: { group: ProjectRiskGroup; domain: Domain; tile?: Tile }) {
     return (
-        <div className="mini-row" style={{ alignItems: "flex-start" }} role="listitem" aria-label={g.title}>
+        <div className="mini-row" style={{ alignItems: "flex-start" }} role="listitem" aria-label={g.title} {...rowProps("project", g.projectId)}>
             <ProjectTile icon={tile?.icon} tint={tile?.tint} size="sm" />
             <div className="grow" style={{ minWidth: 0 }}>
                 <div className="row wrap" style={{ gap: 8 }}>
@@ -147,7 +148,7 @@ function SpendingChart({ trends: t, months, domain, failed, picker }: SpendingCh
     const colors = t ? categoryColors(t.categories) : [];
     const spent = t?.months.some((m) => m.total !== 0) ?? false;
     return (
-        <Figure className="mt" title="Spending by category" tools={picker}
+        <Figure className="mt" spot="financials_spending" title="Spending by category" tools={picker}
             sub={`Each month's ${domain === "design" ? "project" : "site"} expenses in USD, at the rate of the day they were spent, internal work included. This month runs to today.`}
             table={t && spent ? {
                 cols: [{ label: "Month" }, ...t.categories.map((c) => ({ label: categoryName(c), right: true })), { label: "Total", right: true }],
@@ -180,7 +181,7 @@ function SpendingChart({ trends: t, months, domain, failed, picker }: SpendingCh
 /** What the owner's rules call unusual in the months shown, newest first, each with the rule that fired. */
 function UnusualSpending({ trends: t, months, domain }: { trends: ExpenseTrends | undefined; months: TrendMonths; domain: Domain }) {
     return (
-        <div className="panel mt" role="region" aria-label="Unusual spending">
+        <div className="panel mt" role="region" aria-label="Unusual spending" {...spotProps("financials_unusual_spending")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">

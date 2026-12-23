@@ -13,18 +13,19 @@ import { amountOf, monthKey } from "./advanceMonths";
 import {
     ApproveAdvanceModal, CancelAdvanceModal, ChangeMonthsModal, DeclineAdvanceModal, SettleAdvanceModal,
 } from "./SalaryAdvanceWindows";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 import { useSalaryAdvance, useSalaryAdvances, type SalaryAdvance, type SalaryAdvanceView } from "./salaryAdvancesApi";
 
 const PAGE_SIZE = 10;
 
 type Acting = { kind: "approve" | "decline" | "change" | "cancel" | "settle"; advance: SalaryAdvance };
 
-const LISTS: { view: SalaryAdvanceView; title: string; sub: string; empty: string; emptyText: string }[] = [
-    { view: "pending", title: "Waiting", sub: "Requests nobody has decided on yet. Approve one to choose the months it comes off, or decline it.",
+const LISTS: { view: SalaryAdvanceView; spot: ProtonSpot; title: string; sub: string; empty: string; emptyText: string }[] = [
+    { view: "pending", spot: "salaries_advances_waiting", title: "Waiting", sub: "Requests nobody has decided on yet. Approve one to choose the months it comes off, or decline it.",
         empty: "No requests waiting", emptyText: "When someone asks for an advance, it is listed here." },
-    { view: "open", title: "Being paid back", sub: "Advances still coming off pay, and those whose person left with something unsettled.",
+    { view: "open", spot: "salaries_advances_repaying", title: "Being paid back", sub: "Advances still coming off pay, and those whose person left with something unsettled.",
         empty: "Nothing is being paid back", emptyText: "Advances that are given appear here until they are paid back or settled." },
-    { view: "closed", title: "Closed", sub: "Advances paid back or settled, and requests that were declined, withdrawn or cancelled.",
+    { view: "closed", spot: "salaries_advances_closed", title: "Closed", sub: "Advances paid back or settled, and requests that were declined, withdrawn or cancelled.",
         empty: "No closed advances", emptyText: "Finished advances appear here." },
 ];
 
@@ -87,7 +88,7 @@ function AdvanceList({ list, onOpen, onAct }: { list: (typeof LISTS)[number]; on
     const anchor = useRef<HTMLDivElement>(null);
     const data = query.data;
     return (
-        <div className="panel mt" ref={anchor} aria-label={list.title}>
+        <div className="panel mt" ref={anchor} aria-label={list.title} {...spotProps(list.spot)}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">{list.title}{data ? ` · ${data.totalCount}` : ""}</div>

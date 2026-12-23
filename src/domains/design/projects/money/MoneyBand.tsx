@@ -9,6 +9,7 @@ import { cx } from "@/shared/utils/cx";
 import type { Project } from "../../../shared/projects/projectsApi";
 import { COST_COLORS, costParts, profitSteps } from "./moneyParts";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 type ProjectMoney = NonNullable<Project["money"]>;
 
@@ -34,7 +35,7 @@ export default function MoneyBand({ project, money: m, contributors, expenseCoun
     const items = expenseCount ?? 0;
 
     return (
-        <div className="panel">
+        <div className="panel" {...spotProps("project_profit")}>
             <div className="money-band">
                 <div>
                     <div className="money-head">

@@ -1,0 +1,1595 @@
+{
+    "clients_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the client figures",
+            "domain": "design",
+            "page": "clients",
+            "spot": "clients_figures"
+        }
+    },
+    "clients_charts": {
+        "open": {
+            "type": "open_page",
+            "label": "the client charts",
+            "domain": "design",
+            "page": "clients",
+            "spot": "clients_charts"
+        }
+    },
+    "clients_list": {
+        "open": {
+            "type": "open_page",
+            "label": "the list of clients",
+            "domain": "design",
+            "page": "clients",
+            "spot": "clients_list"
+        },
+        "rows": "client"
+    },
+    "projects_totals": {
+        "open": {
+            "type": "open_page",
+            "label": "the projects' money totals",
+            "domain": "design",
+            "page": "projects",
+            "spot": "projects_totals"
+        }
+    },
+    "projects_list": {
+        "open": {
+            "type": "open_page",
+            "label": "the list of projects",
+            "domain": "design",
+            "page": "projects",
+            "spot": "projects_list"
+        },
+        "rows": "project"
+    },
+    "project_profit": {
+        "open": {
+            "type": "open_project",
+            "label": "the profit",
+            "id": 1,
+            "domain": "design",
+            "section": "financials",
+            "spot": "project_profit"
+        }
+    },
+    "project_departments": {
+        "open": {
+            "type": "open_project",
+            "label": "the departments",
+            "id": 1,
+            "domain": "design",
+            "section": "financials",
+            "spot": "project_departments"
+        }
+    },
+    "project_budget": {
+        "open": {
+            "type": "open_project",
+            "label": "the budget",
+            "id": 1,
+            "domain": "design",
+            "section": "financials",
+            "spot": "project_budget"
+        }
+    },
+    "project_breakdown": {
+        "open": {
+            "type": "open_project",
+            "label": "the cost breakdown",
+            "id": 1,
+            "domain": "design",
+            "section": "financials",
+            "spot": "project_breakdown"
+        }
+    },
+    "project_invoices": {
+        "open": {
+            "type": "open_project",
+            "label": "the invoices",
+            "id": 1,
+            "domain": "design",
+            "section": "payments",
+            "spot": "project_invoices"
+        },
+        "rows": "invoice"
+    },
+    "project_payments_received": {
+        "open": {
+            "type": "open_project",
+            "label": "the payments received",
+            "id": 1,
+            "domain": "design",
+            "section": "payments",
+            "spot": "project_payments_received"
+        },
+        "rows": "payment"
+    },
+    "project_vos": {
+        "open": {
+            "type": "open_project",
+            "label": "the variation orders",
+            "id": 1,
+            "domain": "design",
+            "section": "vos",
+            "spot": "project_vos"
+        },
+        "rows": "design_vo"
+    },
+    "project_insight_departments": {
+        "open": {
+            "type": "open_project",
+            "label": "the departments' profitability",
+            "id": 1,
+            "domain": "design",
+            "section": "insights",
+            "spot": "project_insight_departments"
+        }
+    },
+    "project_what_if": {
+        "open": {
+            "type": "open_project",
+            "label": "the what-if simulator",
+            "id": 1,
+            "domain": "design",
+            "section": "insights",
+            "spot": "project_what_if"
+        }
+    },
+    "project_recent_work": {
+        "open": {
+            "type": "open_project",
+            "label": "the recent work",
+            "id": 1,
+            "domain": "design",
+            "spot": "project_recent_work"
+        }
+    },
+    "project_work_charts": {
+        "open": {
+            "type": "open_project",
+            "label": "the work charts",
+            "id": 1,
+            "domain": "design",
+            "section": "analytics",
+            "spot": "project_work_charts"
+        }
+    },
+    "project_cost_charts": {
+        "open": {
+            "type": "open_project",
+            "label": "the cost charts",
+            "id": 1,
+            "domain": "design",
+            "section": "analytics",
+            "spot": "project_cost_charts"
+        }
+    },
+    "project_contributors": {
+        "open": {
+            "type": "open_project",
+            "label": "the contributors",
+            "id": 1,
+            "domain": "design",
+            "section": "contributors",
+            "spot": "project_contributors"
+        },
+        "rows": "person"
+    },
+    "project_requirements": {
+        "open": {
+            "type": "open_project",
+            "label": "the requirements",
+            "id": 1,
+            "domain": "design",
+            "section": "requirements",
+            "spot": "project_requirements"
+        },
+        "rows": "requirement"
+    },
+    "project_timeline_calendar": {
+        "open": {
+            "type": "open_project",
+            "label": "the timeline calendar",
+            "id": 1,
+            "domain": "design",
+            "section": "timeline",
+            "spot": "project_timeline_calendar"
+        }
+    },
+    "project_meetings": {
+        "open": {
+            "type": "open_project",
+            "label": "the meetings",
+            "id": 1,
+            "domain": "design",
+            "section": "meetings",
+            "spot": "project_meetings"
+        },
+        "rows": "meeting"
+    },
+    "site_money": {
+        "open": {
+            "type": "open_project",
+            "label": "the site's money",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "overview",
+            "spot": "site_money"
+        }
+    },
+    "site_budget": {
+        "open": {
+            "type": "open_project",
+            "label": "the site's budget",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "overview",
+            "spot": "site_budget"
+        }
+    },
+    "site_invoices": {
+        "open": {
+            "type": "open_project",
+            "label": "the site's invoices",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "payments",
+            "spot": "site_invoices"
+        },
+        "rows": "invoice"
+    },
+    "site_payments_received": {
+        "open": {
+            "type": "open_project",
+            "label": "the payments received",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "payments",
+            "spot": "site_payments_received"
+        },
+        "rows": "payment"
+    },
+    "site_spending": {
+        "open": {
+            "type": "open_project",
+            "label": "the site's spending",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "accounts",
+            "spot": "site_spending"
+        }
+    },
+    "site_account_labels": {
+        "open": {
+            "type": "open_project",
+            "label": "the rest by account label",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "accounts",
+            "spot": "site_account_labels"
+        }
+    },
+    "site_boq_progress": {
+        "open": {
+            "type": "open_project",
+            "label": "the progress by value",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "boqs",
+            "spot": "site_boq_progress"
+        }
+    },
+    "site_supervision_taken": {
+        "open": {
+            "type": "open_project",
+            "label": "the supervision taken",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "supervision",
+            "spot": "site_supervision_taken"
+        }
+    },
+    "site_labour_weeks": {
+        "open": {
+            "type": "open_project",
+            "label": "the weekly ground labour",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "labour",
+            "spot": "site_labour_weeks"
+        }
+    },
+    "site_staff": {
+        "open": {
+            "type": "open_project",
+            "label": "the site staff",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "staff",
+            "spot": "site_staff"
+        },
+        "rows": "person"
+    },
+    "site_daily_logs": {
+        "open": {
+            "type": "open_project",
+            "label": "the site's daily logs",
+            "id": 1,
+            "domain": "execution",
+            "section": "financials",
+            "part": "staff",
+            "spot": "site_daily_logs"
+        }
+    },
+    "financials_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the money figures",
+            "domain": "design",
+            "page": "financials",
+            "spot": "financials_figures"
+        }
+    },
+    "financials_trend": {
+        "open": {
+            "type": "open_page",
+            "label": "revenue against cost",
+            "domain": "design",
+            "page": "financials",
+            "tab": "overview",
+            "spot": "financials_trend"
+        }
+    },
+    "financials_project_profit": {
+        "open": {
+            "type": "open_page",
+            "label": "profit by project",
+            "domain": "design",
+            "page": "financials",
+            "tab": "overview",
+            "spot": "financials_project_profit"
+        }
+    },
+    "financials_cost_composition": {
+        "open": {
+            "type": "open_page",
+            "label": "what the cost is made of",
+            "domain": "design",
+            "page": "financials",
+            "tab": "overview",
+            "spot": "financials_cost_composition"
+        }
+    },
+    "financials_projects_table": {
+        "open": {
+            "type": "open_page",
+            "label": "the projects' money",
+            "domain": "design",
+            "page": "financials",
+            "tab": "projects",
+            "spot": "financials_projects_table"
+        },
+        "rows": "project"
+    },
+    "financials_clients_ledger": {
+        "open": {
+            "type": "open_page",
+            "label": "the clients ledger",
+            "domain": "design",
+            "page": "financials",
+            "tab": "clients",
+            "spot": "financials_clients_ledger"
+        },
+        "rows": "client"
+    },
+    "financials_billing_trend": {
+        "open": {
+            "type": "open_page",
+            "label": "invoiced against collected",
+            "domain": "design",
+            "page": "financials",
+            "tab": "billing",
+            "spot": "financials_billing_trend"
+        }
+    },
+    "financials_who_owes": {
+        "open": {
+            "type": "open_page",
+            "label": "who owes us",
+            "domain": "design",
+            "page": "financials",
+            "tab": "billing",
+            "spot": "financials_who_owes"
+        }
+    },
+    "financials_invoices": {
+        "open": {
+            "type": "open_page",
+            "label": "the invoice register",
+            "domain": "design",
+            "page": "financials",
+            "tab": "billing",
+            "spot": "financials_invoices"
+        },
+        "rows": "invoice"
+    },
+    "financials_payments": {
+        "open": {
+            "type": "open_page",
+            "label": "the latest payments",
+            "domain": "design",
+            "page": "financials",
+            "tab": "billing",
+            "spot": "financials_payments"
+        },
+        "rows": "payment"
+    },
+    "financials_cost_charts": {
+        "open": {
+            "type": "open_page",
+            "label": "the cost charts",
+            "domain": "design",
+            "page": "financials",
+            "tab": "costs",
+            "spot": "financials_cost_charts"
+        }
+    },
+    "financials_biggest_costs": {
+        "open": {
+            "type": "open_page",
+            "label": "the biggest expenses",
+            "domain": "design",
+            "page": "financials",
+            "tab": "costs",
+            "spot": "financials_biggest_costs"
+        }
+    },
+    "financials_risks": {
+        "open": {
+            "type": "open_page",
+            "label": "the projects at risk",
+            "domain": "design",
+            "page": "financials",
+            "tab": "insights",
+            "spot": "financials_risks"
+        },
+        "rows": "project"
+    },
+    "financials_spending": {
+        "open": {
+            "type": "open_page",
+            "label": "the spending trend",
+            "domain": "design",
+            "page": "financials",
+            "tab": "insights",
+            "spot": "financials_spending"
+        }
+    },
+    "financials_unusual_spending": {
+        "open": {
+            "type": "open_page",
+            "label": "the unusual spending",
+            "domain": "design",
+            "page": "financials",
+            "tab": "insights",
+            "spot": "financials_unusual_spending"
+        }
+    },
+    "financials_labour": {
+        "open": {
+            "type": "open_page",
+            "label": "the labour cost",
+            "domain": "design",
+            "page": "financials",
+            "tab": "insights",
+            "spot": "financials_labour"
+        }
+    },
+    "company_keeps": {
+        "open": {
+            "type": "open_page",
+            "label": "what the company keeps",
+            "page": "company_overview",
+            "spot": "company_keeps"
+        }
+    },
+    "company_across": {
+        "open": {
+            "type": "open_page",
+            "label": "across the businesses",
+            "page": "company_overview",
+            "spot": "company_across"
+        }
+    },
+    "company_design": {
+        "open": {
+            "type": "open_page",
+            "label": "the Design business",
+            "page": "company_overview",
+            "spot": "company_design"
+        }
+    },
+    "company_execution": {
+        "open": {
+            "type": "open_page",
+            "label": "the Execution business",
+            "page": "company_overview",
+            "spot": "company_execution"
+        }
+    },
+    "posts_list": {
+        "open": {
+            "type": "open_page",
+            "label": "the posts",
+            "page": "social_posts",
+            "spot": "posts_list"
+        },
+        "rows": "social_post"
+    },
+    "campaigns_list": {
+        "open": {
+            "type": "open_page",
+            "label": "the campaigns",
+            "page": "social_campaigns",
+            "spot": "campaigns_list"
+        },
+        "rows": "social_campaign"
+    },
+    "campaign_brief": {
+        "open": {
+            "type": "open_record",
+            "label": "the brief",
+            "id": 1,
+            "domain": "social",
+            "kind": "social_campaign",
+            "spot": "campaign_brief"
+        }
+    },
+    "campaign_posts": {
+        "open": {
+            "type": "open_record",
+            "label": "the campaign's posts",
+            "id": 1,
+            "domain": "social",
+            "kind": "social_campaign",
+            "spot": "campaign_posts"
+        },
+        "rows": "social_post"
+    },
+    "dashboard_hours": {
+        "open": {
+            "type": "open_page",
+            "label": "the hours per week",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_hours"
+        }
+    },
+    "dashboard_needs_attention": {
+        "open": {
+            "type": "open_page",
+            "label": "needs attention",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_needs_attention"
+        }
+    },
+    "dashboard_time_by_project": {
+        "open": {
+            "type": "open_page",
+            "label": "where the time went",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_time_by_project"
+        }
+    },
+    "dashboard_projects_by_status": {
+        "open": {
+            "type": "open_page",
+            "label": "projects by status",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_projects_by_status"
+        }
+    },
+    "dashboard_revenue_cost": {
+        "open": {
+            "type": "open_page",
+            "label": "revenue against cost",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_revenue_cost"
+        }
+    },
+    "dashboard_profit_by_project": {
+        "open": {
+            "type": "open_page",
+            "label": "profit by project",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_profit_by_project"
+        }
+    },
+    "dashboard_invoiced_collected": {
+        "open": {
+            "type": "open_page",
+            "label": "invoiced against collected",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_invoiced_collected"
+        }
+    },
+    "dashboard_money_owed": {
+        "open": {
+            "type": "open_page",
+            "label": "the money owed",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_money_owed"
+        }
+    },
+    "dashboard_top_clients": {
+        "open": {
+            "type": "open_page",
+            "label": "the top clients",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_top_clients"
+        }
+    },
+    "client_profit": {
+        "open": {
+            "type": "open_client",
+            "label": "the profit from this client",
+            "id": 1,
+            "domain": "design",
+            "spot": "client_profit"
+        }
+    },
+    "client_billing": {
+        "open": {
+            "type": "open_client",
+            "label": "the client's invoices and payments",
+            "id": 1,
+            "domain": "design",
+            "spot": "client_billing"
+        }
+    },
+    "client_projects": {
+        "open": {
+            "type": "open_client",
+            "label": "the client's projects",
+            "id": 1,
+            "domain": "design",
+            "spot": "client_projects"
+        },
+        "rows": "project"
+    },
+    "client_work_per_month": {
+        "open": {
+            "type": "open_client",
+            "label": "the work per month",
+            "id": 1,
+            "domain": "design",
+            "spot": "client_work_per_month"
+        }
+    },
+    "client_people": {
+        "open": {
+            "type": "open_client",
+            "label": "who worked for them",
+            "id": 1,
+            "domain": "design",
+            "spot": "client_people"
+        }
+    },
+    "people_charts": {
+        "open": {
+            "type": "open_page",
+            "label": "the workload charts",
+            "domain": "design",
+            "page": "people",
+            "spot": "people_charts"
+        }
+    },
+    "people_list": {
+        "open": {
+            "type": "open_page",
+            "label": "the list of employees",
+            "domain": "design",
+            "page": "people",
+            "spot": "people_list"
+        },
+        "rows": "person"
+    },
+    "person_overtime": {
+        "open": {
+            "type": "open_person",
+            "label": "their overtime",
+            "id": 1,
+            "domain": "design",
+            "spot": "person_overtime"
+        }
+    },
+    "person_hours_balance": {
+        "open": {
+            "type": "open_person",
+            "label": "their hours balance",
+            "id": 1,
+            "domain": "design",
+            "spot": "person_hours_balance"
+        }
+    },
+    "person_cost": {
+        "open": {
+            "type": "open_person",
+            "label": "their cost to the company",
+            "id": 1,
+            "domain": "design",
+            "spot": "person_cost"
+        }
+    },
+    "person_activity": {
+        "open": {
+            "type": "open_person",
+            "label": "their activity",
+            "id": 1,
+            "domain": "design",
+            "spot": "person_activity"
+        }
+    },
+    "person_hours_charts": {
+        "open": {
+            "type": "open_person",
+            "label": "their hours charts",
+            "id": 1,
+            "domain": "design",
+            "spot": "person_hours_charts"
+        }
+    },
+    "person_recent_work": {
+        "open": {
+            "type": "open_person",
+            "label": "their recent work",
+            "id": 1,
+            "domain": "design",
+            "spot": "person_recent_work"
+        },
+        "rows": "work_entry"
+    },
+    "person_projects": {
+        "open": {
+            "type": "open_person",
+            "label": "their projects",
+            "id": 1,
+            "domain": "design",
+            "spot": "person_projects"
+        },
+        "rows": "project"
+    },
+    "person_site_activity": {
+        "open": {
+            "type": "open_person",
+            "label": "their recent activity",
+            "id": 1,
+            "domain": "execution",
+            "spot": "person_site_activity"
+        }
+    },
+    "person_site_projects": {
+        "open": {
+            "type": "open_person",
+            "label": "their sites",
+            "id": 1,
+            "domain": "execution",
+            "spot": "person_site_projects"
+        },
+        "rows": "project"
+    },
+    "person_daily_logs": {
+        "open": {
+            "type": "open_person",
+            "label": "their daily logs",
+            "id": 1,
+            "domain": "execution",
+            "spot": "person_daily_logs"
+        }
+    },
+    "profile_hours_balance": {
+        "open": {
+            "type": "open_page",
+            "label": "your hours balance",
+            "domain": "design",
+            "page": "my_profile",
+            "spot": "profile_hours_balance"
+        }
+    },
+    "profile_activity": {
+        "open": {
+            "type": "open_page",
+            "label": "your activity",
+            "domain": "design",
+            "page": "my_profile",
+            "spot": "profile_activity"
+        }
+    },
+    "profile_charts": {
+        "open": {
+            "type": "open_page",
+            "label": "your hours charts",
+            "domain": "design",
+            "page": "my_profile",
+            "spot": "profile_charts"
+        }
+    },
+    "profile_recent_work": {
+        "open": {
+            "type": "open_page",
+            "label": "your recent work",
+            "domain": "design",
+            "page": "my_profile",
+            "spot": "profile_recent_work"
+        },
+        "rows": "work_entry"
+    },
+    "profile_projects": {
+        "open": {
+            "type": "open_page",
+            "label": "your projects",
+            "domain": "design",
+            "page": "my_profile",
+            "spot": "profile_projects"
+        }
+    },
+    "meetings_upcoming": {
+        "open": {
+            "type": "open_page",
+            "label": "the upcoming meetings",
+            "domain": "design",
+            "page": "meetings",
+            "spot": "meetings_upcoming"
+        }
+    },
+    "meetings_earlier": {
+        "open": {
+            "type": "open_page",
+            "label": "the earlier meetings",
+            "domain": "design",
+            "page": "meetings",
+            "spot": "meetings_earlier"
+        }
+    },
+    "activity_feed": {
+        "open": {
+            "type": "open_page",
+            "label": "the activity feed",
+            "domain": "design",
+            "page": "activity",
+            "spot": "activity_feed"
+        }
+    },
+    "activity_today": {
+        "open": {
+            "type": "open_page",
+            "label": "today at a glance",
+            "domain": "design",
+            "page": "activity",
+            "spot": "activity_today"
+        }
+    },
+    "activity_online": {
+        "open": {
+            "type": "open_page",
+            "label": "who is online",
+            "domain": "design",
+            "page": "activity",
+            "spot": "activity_online"
+        }
+    },
+    "reports_hours_per_week": {
+        "open": {
+            "type": "open_page",
+            "label": "the hours per week",
+            "domain": "design",
+            "page": "reports",
+            "tab": "overview",
+            "spot": "reports_hours_per_week"
+        }
+    },
+    "reports_breakdown": {
+        "open": {
+            "type": "open_page",
+            "label": "the hours breakdown",
+            "domain": "design",
+            "page": "reports",
+            "tab": "overview",
+            "spot": "reports_breakdown"
+        }
+    },
+    "reports_completed": {
+        "open": {
+            "type": "open_page",
+            "label": "the completed projects",
+            "domain": "design",
+            "page": "reports",
+            "tab": "overview",
+            "spot": "reports_completed"
+        }
+    },
+    "reports_utilization_departments": {
+        "open": {
+            "type": "open_page",
+            "label": "utilization by department",
+            "domain": "design",
+            "page": "reports",
+            "tab": "utilization",
+            "spot": "reports_utilization_departments"
+        }
+    },
+    "reports_utilization_people": {
+        "open": {
+            "type": "open_page",
+            "label": "utilization by person",
+            "domain": "design",
+            "page": "reports",
+            "tab": "utilization",
+            "spot": "reports_utilization_people"
+        },
+        "rows": "person"
+    },
+    "reports_money_charts": {
+        "open": {
+            "type": "open_page",
+            "label": "the money charts",
+            "domain": "design",
+            "page": "reports",
+            "tab": "money",
+            "spot": "reports_money_charts"
+        }
+    },
+    "reports_profit_and_labour": {
+        "open": {
+            "type": "open_page",
+            "label": "profit and labour",
+            "domain": "design",
+            "page": "reports",
+            "tab": "money",
+            "spot": "reports_profit_and_labour"
+        }
+    },
+    "workload_people": {
+        "open": {
+            "type": "open_page",
+            "label": "everyone's workload",
+            "domain": "design",
+            "page": "workload",
+            "spot": "workload_people"
+        },
+        "rows": "person"
+    },
+    "handed_out_late": {
+        "open": {
+            "type": "open_page",
+            "label": "the late requirements",
+            "domain": "design",
+            "page": "handed_out",
+            "spot": "handed_out_late"
+        }
+    },
+    "handed_out_due_soon": {
+        "open": {
+            "type": "open_page",
+            "label": "the requirements due soon",
+            "domain": "design",
+            "page": "handed_out",
+            "spot": "handed_out_due_soon"
+        }
+    },
+    "handed_out_open": {
+        "open": {
+            "type": "open_page",
+            "label": "the open requirements",
+            "domain": "design",
+            "page": "handed_out",
+            "spot": "handed_out_open"
+        }
+    },
+    "handed_out_done": {
+        "open": {
+            "type": "open_page",
+            "label": "the done requirements",
+            "domain": "design",
+            "page": "handed_out",
+            "spot": "handed_out_done"
+        }
+    },
+    "my_work_activity": {
+        "open": {
+            "type": "open_page",
+            "label": "your activity",
+            "domain": "design",
+            "page": "my_work",
+            "spot": "my_work_activity"
+        }
+    },
+    "my_work_entries": {
+        "open": {
+            "type": "open_page",
+            "label": "your entries",
+            "domain": "design",
+            "page": "my_work",
+            "spot": "my_work_entries"
+        },
+        "rows": "work_entry"
+    },
+    "log_hours_short_days": {
+        "open": {
+            "type": "open_page",
+            "label": "the days you were short",
+            "domain": "design",
+            "page": "log_hours",
+            "spot": "log_hours_short_days"
+        }
+    },
+    "log_hours_requirements": {
+        "open": {
+            "type": "open_page",
+            "label": "your requirements",
+            "domain": "design",
+            "page": "log_hours",
+            "spot": "log_hours_requirements"
+        },
+        "rows": "requirement"
+    },
+    "pocket_contributions": {
+        "open": {
+            "type": "open_page",
+            "label": "the contributions",
+            "domain": "execution",
+            "page": "pocket",
+            "tab": "overview",
+            "spot": "pocket_contributions"
+        }
+    },
+    "pocket_requests": {
+        "open": {
+            "type": "open_page",
+            "label": "the requests waiting",
+            "domain": "execution",
+            "page": "pocket",
+            "tab": "overview",
+            "spot": "pocket_requests"
+        }
+    },
+    "daily_log_logs": {
+        "open": {
+            "type": "open_page",
+            "label": "your logs",
+            "domain": "execution",
+            "page": "daily_log",
+            "spot": "daily_log_logs"
+        }
+    },
+    "expenses_charts": {
+        "open": {
+            "type": "open_page",
+            "label": "the expense charts",
+            "page": "company_expenses",
+            "spot": "expenses_charts"
+        }
+    },
+    "expenses_recurring": {
+        "open": {
+            "type": "open_page",
+            "label": "the recurring expenses",
+            "page": "company_expenses",
+            "spot": "expenses_recurring"
+        },
+        "rows": "company_expense"
+    },
+    "expenses_one_off": {
+        "open": {
+            "type": "open_page",
+            "label": "the one-off expenses",
+            "page": "company_expenses",
+            "spot": "expenses_one_off"
+        },
+        "rows": "company_one_off_expense"
+    },
+    "salaries_employees": {
+        "open": {
+            "type": "open_page",
+            "label": "the employees' pay",
+            "page": "salaries",
+            "tab": "monthly",
+            "spot": "salaries_employees"
+        }
+    },
+    "salaries_advances_waiting": {
+        "open": {
+            "type": "open_page",
+            "label": "the advances waiting",
+            "page": "salaries",
+            "tab": "advances",
+            "spot": "salaries_advances_waiting"
+        }
+    },
+    "salaries_advances_repaying": {
+        "open": {
+            "type": "open_page",
+            "label": "the advances being paid back",
+            "page": "salaries",
+            "tab": "advances",
+            "spot": "salaries_advances_repaying"
+        }
+    },
+    "salaries_advances_closed": {
+        "open": {
+            "type": "open_page",
+            "label": "the closed advances",
+            "page": "salaries",
+            "tab": "advances",
+            "spot": "salaries_advances_closed"
+        }
+    },
+    "project_pay_projects": {
+        "open": {
+            "type": "open_page",
+            "label": "the pay by project",
+            "page": "project_pay",
+            "spot": "project_pay_projects"
+        }
+    },
+    "proton_budget_by_person": {
+        "open": {
+            "type": "open_page",
+            "label": "the cost by person",
+            "page": "proton_budget",
+            "spot": "proton_budget_by_person"
+        }
+    },
+    "proton_budget_by_day": {
+        "open": {
+            "type": "open_page",
+            "label": "the cost by day",
+            "page": "proton_budget",
+            "spot": "proton_budget_by_day"
+        }
+    },
+    "proton_budget_by_tool": {
+        "open": {
+            "type": "open_page",
+            "label": "the tool usage",
+            "page": "proton_budget",
+            "spot": "proton_budget_by_tool"
+        }
+    },
+    "proton_budget_conversations": {
+        "open": {
+            "type": "open_page",
+            "label": "the costliest conversations",
+            "page": "proton_budget",
+            "spot": "proton_budget_conversations"
+        }
+    },
+    "proton_budget_changes": {
+        "open": {
+            "type": "open_page",
+            "label": "the changes Proton proposed",
+            "page": "proton_budget",
+            "spot": "proton_budget_changes"
+        }
+    },
+    "proton_budget_top_up": {
+        "open": {
+            "type": "open_page",
+            "label": "the top-up form",
+            "page": "proton_budget",
+            "spot": "proton_budget_top_up"
+        }
+    },
+    "higgsfield_making": {
+        "open": {
+            "type": "open_page",
+            "label": "the jobs being made",
+            "page": "higgsfield_budget",
+            "spot": "higgsfield_making"
+        }
+    },
+    "higgsfield_by_person": {
+        "open": {
+            "type": "open_page",
+            "label": "the spend by person",
+            "page": "higgsfield_budget",
+            "spot": "higgsfield_by_person"
+        }
+    },
+    "higgsfield_plan_runs": {
+        "open": {
+            "type": "open_page",
+            "label": "the Plan with Proton runs",
+            "page": "higgsfield_budget",
+            "spot": "higgsfield_plan_runs"
+        }
+    },
+    "higgsfield_months": {
+        "open": {
+            "type": "open_page",
+            "label": "month by month",
+            "page": "higgsfield_budget",
+            "spot": "higgsfield_months"
+        }
+    },
+    "higgsfield_caps": {
+        "open": {
+            "type": "open_page",
+            "label": "the caps set",
+            "page": "higgsfield_budget",
+            "spot": "higgsfield_caps"
+        }
+    },
+    "website_strip": {
+        "open": {
+            "type": "open_page",
+            "label": "the moving strip",
+            "page": "website_projects",
+            "spot": "website_strip"
+        }
+    },
+    "website_traffic": {
+        "open": {
+            "type": "open_page",
+            "label": "the traffic chart",
+            "page": "website_analytics",
+            "spot": "website_traffic"
+        }
+    },
+    "website_live_visitors": {
+        "open": {
+            "type": "open_page",
+            "label": "the live visitors",
+            "page": "website_analytics",
+            "spot": "website_live_visitors"
+        }
+    },
+    "website_sources": {
+        "open": {
+            "type": "open_page",
+            "label": "where visitors come from",
+            "page": "website_analytics",
+            "spot": "website_sources"
+        }
+    },
+    "website_top_pages": {
+        "open": {
+            "type": "open_page",
+            "label": "the top pages",
+            "page": "website_analytics",
+            "spot": "website_top_pages"
+        }
+    },
+    "website_regions": {
+        "open": {
+            "type": "open_page",
+            "label": "the projects by region",
+            "page": "website_analytics",
+            "spot": "website_regions"
+        }
+    },
+    "website_audience": {
+        "open": {
+            "type": "open_page",
+            "label": "the audience",
+            "page": "website_analytics",
+            "spot": "website_audience"
+        }
+    },
+    "website_key_actions": {
+        "open": {
+            "type": "open_page",
+            "label": "the key actions",
+            "page": "website_analytics",
+            "spot": "website_key_actions"
+        }
+    },
+    "website_social_links": {
+        "open": {
+            "type": "open_page",
+            "label": "the social links",
+            "page": "website_contact",
+            "spot": "website_social_links"
+        },
+        "rows": "website_social_link"
+    },
+    "website_favicon": {
+        "open": {
+            "type": "open_page",
+            "label": "the favicon",
+            "page": "website_site",
+            "spot": "website_favicon"
+        }
+    },
+    "website_picture_check": {
+        "open": {
+            "type": "open_page",
+            "label": "the picture check",
+            "page": "website_site",
+            "spot": "website_picture_check"
+        }
+    },
+    "social_platform_data": {
+        "open": {
+            "type": "open_page",
+            "label": "what the platforms give",
+            "page": "social_accounts",
+            "spot": "social_platform_data"
+        }
+    },
+    "social_findings": {
+        "open": {
+            "type": "open_page",
+            "label": "what the figures say",
+            "page": "social_analytics",
+            "tab": "overview",
+            "spot": "social_findings"
+        }
+    },
+    "social_best_and_weakest": {
+        "open": {
+            "type": "open_page",
+            "label": "the best and weakest post",
+            "page": "social_analytics",
+            "tab": "overview",
+            "spot": "social_best_and_weakest"
+        }
+    },
+    "social_post_results": {
+        "open": {
+            "type": "open_page",
+            "label": "the posts' results",
+            "page": "social_analytics",
+            "tab": "content",
+            "spot": "social_post_results"
+        }
+    },
+    "social_discovery": {
+        "open": {
+            "type": "open_page",
+            "label": "the discovery",
+            "page": "social_analytics",
+            "tab": "audience",
+            "spot": "social_discovery"
+        }
+    },
+    "social_consistency": {
+        "open": {
+            "type": "open_page",
+            "label": "the posting consistency",
+            "page": "social_analytics",
+            "tab": "publishing",
+            "spot": "social_consistency"
+        }
+    },
+    "social_campaign_posts": {
+        "open": {
+            "type": "open_page",
+            "label": "the opened campaign's posts",
+            "page": "social_analytics",
+            "tab": "campaigns",
+            "spot": "social_campaign_posts"
+        }
+    },
+    "social_outcomes": {
+        "open": {
+            "type": "open_page",
+            "label": "what the campaigns led to",
+            "page": "social_analytics",
+            "tab": "campaigns",
+            "spot": "social_outcomes"
+        }
+    },
+    "social_ad_goals": {
+        "open": {
+            "type": "open_page",
+            "label": "the results by goal",
+            "page": "social_analytics",
+            "tab": "paid",
+            "spot": "social_ad_goals"
+        }
+    },
+    "social_ad_campaigns": {
+        "open": {
+            "type": "open_page",
+            "label": "the ad campaigns' results",
+            "page": "social_analytics",
+            "tab": "paid",
+            "spot": "social_ad_campaigns"
+        },
+        "rows": "social_ad"
+    },
+    "social_ad_splits": {
+        "open": {
+            "type": "open_page",
+            "label": "where the ad money went",
+            "page": "social_analytics",
+            "tab": "paid",
+            "spot": "social_ad_splits"
+        }
+    },
+    "social_boosted_posts": {
+        "open": {
+            "type": "open_page",
+            "label": "the boosted posts",
+            "page": "social_analytics",
+            "tab": "paid",
+            "spot": "social_boosted_posts"
+        }
+    },
+    "ads_worth_boosting": {
+        "open": {
+            "type": "open_page",
+            "label": "the posts worth boosting",
+            "page": "social_ads",
+            "spot": "ads_worth_boosting"
+        }
+    },
+    "ads_campaigns": {
+        "open": {
+            "type": "open_page",
+            "label": "the ad campaigns",
+            "page": "social_ads",
+            "spot": "ads_campaigns"
+        },
+        "rows": "social_ad"
+    },
+    "ads_caps": {
+        "open": {
+            "type": "open_page",
+            "label": "the spending caps",
+            "page": "social_ads",
+            "spot": "ads_caps"
+        }
+    },
+    "post_preview": {
+        "open": {
+            "type": "open_record",
+            "label": "the preview",
+            "id": 1,
+            "domain": "social",
+            "kind": "social_post",
+            "spot": "post_preview"
+        }
+    },
+    "post_checks": {
+        "open": {
+            "type": "open_record",
+            "label": "the checks",
+            "id": 1,
+            "domain": "social",
+            "kind": "social_post",
+            "spot": "post_checks"
+        }
+    },
+    "post_outcome": {
+        "open": {
+            "type": "open_record",
+            "label": "where it went",
+            "id": 1,
+            "domain": "social",
+            "kind": "social_post",
+            "spot": "post_outcome"
+        }
+    },
+    "post_figures": {
+        "open": {
+            "type": "open_record",
+            "label": "the post's figures",
+            "id": 1,
+            "domain": "social",
+            "kind": "social_post",
+            "spot": "post_figures"
+        }
+    },
+    "post_boosts": {
+        "open": {
+            "type": "open_record",
+            "label": "the post's boosts",
+            "id": 1,
+            "domain": "social",
+            "kind": "social_post",
+            "spot": "post_boosts"
+        }
+    },
+    "searches_list": {
+        "open": {
+            "type": "open_page",
+            "label": "all searches",
+            "page": "lead_search_searches",
+            "spot": "searches_list"
+        },
+        "rows": "lead_search_run"
+    },
+    "setup_objectives": {
+        "open": {
+            "type": "open_page",
+            "label": "the objectives",
+            "page": "lead_search_setup",
+            "spot": "setup_objectives"
+        },
+        "rows": "lead_search_objective"
+    },
+    "lead_deeper_look": {
+        "open": {
+            "type": "open_record",
+            "label": "the deeper look",
+            "id": 1,
+            "domain": "leads",
+            "kind": "lead_search_lead",
+            "spot": "lead_deeper_look"
+        }
+    },
+    "lead_details": {
+        "open": {
+            "type": "open_record",
+            "label": "the lead's details",
+            "id": 1,
+            "domain": "leads",
+            "kind": "lead_search_lead",
+            "spot": "lead_details"
+        }
+    },
+    "lead_note": {
+        "open": {
+            "type": "open_record",
+            "label": "the note",
+            "id": 1,
+            "domain": "leads",
+            "kind": "lead_search_lead",
+            "spot": "lead_note"
+        }
+    },
+    "jobs_list": {
+        "open": {
+            "type": "open_page",
+            "label": "the job openings",
+            "page": "talent_jobs",
+            "spot": "jobs_list"
+        },
+        "rows": "talent_job"
+    },
+    "job_applicants": {
+        "open": {
+            "type": "open_record",
+            "label": "the people who applied",
+            "id": 1,
+            "domain": "talent",
+            "kind": "talent_job",
+            "spot": "job_applicants"
+        },
+        "rows": "talent_application"
+    },
+    "job_careers_page": {
+        "open": {
+            "type": "open_record",
+            "label": "what the careers page shows",
+            "id": 1,
+            "domain": "talent",
+            "kind": "talent_job",
+            "spot": "job_careers_page"
+        }
+    }
+}

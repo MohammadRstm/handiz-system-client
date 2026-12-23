@@ -26,13 +26,15 @@ import {
     BUDGET_REASON_MAX, budgetLineKeys, currentAmount, useProjectBudget, useSetProjectBudget,
     type BudgetLine, type BudgetLineKey, type BudgetVersion, type ProjectBudget,
 } from "./budgetApi";
+import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 /**
  * "Budget" on a project's Financials tab (financial:view): what the project may cost, line by line, against what it
  * has cost so far, and every version it has had. A line that cost more than its budget is shown in red. Every figure
  * is the API's, in USD before TVA.
  */
-export default function BudgetPanel({ project }: { project: Project }) {
+/** `spot`: the part Proton names for it, a Design project's budget or a site's. */
+export default function BudgetPanel({ project, spot }: { project: Project; spot?: ProtonSpot }) {
     const permissions = usePermissions();
     const budget = useProjectBudget(project.id, permissions.has(P.FINANCIAL_VIEW));
     // its windows have their own link (?budget=set|history), so Proton or a shared link can open them
@@ -49,7 +51,7 @@ export default function BudgetPanel({ project }: { project: Project }) {
     const current = budget.data?.current ?? null;
 
     return (
-        <div className="panel mt" role="region" aria-label="Budget">
+        <div className="panel mt" role="region" aria-label="Budget" {...spotProps(spot)}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">

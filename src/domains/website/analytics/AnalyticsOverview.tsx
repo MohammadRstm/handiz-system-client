@@ -107,6 +107,7 @@ export function TrafficPanel({ data, compared }: { data: WebsiteAnalytics | unde
     return (
         <Figure
             className="analytics-traffic-panel"
+            spot="website_traffic"
             title="Traffic over time"
             sub={`${shown.label} per day`}
             tools={<Segmented value={metric} onChange={setMetric} aria-label="Figure" options={METRICS.map(({ value, label }) => ({ value, label }))} />}

@@ -99,7 +99,7 @@ function FinancialsPage({ domain }: { domain: Domain }) {
 
             {summary.isError && !summary.data ? <div className="panel"><div className="panel-body"><LoadError error={summary.error} retry={() => summary.refetch()} what="the financials" /></div></div> : (
                 <>
-                    <KpiStrip loading={!s} items={[
+                    <KpiStrip spot="financials_figures" loading={!s} items={[
                         {
                             key: "revenue", value: <Money short value={s?.revenue ?? 0} />, sub: <span>{s?.clientProjects ?? 0} client projects · payments in the period</span>,
                             label: <>Revenue received<HelpHint article="revenue" label="revenue received">The money clients paid in the period, counted on the day it arrived. A project's own revenue is what was agreed.</HelpHint></>,

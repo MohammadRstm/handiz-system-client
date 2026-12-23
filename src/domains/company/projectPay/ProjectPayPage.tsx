@@ -25,6 +25,7 @@ import { periodDates, periodLabel, periodOf, stepPeriod, type PayPeriod, type Pa
 import { useProjectPay, type ProjectPayPerson, type ProjectPayProject } from "./projectPayApi";
 import { loadFailed } from "@/api/queryState";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 type Totals = { currency: string; total: number }[];
 type Tile = { icon: string | null; tint: string | null; photo?: number | null };
@@ -181,7 +182,7 @@ function ProjectPanel({ project: g, tile, canOpenProject }: { project: ProjectPa
     const entries = entriesOf(g);
     const pay = byCurrency(g.pay);
     return (
-        <div className="panel mt pp-project">
+        <div className="panel mt pp-project" {...spotProps("project_pay_projects")}>
             <div className="panel-head pp-head">
                 <ProjectTile icon={tile?.icon} tint={tile?.tint} photo={tile?.photo} size="sm" />
                 <div className="grow" style={{ minWidth: 0 }}>

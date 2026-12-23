@@ -23,7 +23,7 @@ export default function PostOutcome({ post, canPublish }: Props) {
     const going = isDue(post);
 
     return (
-        <Panel title="Where it went" sub={going ? "This updates by itself while the post goes out." : undefined}>
+        <Panel spot="post_outcome" title="Where it went" sub={going ? "This updates by itself while the post goes out." : undefined}>
             <ul className="post-targets" aria-label="Where it went">
                 {post.targets.map((target) => {
                     const status = TARGET_STATUS[target.status];

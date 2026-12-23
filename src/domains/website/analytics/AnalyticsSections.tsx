@@ -7,6 +7,7 @@ import DataTable, { type Column, type SortState } from "@/shared/components/Data
 import Pager from "@/shared/components/Data-Tables/Pager";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import { fmtNumber } from "@/shared/format/time";
+import { spotProps } from "@/shared/utils/protonSpot";
 import type { AnalyticsEvent, AnalyticsPage, AnalyticsSource, WebsiteAnalytics } from "./analyticsApi";
 import { CONTACT_EVENTS, eventLabel, flag, fmtRate, fmtSeconds, label } from "./analyticsFormat";
 
@@ -51,7 +52,7 @@ export function AcquisitionPanels({ data }: Section) {
         { key: "keyEvents", header: "Key actions", right: true, mono: true, sortKey: "keyEvents", cell: (s) => fmtNumber(s.keyEvents) },
     ];
     return (
-        <div className="grid g-2 mt">
+        <div className="grid g-2 mt" {...spotProps("website_sources")}>
             <Panel title="Where visitors come from" sub="Sessions by channel: search engines, links on other websites, social media, typed in">
                 <RankBars showPct unit="Sessions" format={fmtNumber} empty="No visits in this period."
                     items={data.channels.map((c) => ({ id: c.channel, label: label(c.channel), value: c.sessions }))} />
@@ -88,7 +89,7 @@ export function TopPagesPanel({ data }: Section) {
         { key: "events", header: "Events", right: true, mono: true, sortKey: "events", cell: (p) => fmtNumber(p.events) },
     ];
     return (
-        <Panel title="Top pages" sub="The 50 most viewed; engagement time is per visitor" flush className="mt" foot={pages.pager}>
+        <Panel title="Top pages" sub="The 50 most viewed; engagement time is per visitor" flush className="mt" foot={pages.pager} spot="website_top_pages">
             <DataTable rows={pages.rows} rowKey={(p) => `${p.path}|${p.title}`} columns={columns} sort={pages.sort} onSort={pages.onSort}
                 minWidth="tbl-min-sm" empty={<p className="muted">No pages viewed in this period.</p>} />
         </Panel>
@@ -100,7 +101,7 @@ export function AudiencePanels({ data }: Section) {
     const parts = (shares: WebsiteAnalytics["devices"]) =>
         shares.map((s, i) => ({ label: label(s.key), value: s.visitors, color: PALETTE[i % PALETTE.length] }));
     return (
-        <div className="grid g-3 mt">
+        <div className="grid g-3 mt" {...spotProps("website_audience")}>
             <Panel title="Countries" sub="Visitors by country">
                 <RankBars unit="Visitors" format={fmtNumber} showPct empty="No visitors in this period."
                     items={data.countries.slice(0, 10).map((c) => ({
@@ -141,7 +142,7 @@ export function ActionsPanel({ data, compareLabel }: Section & { compareLabel: s
     ];
 
     return (
-        <Panel title="Contact and key actions" sub="What visitors did that shows interest in working with the studio" className="mt"
+        <Panel title="Contact and key actions" sub="What visitors did that shows interest in working with the studio" className="mt" spot="website_key_actions"
             flush={view === "all"} foot={view === "all" ? events.pager : undefined}
             tools={<Segmented value={view} onChange={setView} aria-label="Events" options={[{ value: "contact", label: "Contact" }, { value: "all", label: "All events" }]} />}>
             {view === "contact" ? (

@@ -18,6 +18,7 @@ import { money } from "@/shared/format/money";
 import { fmtDate, fmtH } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 import { LEVELS, useWorkload, type Workload, type WorkloadPerson, type WorkloadSign } from "./workloadApi";
 
 const ALL = "all";
@@ -77,7 +78,7 @@ function People({ workload: w, design }: { workload: Workload; design: boolean }
     });
     const columns = design ? 8 : 7;
     return (
-        <div className="panel mt" role="region" aria-label="Workload by person">
+        <div className="panel mt" role="region" aria-label="Workload by person" {...spotProps("workload_people")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">
@@ -135,7 +136,7 @@ function PersonRows({ person: p, design, columns, open, onToggle }: PersonRowsPr
     const reasons = [...p.signs, ...p.room, ...p.caveats];
     return (
         <Fragment>
-            <tr aria-label={p.name}>
+            <tr aria-label={p.name} {...rowProps("person", p.userId)}>
                 <td>
                     <div className="row" style={{ gap: 6 }}>
                         <button type="button" className="icon-btn" aria-expanded={open} aria-label={`${open ? "Hide" : "Show"} ${p.name}'s details`} onClick={onToggle}>

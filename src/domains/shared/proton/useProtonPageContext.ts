@@ -41,6 +41,12 @@ const TALENT_PAGES: Record<string, Page> = {
     staff: "talent_staff", settings: "talent_settings", advances: "my_advances",
 };
 const RECORDS: Record<string, Schemas["ProtonRefType"]> = { projects: "project", clients: "client", people: "person" };
+/** One record of a service area's, by its page: Proton scrolls to the parts of these pages too (22 Dec 2026). */
+const AREA_RECORDS: Partial<Record<string, Record<string, Schemas["ProtonRefType"]>>> = {
+    social: { posts: "social_post", campaigns: "social_campaign" },
+    leads: { leads: "lead_search_lead" },
+    talent: { jobs: "talent_job" },
+};
 const SECTIONS: readonly Section[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal", "boa"];
 const PARTS: Partial<Record<Section, readonly Part[]>> = {
     files: ["presentation", "model", "drawing"],
@@ -61,7 +67,8 @@ export function pageContextOf(pathname: string, search: string, surface: string 
     const known = pages[page ?? ""] ?? null;
     const query = new URLSearchParams(search);
     const tab = query.get("tab");
-    const entityType = (area === "design" || area === "execution") && isId(id) ? RECORDS[page ?? ""] ?? null : null;
+    const records = area === "design" || area === "execution" ? RECORDS : AREA_RECORDS[area] ?? {};
+    const entityType = isId(id) ? records[page ?? ""] ?? null : null;
     // a site's page opens on its Financials tab, where everything about the site is a part
     const site = entityType === "project" && area === "execution";
     const section = entityType === "project" && SECTIONS.includes(tab as Section) ? (tab as Section) : site && tab == null ? "financials" : null;

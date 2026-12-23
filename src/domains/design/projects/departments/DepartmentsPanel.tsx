@@ -22,6 +22,7 @@ import { clickable } from "@/shared/utils/clickable";
 import { cx } from "@/shared/utils/cx";
 import type { Project } from "../../../shared/projects/projectsApi";
 import { useTeams } from "../../people/peopleWorkApi";
+import { useLinkedId, useLinkedParam } from "../useLinkedParam";
 import { useDesignVos } from "../vos/designVosApi";
 import { DepartmentPicker } from "./DepartmentPicker";
 import { PlanHoursModal, PlannedHoursCell } from "./PlannedHours";
@@ -29,6 +30,7 @@ import {
     sharePct, splitEqually, useDepartmentHistory, useProjectDepartments, useSetDepartments, useSetShares,
     type DepartmentChange, type DepartmentMoney, type ProjectDepartment,
 } from "./departmentsApi";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 const REASON_MAX = 500;
 
@@ -47,9 +49,10 @@ const OTHER_NOTE = "Logged by people in no department, or in one no longer on th
 export default function DepartmentsPanel({ project, locked, onEditDepartments }: { project: Project; locked: boolean; onEditDepartments?: () => void }) {
     const permissions = usePermissions();
     const departments = useProjectDepartments(project.id);
-    const [dialog, setDialog] = useState<"shares" | "history" | "plan" | null>(null);
-    const [opened, setOpened] = useState<ProjectDepartment | null>(null);
     const list = departments.data?.departments ?? [];
+    // ?departments=shares|history|plan and ?department={team} open these windows from a link (Proton opens them)
+    const [linkedDialog, setLinkedDialog] = useLinkedParam("departments");
+    const [linkedTeam, setLinkedTeam] = useLinkedId("department");
     const other = departments.data?.other
         ? { id: 0, name: "Other hours", share: null, money: departments.data.other, plannedMinutes: null, loggedMinutes: null, progress: null }
         : null;
@@ -57,9 +60,17 @@ export default function DepartmentsPanel({ project, locked, onEditDepartments }:
     // planned hours are hours, not money: they stay open once the money is locked
     const canPlan = permissions.has(P.PROJECT_EDIT) && list.length > 0;
     const edit = !locked ? onEditDepartments : undefined;
+    const dialog = linkedDialog === "history" && list.length > 0 ? "history" : linkedDialog === "shares" && canShare ? "shares" : linkedDialog === "plan" && canPlan ? "plan" : null;
+    const setDialog = setLinkedDialog;
+    const [clicked, setClicked] = useState<ProjectDepartment | null>(null);
+    const opened = clicked ?? list.find((d) => d.id === linkedTeam) ?? null;
+    const setOpened = (next: ProjectDepartment | null) => {
+        setClicked(next);
+        if (next == null) setLinkedTeam(null);
+    };
 
     return (
-        <div className="panel mt" role="region" aria-label="Departments">
+        <div className="panel mt" role="region" aria-label="Departments" {...spotProps("project_departments")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">

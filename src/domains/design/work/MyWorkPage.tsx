@@ -16,6 +16,7 @@ import useDebounce from "@/shared/hooks/useDebounce";
 import { quarterLabel, quarterOf, quarterStart } from "@/shared/format/periods";
 import { addDays, DAYS, dayKey, fmtDate, fmtDateY, fmtDur, fmtDurShort, fmtH, fmtNumber, fmtRange, fmtTime, formatSettings, minutesOfDay, monthKey, partsOf, startOfWeek } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import { spotProps } from "@/shared/utils/protonSpot";
 import { companyNow } from "./day";
 import DayLogCard from "./DayLogCard";
 import { useDeleteWithUndo } from "./useDeleteWithUndo";
@@ -32,7 +33,14 @@ export default function MyWorkPage() {
     const [params] = useSearchParams();
     const { today } = companyNow();
     const q = quarterOf(today);
-    const [projectId, setProjectId] = useState(params.get("project") ?? "all");
+    const linkedProject = params.get("project");
+    const [projectId, setProjectId] = useState(linkedProject ?? "all");
+    // Proton may open the page on another project's work while it is already open
+    const [followedProject, setFollowedProject] = useState(linkedProject);
+    if (linkedProject !== followedProject) {
+        setFollowedProject(linkedProject);
+        setProjectId(linkedProject ?? "all");
+    }
     const [period, setPeriod] = useState<Period>("quarter");
     const [search, setSearch] = useState("");
     const [view, setView] = useState<"list" | "week">("list");
@@ -83,7 +91,7 @@ export default function MyWorkPage() {
                 ]} />
             )}
 
-            <div className="panel mt">
+            <div className="panel mt" {...spotProps("my_work_activity")}>
                 <div className="panel-head">
                     <div><div className="panel-title">Your activity</div><div className="panel-sub">Every day you logged work over the last six months{canLog ? ". Click a day to see or add its logs" : ""}.</div></div>
                 </div>
@@ -113,7 +121,7 @@ export default function MyWorkPage() {
 
             {view === "list" ? (
                 // each day in a container of its own
-                <div className="work-days">
+                <div className="work-days" {...spotProps("my_work_entries")}>
                     {loadFailed(entries) ? <div className="panel"><div className="panel-body"><LoadError error={entries.error} retry={() => entries.refetch()} what="your entries" /></div></div>
                         : !entries.data ? <div className="panel"><div className="panel-body"><SkeletonLines lines={6} /></div></div>
                             : groups.slice(0, 20).map((g) => <DayLogCard key={g.key} day={g.key} entries={g.items} canLog={canLog} onDelete={del} />)}

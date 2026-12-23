@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
 import { errorMessage, toApiError } from "@/api/errors";
 import { loadFailed } from "@/api/queryState";
 import Pager from "@/shared/components/Data-Tables/Pager";
@@ -245,6 +246,7 @@ function ChangeModal({ request, onClose }: { request: TimeOff; onClose: () => vo
 type Deciding = { kind: "approve"; request: TimeOff; isPaid: boolean } | { kind: "decline" | "reject" | "change"; request: TimeOff };
 
 /** Everyone's time off for the super admins (time_off:decide): decide the pending requests, and change or take back approved ones. */
+/* ?request={id} finds and marks one request wherever it is. */
 export default function CompanyTimeOffPage() {
     const [view, setView] = useState<TimeOffView>("pending");
     const [page, setPage] = useState(1);
@@ -254,6 +256,21 @@ export default function CompanyTimeOffPage() {
     const today = companyToday();
     const data = list.data;
     const current = VIEWS.find((v) => v.key === view)!;
+
+    // ?request={id} (Proton): the views are looked through, pending first, a page at a time, until the request is found
+    const [params, setParams] = useSearchParams();
+    const linked = Number(params.get("request")) || null;
+    const found = linked != null && data ? data.items.some((r) => r.id === linked) : false;
+    const order = VIEWS.map((v) => v.key);
+    const seeking = linked != null && !!data && !found && !list.isPlaceholderData;
+    const lastPage = !!data && page * PAGE_SIZE >= data.totalCount;
+    if (seeking && !lastPage) setPage(page + 1);
+    else if (seeking && order.indexOf(view) < order.length - 1) { setView(order[order.indexOf(view) + 1]); setPage(1); }
+    useEffect(() => {
+        if (seeking && lastPage && view === order[order.length - 1]) { params.delete("request"); setParams(params, { replace: true }); }
+    }, [seeking, lastPage, view, order, params, setParams]);
+    const linkedRow = useRef<HTMLTableRowElement | null>(null);
+    useEffect(() => { if (found) linkedRow.current?.scrollIntoView?.({ block: "center" }); }, [found, view, page]);
 
     return (
         <div className="page">
@@ -273,7 +290,7 @@ export default function CompanyTimeOffPage() {
                                             </thead>
                                             <tbody>
                                                 {data.items.map((r) => (
-                                                    <tr key={r.id}>
+                                                    <tr key={r.id} ref={r.id === linked ? linkedRow : undefined} aria-current={r.id === linked ? "true" : undefined} style={r.id === linked ? { background: "var(--surface-2, rgba(127,127,127,.12))" } : undefined}>
                                                         <td>
                                                             {r.person ? <PersonLine person={{ id: r.person.id, name: r.person.name, photoFileId: r.person.photoFileId }} link sub={r.person.departmentName ?? false} /> : "-"}
                                                         </td>

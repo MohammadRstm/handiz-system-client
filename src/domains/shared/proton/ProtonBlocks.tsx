@@ -101,7 +101,7 @@ function TableView({ table, linkOf, limit }: { table: ProtonTableBlock; linkOf: 
                     const column = table.columns[j];
                     const text = cell.text ?? (cell.number != null ? formatValue(column?.unit ?? "count", cell.number)
                         : cell.date ? (column?.kind === "week" || column?.kind === "month" ? pointTitle(column.kind, cell.date) : fmtDateY(cell.date)) : "–");
-                    const to = j === 0 && row.ref ? linkOf({ ...row.ref, domain: row.ref.domain ?? null }) : null;
+                    const to = j === 0 && row.ref ? linkOf({ ...row.ref, domain: row.ref.domain ?? null, parentId: null }) : null;
                     return to ? <Link to={to}>{text}</Link> : text;
                 }))}
             />

@@ -52,6 +52,8 @@ export const ProjectsPage = page(() => import("@/domains/shared/projects/Project
 export const MyWorkRoute = page(() => import("@/domains/shared/requirements/MyWorkRoute"));
 export const DailyLogPage = named(() => import("@/domains/execution/staff/StaffPages"), "DailyLogPage");
 export const MySitesPage = named(() => import("@/domains/execution/staff/StaffPages"), "MySitesPage");
+export const SupplierOrdersPage = named(() => import("@/domains/execution/orders/SupplierOrdersPage"), "SupplierOrdersPage");
+export const SupplierOrderPage = named(() => import("@/domains/execution/orders/SupplierOrderEditor"), "SupplierOrderPage");
 export const SiteLogsPage = named(() => import("@/domains/execution/staff/StaffPages"), "SiteLogsPage");
 export const BoqSitesPage = page(() => import("@/domains/execution/boqs/BoqSitesPage"));
 export const BoqSitePage = page(() => import("@/domains/execution/boqs/BoqSitePage"));

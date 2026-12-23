@@ -4,6 +4,7 @@ import Panel from "@/shared/components/Data/Panel";
 import Icon from "@/shared/icons/Icon";
 import { fmtDate } from "@/shared/format/time";
 import { cx } from "@/shared/utils/cx";
+import { spotProps } from "@/shared/utils/protonSpot";
 import { PLATFORM_NAME } from "../posts/postRules";
 import { PlatformName } from "../PlatformLogo";
 import type { Finding, Kpi, Overview, PlatformOverview } from "./analyticsApi";
@@ -27,7 +28,7 @@ export default function OverviewTab({ data, findings, days, onImageFailed }: { d
             )}
             {findings && data.platforms.length > 0 && <FindingsPanel findings={findings} />}
             {(data.best || data.weakest) && (
-                <section aria-label="Best and weakest post">
+                <section aria-label="Best and weakest post" {...spotProps("social_best_and_weakest")}>
                     <h2 className="sa-title">Best and weakest post</h2>
                     <p className="muted sa-note">Against what posts of the same format usually reach at the same age. Boosted posts and posts out less than 2 days are left out.</p>
                     <div className="sa-grid">
