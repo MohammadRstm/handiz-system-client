@@ -12,6 +12,6 @@ type TypedAnswerProps = {
 
 /** An answer of Proton's as it is written. What comes with it (its cards, charts and buttons) waits for the last word. */
 export default function TypedAnswer({ text, writing, fresh }: TypedAnswerProps) {
-    const { shown, typing } = useTyping(text, fresh);
-    return <ProtonMarkdown text={writing || typing ? unfinished(shown) : shown} fade={fresh} typing={typing} />;
+    const { shown, typing, still } = useTyping(text, fresh);
+    return <ProtonMarkdown text={writing || typing ? unfinished(shown) : shown} fade={fresh && !still} typing={typing} />;
 }

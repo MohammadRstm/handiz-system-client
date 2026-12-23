@@ -22,7 +22,7 @@ describe("typing an answer out", () => {
 
     it("starts from nothing, shows whole words only, and ends with all of it", () => {
         const { result } = typed(ANSWER);
-        expect(result.current).toEqual({ shown: "", typing: true });
+        expect(result.current).toEqual({ shown: "", typing: true, still: false });
 
         pass(120);
         const { shown } = result.current;
@@ -32,7 +32,7 @@ describe("typing an answer out", () => {
         expect(ANSWER[shown.length]).toBe(" ");
 
         pass(3_000);
-        expect(result.current).toEqual({ shown: ANSWER, typing: false });
+        expect(result.current).toEqual({ shown: ANSWER, typing: false, still: false });
     });
 
     it("carries on from where it is when more arrives", () => {
@@ -49,18 +49,18 @@ describe("typing an answer out", () => {
         const { result, rerender } = typed("Let me check the projects.");
         pass(3_000);
         rerender({ t: "Let me see: two are late." });
-        expect(result.current).toEqual({ shown: "Let me", typing: true });
+        expect(result.current).toEqual({ shown: "Let me", typing: true, still: false });
     });
 
     it("shows an answer that was already there at once, and types only what is added", () => {
         const { result, rerender } = typed("Villa Mounir is on hold.", false);
-        expect(result.current).toEqual({ shown: "Villa Mounir is on hold.", typing: false });
+        expect(result.current).toEqual({ shown: "Villa Mounir is on hold.", typing: false, still: false });
         rerender({ t: ANSWER });
         expect(result.current.typing).toBe(true);
     });
 
     it("shows everything at once to someone who asked for less motion", () => {
         vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
-        expect(typed(ANSWER).result.current).toEqual({ shown: ANSWER, typing: false });
+        expect(typed(ANSWER).result.current).toEqual({ shown: ANSWER, typing: false, still: true });
     });
 });

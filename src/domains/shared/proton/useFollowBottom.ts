@@ -5,6 +5,8 @@ const NEAR = 40;
 /** This far from it, the way back down is offered. */
 const FAR = 120;
 
+const scrollerOf = (content: RefObject<HTMLElement | null>) => content.current?.closest<HTMLElement>(".proton-scroll") ?? null;
+
 /**
  * Keeps a growing chat at its newest line, as long as that is where the reader is. The moment they scroll up, by
  * however little, it lets go and never pulls them back; reaching the end again picks it up. `content` is the thread,
@@ -13,14 +15,13 @@ const FAR = 120;
 export function useFollowBottom(content: RefObject<HTMLElement | null>) {
     const following = useRef(true);
     const [away, setAway] = useState(false);
-    const box = useCallback(() => content.current?.closest<HTMLElement>(".proton-scroll") ?? null, [content]);
 
     const follow = useCallback(() => {
-        const scroller = box();
+        const scroller = scrollerOf(content);
         if (!scroller) return;
         if (following.current) scroller.scrollTop = scroller.scrollHeight;
         setAway(!following.current && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight > FAR);
-    }, [box]);
+    }, [content]);
 
     const toBottom = useCallback(() => {
         following.current = true;
@@ -28,7 +29,7 @@ export function useFollowBottom(content: RefObject<HTMLElement | null>) {
     }, [follow]);
 
     useEffect(() => {
-        const scroller = box();
+        const scroller = scrollerOf(content);
         if (!scroller || !content.current) return;
         let last = scroller.scrollTop;
         const onScroll = () => {
@@ -50,7 +51,7 @@ export function useFollowBottom(content: RefObject<HTMLElement | null>) {
             scroller.removeEventListener("scroll", onScroll);
             sizes.disconnect();
         };
-    }, [box, content, follow]);
+    }, [content, follow]);
 
     return { follow, toBottom, away };
 }

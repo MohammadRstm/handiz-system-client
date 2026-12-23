@@ -29,9 +29,9 @@ function wholeWords(text: string, at: number): number {
  * How much of a growing text to show, so that text which arrives in lumps reads as if it were being typed.
  * `fromStart` types what is there when it first shows too; otherwise only what is added later. Text that changes
  * before the point reached (a later step's answer in place of an earlier one's) is typed again from where they part.
- * Someone who asked for less motion sees all of it at once.
+ * Someone who asked for less motion sees all of it at once (`still`).
  */
-export function useTyping(text: string, fromStart: boolean): { shown: string; typing: boolean } {
+export function useTyping(text: string, fromStart: boolean): { shown: string; typing: boolean; still: boolean } {
     const still = useReducedMotion() || !TYPING.on;
     const [state, setState] = useState({ text, at: fromStart ? 0 : text.length });
     let now = state;
@@ -56,5 +56,5 @@ export function useTyping(text: string, fromStart: boolean): { shown: string; ty
         return () => cancelAnimationFrame(frame);
     }, [typing]);
 
-    return { shown: typing ? text.slice(0, wholeWords(text, now.at)) : text, typing };
+    return { shown: typing ? text.slice(0, wholeWords(text, now.at)) : text, typing, still };
 }
