@@ -7,12 +7,12 @@ import { renderApp } from "@/test/renderApp";
 import type { OrderProject, SupplierOrder, SupplierOrderSummary } from "./supplierOrdersApi";
 
 const tarek = personas.executionEmployee;
-const project: OrderProject = { id: 30, title: "Mar Mikhael loft renovation", code: "ID26Q3001-MM", location: "Beirut", status: "active", isOpen: true, icon: "building", tint: "#0C6B69", photoFileId: null };
+const project: OrderProject = { id: 30, title: "Mar Mikhael loft renovation", code: "ID26Q3001-MM", location: "Beirut", status: "active", isOpen: true };
 const closedProject: OrderProject = { ...project, id: 31, title: "Dbayeh marina villa", code: "ID26Q2004-DM", status: "completed", isOpen: false };
 const person = { id: tarek.id, name: "Tarek Nasser" };
 
-const summary = (id: number, number: string, extra: Partial<SupplierOrderSummary> = {}): SupplierOrderSummary => ({
-    id, number, currency: "USD", orderDate: "2026-11-13", total: 879, project, createdBy: person,
+const summary = (id: number, number: string, supplierName: string, extra: Partial<SupplierOrderSummary> = {}): SupplierOrderSummary => ({
+    id, number, supplierName, currency: "USD", orderDate: "2026-11-13", total: 879, project, createdBy: person,
     createdAt: "2026-11-13T09:00:00Z", updatedAt: "2026-11-13T09:00:00Z", lastEdited: false, canEdit: true, ...extra,
 });
 
@@ -45,7 +45,7 @@ describe("supplier orders", () => {
         renderApp("/execution/supplier-orders", tarek, projects,
             http.get("/api/supplier-orders", ({ request }) => {
                 searches.push(new URL(request.url).searchParams.get("search"));
-                return HttpResponse.json(page([summary(8, "PO-2026-008", { lastEdited: true }), summary(7, "PO-2026-007")]));
+                return HttpResponse.json(page([summary(8, "PO-2026-008", "Khoury Tiles", { lastEdited: true }), summary(7, "PO-2026-007", "SIAB Electric")]));
             }));
         const list = await screen.findByRole("list", { name: "Supplier orders" });
         const items = within(list).getAllByRole("listitem");

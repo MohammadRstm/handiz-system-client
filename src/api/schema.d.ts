@@ -24535,6 +24535,7 @@ export interface components {
             currency?: null | string;
             /** Format: date */
             orderDate?: null | string;
+            supplierName?: null | string;
         };
         CreateTeamRequest: {
             domainCode?: null | string;
@@ -30161,7 +30162,7 @@ export interface components {
             currency: string;
             /** Format: date */
             orderDate: string;
-            supplierName?: null | string;
+            supplierName: null | string;
             /** Format: date-time */
             updatedAt?: null | string;
         };
@@ -32384,7 +32385,7 @@ export interface components {
             labelAr: null | string;
             labelEn: null | string;
             /**
-             * Format: double
+             * Format: int32
              * @default 1
              */
             width: number;
@@ -32409,15 +32410,11 @@ export interface components {
         };
         SupplierOrderProjectResponse: {
             code: string;
-            icon: null | string;
             /** Format: int64 */
             id: number;
             isOpen: boolean;
             location: null | string;
-            /** Format: int64 */
-            photoFileId: null | number;
             status: components["schemas"]["ProjectStatus"];
-            tint: null | string;
             title: string;
         };
         SupplierOrderRateResponse: {
@@ -32442,7 +32439,7 @@ export interface components {
             /** Format: date */
             orderDate: string;
             project: components["schemas"]["SupplierOrderProjectResponse"];
-            supplierName: null | string;
+            supplierName: string;
             totals: components["schemas"]["SupplierOrderTotalsResponse"];
             /** Format: date-time */
             updatedAt: string;
@@ -32473,6 +32470,7 @@ export interface components {
             /** Format: date */
             orderDate: string;
             project: components["schemas"]["SupplierOrderProjectResponse"];
+            supplierName: string;
             /** Format: double */
             total: number;
             /** Format: date-time */

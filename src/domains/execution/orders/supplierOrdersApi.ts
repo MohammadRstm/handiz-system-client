@@ -18,12 +18,15 @@ export type OrderColumn = Schemas["SupplierOrderColumn"];
 /** The quantity, unit price, discount (percent) and amount are typed; the free columns' values are in `cells`, by column id. */
 export type OrderRow = Schemas["SupplierOrderRow"];
 export type OrderContent = Schemas["SupplierOrderContent"];
-/** A project orders are kept under, with how it looks: its tile, or its photo. */
-export type OrderProject = Schemas["SupplierOrderProjectResponse"];
+/**
+ * How the project looks (its tile, or its photo) comes with it from the API's MR-Supplier-Order-No-Supplier on; until
+ * schema.d.ts is regenerated from it, those fields are added here.
+ */
+export type OrderProject = Schemas["SupplierOrderProjectResponse"] & { icon?: string | null; tint?: string | null; photoFileId?: number | null };
 export type OrderTotals = Schemas["SupplierOrderTotalsResponse"];
 export type SupplierOrder = Schemas["SupplierOrderResponse"];
 /** An order in the list; `lastEdited` marks the most recently changed of its project's orders the caller sees. */
-export type SupplierOrderSummary = Schemas["SupplierOrderSummaryResponse"];
+export type SupplierOrderSummary = Omit<Schemas["SupplierOrderSummaryResponse"], "project"> & { project: OrderProject };
 export type SaveSupplierOrder = Schemas["SaveSupplierOrderRequest"];
 export type OrderFilters = { projectId?: number | null; search?: string; page?: number; pageSize?: number };
 
