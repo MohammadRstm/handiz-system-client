@@ -44,6 +44,9 @@ server {
         proxy_set_header X-Forwarded-Proto $forwarded_proto;
         proxy_set_header X-Forwarded-Host $host;
         client_max_body_size 1m;
+        # Proton's answers arrive as they are written: the API's "X-Accel-Buffering: no" stops the buffering here, and
+        # is handed on so that an nginx in front of this one doesn't hold the answer back either
+        proxy_pass_header X-Accel-Buffering;
         # API answers are someone's own data: never compressed here or kept
         gzip off;
     }
