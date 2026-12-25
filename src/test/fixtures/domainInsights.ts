@@ -12,7 +12,7 @@ const PROFIT_AT_ZERO = "an agreed profit of 0 or below, against the profit floor
 const PROJECTED_LOSS = "the cost so far ÷ progress (requirements done) puts the profit at completion at 0 or below: a straight-line estimate, made from 5% along";
 const PROFIT_CLOSE = "a margin of 10% or less, against the profit floor";
 const BLOCKED = "a change the profit floor refused, waiting to be forced or dismissed";
-const DEPARTMENT = "a department's labour cost past its budget (its share of the price, plus its variation orders)";
+const DEPARTMENT = "a department's labour cost past its share of the price (plus its variation orders); not the project's cost budget, which is set apart";
 const UNCONVERTED = "costs with no exchange rate on their day, left out of cost and profit";
 const SETTLEMENT = "finished in the last 12 months with what the client owed excused or written off, ending at an agreed profit of 0 or below (a settlement isn't held to the profit floor)";
 
@@ -21,7 +21,7 @@ const riskBasis: Schemas["InsightBasisResponse"] = {
         + "figures (USD net of TVA, all time); a finished one only for a settlement in the last 12 months.",
     assumptions: [
         "The projection divides the cost so far by the progress (requirements done): a straight line, an estimate.",
-        "A department's budget is its share of the price plus its variation orders.",
+        "A department's share of the price is its percentage of it plus its variation orders. It isn't the project's cost budget, which these rules don't check.",
     ],
     leftOut: [
         "Internal projects: cost centres, never a risk of loss.",
@@ -37,7 +37,7 @@ const designRisks: Schemas["ProjectRisksResponse"] = {
             projectId: 11, title: "Gemmayze loft renovation", code: "ID26Q3011-GLR", status: "active",
             risks: [
                 { kind: "profit_at_zero", amount: -1250, fact: "An agreed profit of -1,250 USD on 14,000 USD agreed.", rule: PROFIT_AT_ZERO },
-                { kind: "department_over_budget", amount: 2600, fact: "Architecture: 11,000 USD of labour on a budget of 8,400 USD, 2,600 USD over.", rule: DEPARTMENT },
+                { kind: "department_over_budget", amount: 2600, fact: "Architecture: 11,000 USD of labour against a share of the price of 8,400 USD, 2,600 USD past it.", rule: DEPARTMENT },
             ],
         },
         {
