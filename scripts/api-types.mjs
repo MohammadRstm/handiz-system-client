@@ -7,6 +7,9 @@
 // The API's response records are always written whole (a field left out only when the caller may not see
 // it, and then it is nullable), but the document marks the fields of init-property records as optional.
 // Response schemas are therefore made fully required here; requests and queries keep their optional fields.
+//
+// An enum used as nullable anywhere is written as nullable itself, which would let every field of that type be null.
+// Each nullable field already says so where it uses the enum, so the enum's own null is dropped here.
 import { readFile, writeFile } from "node:fs/promises";
 import openapiTS, { astToString } from "openapi-typescript";
 
@@ -25,6 +28,10 @@ const spec = await load();
 for (const [name, schema] of Object.entries(spec.components?.schemas ?? {})) {
     if (/(Request|Query)$/.test(name) || !schema.properties) continue;
     schema.required = Object.keys(schema.properties);
+}
+
+for (const schema of Object.values(spec.components?.schemas ?? {})) {
+    if (schema.enum?.includes(null)) schema.enum = schema.enum.filter((value) => value !== null);
 }
 
 // Proton's spots: the command that opens each one's page, which the app's tests open to find its marker
