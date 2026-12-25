@@ -7,7 +7,8 @@ import { renderApp } from "@/test/renderApp";
 
 const budget = {
     month: "2026-10-01",
-    model: "claude-sonnet-5-5",
+    model: "claude-haiku-5-5",
+    analysisModel: "claude-sonnet-5-6",
     monthlyBudgetUsd: 50,
     topUpsUsd: 0,
     budgetUsd: 50,
@@ -37,6 +38,7 @@ describe("Proton budget", () => {
             }));
 
         expect(await screen.findByRole("heading", { name: "Proton" })).toBeInTheDocument();
+        expect(await screen.findByText(/claude-haiku-5-5, with claude-sonnet-5-6 for analysis/)).toBeInTheDocument();
         const tools = await screen.findByRole("table", { name: "By tool" });
         expect(within(tools).getByText("compare_work")).toBeInTheDocument();
         expect(within(tools).getByText("180 ms")).toBeInTheDocument();
@@ -59,6 +61,14 @@ describe("Proton budget", () => {
         await user.click(screen.getByRole("button", { name: "Add to the budget" }));
         expect(await screen.findByText("$20 added")).toBeInTheDocument();
         expect(topUps).toEqual([{ amountUsd: 20, note: "Busy month" }]);
+    });
+
+    it("names one model when analysis has none of its own", async () => {
+        renderApp("/company/proton", personas.superAdmin,
+            http.get("/api/proton/budget", () => HttpResponse.json({ ...budget, analysisModel: null })),
+            http.get("/api/proton/actions/all", () => HttpResponse.json([])));
+
+        expect(await screen.findByText(/\(October 2026, claude-haiku-5-5\)/)).toBeInTheDocument();
     });
 
     it("isn't a page for admins", async () => {

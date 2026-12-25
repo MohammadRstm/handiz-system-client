@@ -17,6 +17,9 @@ import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 const cost = (usd: number) => (usd < 1 ? `$${usd.toFixed(3)}` : money.exact(usd, "USD", { cents: true }));
 const domainName = (domain: string | null) => (domain === "design" ? "Design" : domain === "execution" ? "Execution" : "Company-wide");
 
+/** The models the money goes to: analysis goes on with a dearer one, unless that is switched off. */
+const models = (b: ProtonBudget) => (b.analysisModel ? `${b.model}, with ${b.analysisModel} for analysis` : b.model);
+
 /**
  * Proton's estimated cost this month against the budget, and where it went (for super admins: proton_budget:manage).
  * Everyone else only ever sees their question allowance.
@@ -31,7 +34,7 @@ export default function ProtonBudgetPage() {
                 <div>
                     <h1 className="page-title">Proton</h1>
                     <div className="page-sub">
-                        The assistant's estimated cost this month against its budget{b ? ` (${fmtMonthY(b.month)}, ${b.model})` : ""}. The provider's bill is the final figure.
+                        The assistant's estimated cost this month against its budget{b ? ` (${fmtMonthY(b.month)}, ${models(b)})` : ""}. The provider's bill is the final figure.
                     </div>
                 </div>
             </div>
