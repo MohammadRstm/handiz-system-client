@@ -11,12 +11,10 @@ import type { WebsiteAnalytics } from "./analyticsApi";
  */
 
 type Mode = "views" | "share";
-/** The report's projectRegions (WebsiteAnalyticsProjectRegions), until `npm run api:types` runs against an API that has it. */
-type ProjectRegions = { regions: string[]; rows: { title: string; path: string; views: number[]; total: number }[] };
 
 export default function ProjectRegionsPanel({ data }: { data: WebsiteAnalytics }) {
     const [mode, setMode] = useState<Mode>("share");
-    const regions = (data as WebsiteAnalytics & { projectRegions?: ProjectRegions }).projectRegions;
+    const regions = data.projectRegions;
     if (!regions?.rows.length) return null;
 
     const columnTotals = regions.regions.map((_, j) => regions.rows.reduce((a, r) => a + r.views[j], 0) || 1);

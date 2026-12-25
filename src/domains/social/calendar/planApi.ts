@@ -1,56 +1,20 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { http } from "@/api/http";
 import { keys } from "@/api/keys";
+import type { Schemas } from "@/api/types";
 import { money } from "@/shared/format/money";
 import { addDays, daysBetween } from "@/shared/format/time";
 import { plural } from "@/shared/format/labels";
 
-// Hand-written until the API's plan runs are in the generated schema: replace these with Schemas["..."] after the
-// next `npm run api:types`.
-
-export type PlanRunStatus = "queued" | "running" | "done" | "failed" | "stopped";
-export type PlanCampaignStatus = "queued" | "running" | "done" | "failed" | "skipped";
-
-export type PlanRunCampaign = {
-    campaignId: number;
-    name: string;
-    status: PlanCampaignStatus;
-    postsScheduled: number;
-    error: string | null;
-    summary: string | null;
-};
-
-export type PlanRun = {
-    id: number;
-    status: PlanRunStatus;
-    from: string;
-    to: string;
-    startedBy: { id: number; name: string };
-    createdAt: string;
-    startedAt: string | null;
-    finishedAt: string | null;
-    postsScheduled: number;
-    /** What the run cost; only super admins (proton_budget:manage) see it. */
-    usd: number | null;
-    /** What it was given for Higgsfield media; 0 for none. */
-    mediaLimitUsd: number;
-    /** What its media took so far: charged, or estimated while being made. */
-    mediaSpentUsd: number;
-    campaigns: PlanRunCampaign[];
-};
-
-export type PlanEstimate = {
-    campaigns: number;
-    questions: number;
-    questionsLeft: number;
-    /** Only for super admins (proton_budget:manage). */
-    usd: number | null;
-    basedOnRuns: number;
-    /** What is left of this month's Higgsfield cap, the most a run may be given for media; null while Higgsfield can't be used. */
-    mediaLeftUsd: number | null;
-};
-
-export type PlanRunBody = { campaignIds: number[]; from: string; to: string; mediaLimitUsd?: number };
+export type PlanRunStatus = Schemas["SocialPlanRunStatus"];
+export type PlanCampaignStatus = Schemas["SocialPlanCampaignStatus"];
+export type PlanRunCampaign = Schemas["SocialPlanRunCampaignResponse"];
+/** A run: what it cost (`usd`) is only for super admins (proton_budget:manage), and its media limit is 0 for none. */
+export type PlanRun = Schemas["SocialPlanRunResponse"];
+/** What a run would take: `usd` only for super admins, `mediaLeftUsd` null while Higgsfield can't be used. */
+export type PlanEstimate = Schemas["SocialPlanEstimateResponse"];
+/** What starts a run: its campaigns and period are always given. */
+export type PlanRunBody = Required<Omit<Schemas["StartSocialPlanRunRequest"], "mediaLimitUsd">> & Pick<Schemas["StartSocialPlanRunRequest"], "mediaLimitUsd">;
 
 const PLAN_RUNS = "/social/plan-runs";
 
