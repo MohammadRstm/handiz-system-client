@@ -8,7 +8,7 @@ import { cardState, chatOf, clearChats, emptyChat, endedLine, loadChat, saveChat
 const action = {
     id: "a1", tool: "propose_change_project_status", risk: "medium" as const, expiresAt: "2099-01-01T00:00:00Z",
     target: null,
-    preview: { title: "Put Alpha on hold", changes: [], note: null, opensAfter: null, confirm: "standard" as const, phrase: null, area: null, irreversible: false, reach: null },
+    preview: { title: "Put Alpha on hold", changes: [], note: null, opensAfter: null, confirm: "standard" as const, phrase: null, area: null, irreversible: false, reach: null, runAt: null, staysPut: false },
 };
 
 const chat: ProtonChat = {

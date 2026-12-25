@@ -3,11 +3,17 @@ import { http } from "@/api/http";
 import { keys, useInvalidate } from "@/api/keys";
 import type { Schemas } from "@/api/types";
 
-export type ProjectDepartments = Schemas["ProjectDepartmentsResponse"];
-export type ProjectDepartment = Schemas["ProjectDepartmentResponse"];
+/**
+ * A department's planned hours. Hand-written: the API's master has neither these fields nor /departments/plan, so it
+ * never sends them. They follow ID's MR-Planned-Hours branch; use the generated types once the API has it.
+ */
+export type DepartmentPlan = { plannedMinutes?: number | null; loggedMinutes?: number | null; progress?: number | null };
+export type SetDepartmentPlan = { departments?: { teamId: number; plannedHours: number | null }[] };
+
+export type ProjectDepartment = Schemas["ProjectDepartmentResponse"] & DepartmentPlan;
+export type ProjectDepartments = Omit<Schemas["ProjectDepartmentsResponse"], "departments"> & { departments: ProjectDepartment[] };
 export type DepartmentMoney = Schemas["DepartmentMoneyResponse"];
 export type DepartmentChange = Schemas["ProjectDepartmentChangeResponse"];
-export type SetDepartmentPlan = Schemas["SetDepartmentPlanRequest"];
 
 /** The name of a project worked on by every Design department (two or more). */
 export const FULL_FILE = "Full file";
@@ -26,7 +32,7 @@ export function sharePct(share: number) {
 export const PLANNED_HOURS_MAX = 100_000;
 
 /** A department's planned minutes as hours for its field, to two places: 2410 is "40.17"; none is empty. */
-export const plannedHoursText = (minutes: number | null) => (minutes == null ? "" : String(Number((minutes / 60).toFixed(2))));
+export const plannedHoursText = (minutes: number | null | undefined) => (minutes == null ? "" : String(Number((minutes / 60).toFixed(2))));
 
 /** What's wrong with planned hours as typed, or nothing; empty is fine (it clears the plan). */
 export function plannedHoursError(text: string): string | false {

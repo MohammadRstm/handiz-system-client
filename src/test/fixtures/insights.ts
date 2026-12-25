@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import type { Schemas } from "@/api/types";
+import type { ProjectInsight } from "@/domains/shared/finance/insights/insightsApi";
 
 /*
  * Financial Intelligence on the two projects the other fixtures show, in the API's shape: Villa Mounir interiors
@@ -15,7 +16,7 @@ const MARGIN_RULE = "The margin shows once the project is done, at least 5% alon
 const PROJECTION = "The projection divides the cost so far by the progress (requirements done): a straight line, an estimate.";
 
 /** Villa Mounir: $18,000 agreed, an $8,000 variation order applied, and its labour and expenses so far. */
-const design: Schemas["ProjectInsightResponse"] = {
+const design: ProjectInsight = {
     projectId: 2, title: "Villa Mounir interiors", domain: "design", status: "active", billingType: "client",
     agreedRevenue: 26000, agreedWithTva: 26000,
     cost: { labour: 1915.48, expenses: 155, siteExpenses: 0, groundLabour: 0, total: 2070.48, unconverted: [], unpricedLabourMinutes: 0 },
@@ -39,7 +40,7 @@ const design: Schemas["ProjectInsightResponse"] = {
 };
 
 /** The lobby: a $15,000 client BOQ and a $2,000 VO with 10% supervision, against its site expenses and ground labour. */
-const site: Schemas["ProjectInsightResponse"] = {
+const site: ProjectInsight = {
     projectId: 7, title: "Achrafieh Towers lobby", domain: "execution", status: "active", billingType: "client",
     agreedRevenue: 18700, agreedWithTva: 18700,
     cost: { labour: 0, expenses: 0, siteExpenses: 6036, groundLabour: 3000, total: 9036, unconverted: [], unpricedLabourMinutes: 0 },

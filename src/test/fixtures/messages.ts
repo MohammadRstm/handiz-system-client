@@ -11,7 +11,7 @@ type Message = Schemas["MessageResponse"];
 type Contact = Schemas["ContactResponse"];
 
 const person = (id: number, name: string, role: string, domain: string | null, position: string | null, team: { id: number; name: string } | null = null): Contact =>
-    ({ id, name, role, domain, position, team, photoFileId: null });
+    ({ id, name, role, domain, position, team, photoFileId: null, online: false, lastSeenAt: null });
 
 export const people = {
     nadia: person(2, "Nadia Karam", "admin", "design", "Design director"),
@@ -24,7 +24,7 @@ export const people = {
 const chatPerson = (c: Contact) => ({ id: c.id, name: c.name, photoFileId: null });
 
 export function message(id: number, from: Contact, body: string | null, createdAt: string, patch: Partial<Message> = {}): Message {
-    return { id, sender: chatPerson(from), body, kind: "text", mentions: [], attachments: [], taskComment: null, createdAt, viaProton: false, ...patch };
+    return { id, sender: chatPerson(from), body, kind: "text", mentions: [], attachments: [], taskComment: null, createdAt, viaProton: false, receipt: null, ...patch };
 }
 
 const rana = { id: 1, name: "Rana Khoury", role: "super_admin", domain: null, position: "Managing director", team: null, photoFileId: null } as Contact;

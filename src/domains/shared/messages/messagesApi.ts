@@ -7,16 +7,11 @@ export type Message = Schemas["MessageResponse"];
 export type Receipt = Schemas["MessageReceiptResponse"];
 export type Receipts = Schemas["MessageReceiptsResponse"];
 
-// Custom chat groups came with the API's MR-Chat-Groups: these follow its shapes until `npm run api:types` is run
-// against an API that has them, which then gives the same types from schema.d.ts.
 /** A custom chat group as its members see it in their chats. */
-export type ChatGroup = { id: number; name: string; photoFileId: number | null; memberCount: number };
+export type ChatGroup = Schemas["ChatGroupResponse"];
 /** A custom group for whoever manages groups, with its active members and whether the viewer is one of them. */
-export type ChatGroupDetail = { id: number; name: string; photoFileId: number | null; members: Contact[]; isMember: boolean; createdAt: string };
-export type Conversation = Omit<Schemas["ConversationResponse"], "type"> & {
-    type: Schemas["ConversationResponse"]["type"] | "custom_group";
-    group?: ChatGroup | null;
-};
+export type ChatGroupDetail = Schemas["ChatGroupDetailResponse"];
+export type Conversation = Schemas["ConversationResponse"];
 
 /** A message that is a custom group's grey line: what changed in it, the words after its sender's name. */
 export const isGroupEvent = (m: Message) => m.kind === "group_event";

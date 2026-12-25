@@ -69,7 +69,7 @@ export const emptyChat: ProtonChat = { conversationId: null, turns: [], actions:
 const MAY_HAVE_GONE = "This may or may not have gone through. Check before you ask again.";
 
 /** What the API's record says became of a proposal: the same words wherever it is read. */
-export function cardState({ status, outcome, message, opens }: Pick<ProtonDecided, "status" | "outcome" | "opens"> & { message: string | null }): ActionState {
+export function cardState({ status, outcome, message, opens }: Pick<ProtonDecided, "status" | "outcome"> & Partial<Pick<ProtonDecided, "opens">> & { message: string | null }): ActionState {
     if (outcome === "partly_done") return { kind: "partly", message: message ?? "Only a part of it was done." };
     if (outcome === "uncertain") return { kind: "uncertain", message: message ?? MAY_HAVE_GONE };
     switch (status) {

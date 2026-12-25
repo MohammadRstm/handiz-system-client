@@ -7,7 +7,8 @@ export type Leads = Schemas["SocialLeadsResponse"];
 export type LeadRow = Schemas["SocialLeadRowResponse"];
 export type Lead = Schemas["SocialLeadResponse"];
 export type LeadStatus = Schemas["SocialLeadStatus"];
-export type LeadUpdate = Schemas["UpdateSocialLeadRequest"];
+/** The status is always sent: the API takes one left out as "new". */
+export type LeadUpdate = Schemas["UpdateSocialLeadRequest"] & Required<Pick<Schemas["UpdateSocialLeadRequest"], "status">>;
 
 const LEADS = "/social/leads";
 

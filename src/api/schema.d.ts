@@ -1858,6 +1858,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/company/background-mark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AttachFileRequest"];
+                    "application/json": components["schemas"]["AttachFileRequest"];
+                    "text/json": components["schemas"]["AttachFileRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/plain": components["schemas"]["CompanySettingsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/plain": components["schemas"]["CompanySettingsResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/company/branding": {
         parameters: {
             query?: never;
@@ -1887,9 +1968,276 @@ export interface paths {
                 };
             };
         };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CompanyBrandingRequest"];
+                    "application/json": components["schemas"]["CompanyBrandingRequest"];
+                    "text/json": components["schemas"]["CompanyBrandingRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/plain": components["schemas"]["CompanySettingsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    year?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyCalendarYearResponse"];
+                        "text/json": components["schemas"]["CompanyCalendarYearResponse"];
+                        "text/plain": components["schemas"]["CompanyCalendarYearResponse"];
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/calendar/days/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    day: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyCalendarDayResponse"];
+                        "text/json": components["schemas"]["CompanyCalendarDayResponse"];
+                        "text/plain": components["schemas"]["CompanyCalendarDayResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/cash/{year}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    year: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyCashYearResponse"];
+                        "text/json": components["schemas"]["CompanyCashYearResponse"];
+                        "text/plain": components["schemas"]["CompanyCashYearResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/cash/{year}/opening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    year: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SetCashOpeningRequest"];
+                    "application/json": components["schemas"]["SetCashOpeningRequest"];
+                    "text/json": components["schemas"]["SetCashOpeningRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyCashYearResponse"];
+                        "text/json": components["schemas"]["CompanyCashYearResponse"];
+                        "text/plain": components["schemas"]["CompanyCashYearResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/cash/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AddCashAdjustmentRequest"];
+                    "application/json": components["schemas"]["AddCashAdjustmentRequest"];
+                    "text/json": components["schemas"]["AddCashAdjustmentRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanyCashYearResponse"];
+                        "text/json": components["schemas"]["CompanyCashYearResponse"];
+                        "text/plain": components["schemas"]["CompanyCashYearResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/cash/adjustments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -2837,6 +3185,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/company/reports/annual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    year?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/reports/monthly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    month?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/company/salaries": {
         parameters: {
             query?: never;
@@ -2962,6 +3380,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/company/salaries/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Domain?: string;
+                    Month?: string;
+                    Page?: number;
+                    PageSize?: number;
+                    Role?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/company/salaries/year": {
         parameters: {
             query?: never;
@@ -3004,6 +3462,338 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/company/salary-advances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                    View?: components["schemas"]["SalaryAdvanceView"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedResponseOfSalaryAdvanceResponse"];
+                        "text/json": components["schemas"]["PagedResponseOfSalaryAdvanceResponse"];
+                        "text/plain": components["schemas"]["PagedResponseOfSalaryAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["RecordSalaryAdvanceRequest"];
+                    "application/json": components["schemas"]["RecordSalaryAdvanceRequest"];
+                    "text/json": components["schemas"]["RecordSalaryAdvanceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/plain": components["schemas"]["SalaryAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/salary-advances/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/plain": components["schemas"]["SalaryAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/salary-advances/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ApproveSalaryAdvanceRequest"];
+                    "application/json": components["schemas"]["ApproveSalaryAdvanceRequest"];
+                    "text/json": components["schemas"]["ApproveSalaryAdvanceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/plain": components["schemas"]["SalaryAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/salary-advances/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SalaryAdvanceNoteRequest"];
+                    "application/json": components["schemas"]["SalaryAdvanceNoteRequest"];
+                    "text/json": components["schemas"]["SalaryAdvanceNoteRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/plain": components["schemas"]["SalaryAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/salary-advances/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SalaryAdvanceNoteRequest"];
+                    "application/json": components["schemas"]["SalaryAdvanceNoteRequest"];
+                    "text/json": components["schemas"]["SalaryAdvanceNoteRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/plain": components["schemas"]["SalaryAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/salary-advances/{id}/months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SalaryAdvanceMonthsRequest"];
+                    "application/json": components["schemas"]["SalaryAdvanceMonthsRequest"];
+                    "text/json": components["schemas"]["SalaryAdvanceMonthsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/plain": components["schemas"]["SalaryAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/salary-advances/{id}/settle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SettleSalaryAdvanceRequest"];
+                    "application/json": components["schemas"]["SettleSalaryAdvanceRequest"];
+                    "text/json": components["schemas"]["SettleSalaryAdvanceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/json": components["schemas"]["SalaryAdvanceResponse"];
+                        "text/plain": components["schemas"]["SalaryAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/company/schedules": {
         parameters: {
             query?: never;
@@ -3033,6 +3823,78 @@ export interface paths {
                         "text/json": components["schemas"]["SchedulesResponse"];
                         "text/plain": components["schemas"]["SchedulesResponse"];
                     };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/schedules/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Domain?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/schedules/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Domain?: string;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -3103,6 +3965,87 @@ export interface paths {
         };
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/company/sign-in-picture": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AttachFileRequest"];
+                    "application/json": components["schemas"]["AttachFileRequest"];
+                    "text/json": components["schemas"]["AttachFileRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/plain": components["schemas"]["CompanySettingsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/plain": components["schemas"]["CompanySettingsResponse"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -4525,6 +5468,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/employees/support-staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AddSupportStaffRequest"];
+                    "application/json": components["schemas"]["AddSupportStaffRequest"];
+                    "text/json": components["schemas"]["AddSupportStaffRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EmployeeResponse"];
+                        "text/json": components["schemas"]["EmployeeResponse"];
+                        "text/plain": components["schemas"]["EmployeeResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/exchange-rates": {
         parameters: {
             query?: never;
@@ -4849,7 +5835,254 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/expense-categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    domain?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseCategoryResponse"][];
+                        "text/json": components["schemas"]["ExpenseCategoryResponse"][];
+                        "text/plain": components["schemas"]["ExpenseCategoryResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AddExpenseCategoryRequest"];
+                    "application/json": components["schemas"]["AddExpenseCategoryRequest"];
+                    "text/json": components["schemas"]["AddExpenseCategoryRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseCategoryResponse"];
+                        "text/json": components["schemas"]["ExpenseCategoryResponse"];
+                        "text/plain": components["schemas"]["ExpenseCategoryResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/expense-categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["RenameExpenseCategoryRequest"];
+                    "application/json": components["schemas"]["RenameExpenseCategoryRequest"];
+                    "text/json": components["schemas"]["RenameExpenseCategoryRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseCategoryResponse"];
+                        "text/json": components["schemas"]["ExpenseCategoryResponse"];
+                        "text/plain": components["schemas"]["ExpenseCategoryResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/expense-categories/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["OrderExpenseCategoriesRequest"];
+                    "application/json": components["schemas"]["OrderExpenseCategoriesRequest"];
+                    "text/json": components["schemas"]["OrderExpenseCategoriesRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExpenseCategoryResponse"][];
+                        "text/json": components["schemas"]["ExpenseCategoryResponse"][];
+                        "text/plain": components["schemas"]["ExpenseCategoryResponse"][];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FileResponse"];
+                        "text/json": components["schemas"]["FileResponse"];
+                        "text/plain": components["schemas"]["FileResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    size?: number;
+                };
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/files/document": {
         parameters: {
             query?: never;
             header?: never;
@@ -4904,8 +6137,8 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Created */
-                201: {
+                /** @description OK */
+                200: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -4917,43 +6150,6 @@ export interface paths {
                 };
             };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/files/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    size?: number;
-                };
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5365,83 +6561,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/finance/insights/company/forecast": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    /** @description Whole months after this one, 1 to 6 (3 by default). */
-                    Months?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CashForecastResponse"];
-                        "text/json": components["schemas"]["CashForecastResponse"];
-                        "text/plain": components["schemas"]["CashForecastResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/finance/insights/company/pipeline": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PipelineResponse"];
-                        "text/json": components["schemas"]["PipelineResponse"];
-                        "text/plain": components["schemas"]["PipelineResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/finance/insights/{domain}/labour": {
         parameters: {
             query?: never;
@@ -5510,6 +6629,82 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectRisksResponse"];
                         "text/json": components["schemas"]["ProjectRisksResponse"];
                         "text/plain": components["schemas"]["ProjectRisksResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/insights/company/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Months?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashForecastResponse"];
+                        "text/json": components["schemas"]["CashForecastResponse"];
+                        "text/plain": components["schemas"]["CashForecastResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/finance/insights/company/pipeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PipelineResponse"];
+                        "text/json": components["schemas"]["PipelineResponse"];
+                        "text/plain": components["schemas"]["PipelineResponse"];
                     };
                 };
             };
@@ -5596,6 +6791,175 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectScenarioResponse"];
                         "text/json": components["schemas"]["ProjectScenarioResponse"];
                         "text/plain": components["schemas"]["ProjectScenarioResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    year?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HolidayResponse"][];
+                        "text/json": components["schemas"]["HolidayResponse"][];
+                        "text/plain": components["schemas"]["HolidayResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SaveHolidayRequest"];
+                    "application/json": components["schemas"]["SaveHolidayRequest"];
+                    "text/json": components["schemas"]["SaveHolidayRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HolidayResponse"];
+                        "text/json": components["schemas"]["HolidayResponse"];
+                        "text/plain": components["schemas"]["HolidayResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/holidays/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SaveHolidayRequest"];
+                    "application/json": components["schemas"]["SaveHolidayRequest"];
+                    "text/json": components["schemas"]["SaveHolidayRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HolidayResponse"];
+                        "text/json": components["schemas"]["HolidayResponse"];
+                        "text/plain": components["schemas"]["HolidayResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/holidays/hours": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    days?: string[];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HolidayHoursResponse"];
+                        "text/json": components["schemas"]["HolidayHoursResponse"];
+                        "text/plain": components["schemas"]["HolidayHoursResponse"];
                     };
                 };
             };
@@ -6988,6 +8352,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/handed-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Days?: number;
+                    Domain?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HandedOutResponse"];
+                        "text/json": components["schemas"]["HandedOutResponse"];
+                        "text/plain": components["schemas"]["HandedOutResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/hours": {
         parameters: {
             query?: never;
@@ -7479,46 +8883,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/handed-out": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    Domain?: string;
-                    Days?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["HandedOutResponse"];
-                        "text/json": components["schemas"]["HandedOutResponse"];
-                        "text/plain": components["schemas"]["HandedOutResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/me/requirements": {
         parameters: {
             query?: never;
@@ -7556,6 +8920,109 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/salary-advances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MySalaryAdvancesResponse"];
+                        "text/json": components["schemas"]["MySalaryAdvancesResponse"];
+                        "text/plain": components["schemas"]["MySalaryAdvancesResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AskSalaryAdvanceRequest"];
+                    "application/json": components["schemas"]["AskSalaryAdvanceRequest"];
+                    "text/json": components["schemas"]["AskSalaryAdvanceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MySalaryAdvanceResponse"];
+                        "text/json": components["schemas"]["MySalaryAdvanceResponse"];
+                        "text/plain": components["schemas"]["MySalaryAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/salary-advances/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MySalaryAdvanceResponse"];
+                        "text/json": components["schemas"]["MySalaryAdvanceResponse"];
+                        "text/plain": components["schemas"]["MySalaryAdvanceResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/schedule": {
         parameters: {
             query?: never;
@@ -7583,6 +9050,45 @@ export interface paths {
                         "application/json": components["schemas"]["MyScheduleResponse"];
                         "text/json": components["schemas"]["MyScheduleResponse"];
                         "text/plain": components["schemas"]["MyScheduleResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/short-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Month?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MyShortDaysResponse"];
+                        "text/json": components["schemas"]["MyShortDaysResponse"];
+                        "text/plain": components["schemas"]["MyShortDaysResponse"];
                     };
                 };
             };
@@ -8085,6 +9591,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    messageId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/{messageId}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    messageId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MessageReceiptsResponse"];
+                        "text/json": components["schemas"]["MessageReceiptsResponse"];
+                        "text/plain": components["schemas"]["MessageReceiptsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/messages/announcements": {
         parameters: {
             query?: never;
@@ -8404,6 +9984,476 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatGroupDetailResponse"][];
+                        "text/json": components["schemas"]["ChatGroupDetailResponse"][];
+                        "text/plain": components["schemas"]["ChatGroupDetailResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CreateChatGroupRequest"];
+                    "application/json": components["schemas"]["CreateChatGroupRequest"];
+                    "text/json": components["schemas"]["CreateChatGroupRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/plain": components["schemas"]["ChatGroupDetailResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/groups/{groupId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Before?: number;
+                    Limit?: number;
+                };
+                header?: never;
+                path: {
+                    groupId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MessagePageResponse"];
+                        "text/json": components["schemas"]["MessagePageResponse"];
+                        "text/plain": components["schemas"]["MessagePageResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["RenameChatGroupRequest"];
+                    "application/json": components["schemas"]["RenameChatGroupRequest"];
+                    "text/json": components["schemas"]["RenameChatGroupRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/plain": components["schemas"]["ChatGroupDetailResponse"];
+                    };
+                };
+            };
+        };
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SendMessageRequest"];
+                    "application/json": components["schemas"]["SendMessageRequest"];
+                    "text/json": components["schemas"]["SendMessageRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MessageResponse"];
+                        "text/json": components["schemas"]["MessageResponse"];
+                        "text/plain": components["schemas"]["MessageResponse"];
+                    };
+                };
+            };
+        };
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/groups/{groupId}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/groups/{groupId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactResponse"][];
+                        "text/json": components["schemas"]["ContactResponse"][];
+                        "text/plain": components["schemas"]["ContactResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AddChatGroupMembersRequest"];
+                    "application/json": components["schemas"]["AddChatGroupMembersRequest"];
+                    "text/json": components["schemas"]["AddChatGroupMembersRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/plain": components["schemas"]["ChatGroupDetailResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/groups/{groupId}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: number;
+                    userId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/plain": components["schemas"]["ChatGroupDetailResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/groups/{groupId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AttachFileRequest"];
+                    "application/json": components["schemas"]["AttachFileRequest"];
+                    "text/json": components["schemas"]["AttachFileRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/plain": components["schemas"]["ChatGroupDetailResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/json": components["schemas"]["ChatGroupDetailResponse"];
+                        "text/plain": components["schemas"]["ChatGroupDetailResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/groups/{groupId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    groupId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MessagesBadgeResponse"];
+                        "text/json": components["schemas"]["MessagesBadgeResponse"];
+                        "text/plain": components["schemas"]["MessagesBadgeResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/messages/groups/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContactResponse"][];
+                        "text/json": components["schemas"]["ContactResponse"][];
+                        "text/plain": components["schemas"]["ContactResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -9051,6 +11101,82 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{paymentId}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    paymentId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{paymentId}/receipt/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    paymentId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["EmailReceiptRequest"];
+                    "application/json": components["schemas"]["EmailReceiptRequest"];
+                    "text/json": components["schemas"]["EmailReceiptRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -10110,6 +12236,257 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/project-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    includeArchived?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTypeResponse"][];
+                        "text/json": components["schemas"]["ProjectTypeResponse"][];
+                        "text/plain": components["schemas"]["ProjectTypeResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ProjectTypeRequest"];
+                    "application/json": components["schemas"]["ProjectTypeRequest"];
+                    "text/json": components["schemas"]["ProjectTypeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTypeResponse"];
+                        "text/json": components["schemas"]["ProjectTypeResponse"];
+                        "text/plain": components["schemas"]["ProjectTypeResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ProjectTypeRequest"];
+                    "application/json": components["schemas"]["ProjectTypeRequest"];
+                    "text/json": components["schemas"]["ProjectTypeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTypeResponse"];
+                        "text/json": components["schemas"]["ProjectTypeResponse"];
+                        "text/plain": components["schemas"]["ProjectTypeResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project-types/{id}/archive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTypeResponse"];
+                        "text/json": components["schemas"]["ProjectTypeResponse"];
+                        "text/plain": components["schemas"]["ProjectTypeResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project-types/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTypeResponse"];
+                        "text/json": components["schemas"]["ProjectTypeResponse"];
+                        "text/plain": components["schemas"]["ProjectTypeResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/project-types/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ProjectTypeOrderRequest"];
+                    "application/json": components["schemas"]["ProjectTypeOrderRequest"];
+                    "text/json": components["schemas"]["ProjectTypeOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectTypeResponse"][];
+                        "text/json": components["schemas"]["ProjectTypeResponse"][];
+                        "text/plain": components["schemas"]["ProjectTypeResponse"][];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects": {
         parameters: {
             query?: never;
@@ -10403,6 +12780,216 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/boa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BoaResponse"];
+                        "text/json": components["schemas"]["BoaResponse"];
+                        "text/plain": components["schemas"]["BoaResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SaveBoaEntryRequest"];
+                    "application/json": components["schemas"]["SaveBoaEntryRequest"];
+                    "text/json": components["schemas"]["SaveBoaEntryRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BoaEntryResponse"];
+                        "text/json": components["schemas"]["BoaEntryResponse"];
+                        "text/plain": components["schemas"]["BoaEntryResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/boa/{entryId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    entryId: number;
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SaveBoaEntryRequest"];
+                    "application/json": components["schemas"]["SaveBoaEntryRequest"];
+                    "text/json": components["schemas"]["SaveBoaEntryRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BoaEntryResponse"];
+                        "text/json": components["schemas"]["BoaEntryResponse"];
+                        "text/plain": components["schemas"]["BoaEntryResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    entryId: number;
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/boa/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                };
+                header?: never;
+                path: {
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/boa/xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                };
+                header?: never;
+                path: {
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{projectId}/boqs": {
         parameters: {
             query?: never;
@@ -10465,76 +13052,6 @@ export interface paths {
                 };
             };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/projects/{projectId}/boqs/progress": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    AsOf?: string;
-                };
-                header?: never;
-                path: {
-                    projectId: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["BoqProgressResponse"];
-                        "text/json": components["schemas"]["BoqProgressResponse"];
-                        "text/plain": components["schemas"]["BoqProgressResponse"];
-                    };
-                };
-            };
-        };
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    projectId: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["RecordBoqProgressRequest"];
-                    "application/json": components["schemas"]["RecordBoqProgressRequest"];
-                    "text/json": components["schemas"]["RecordBoqProgressRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["BoqProgressResponse"];
-                        "text/json": components["schemas"]["BoqProgressResponse"];
-                        "text/plain": components["schemas"]["BoqProgressResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10832,51 +13349,6 @@ export interface paths {
             };
         };
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/projects/{projectId}/departments/plan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    projectId: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["SetDepartmentPlanRequest"];
-                    "application/json": components["schemas"]["SetDepartmentPlanRequest"];
-                    "text/json": components["schemas"]["SetDepartmentPlanRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectDepartmentsResponse"];
-                        "text/json": components["schemas"]["ProjectDepartmentsResponse"];
-                        "text/plain": components["schemas"]["ProjectDepartmentsResponse"];
-                    };
-                };
-            };
-        };
         post?: never;
         delete?: never;
         options?: never;
@@ -12086,7 +14558,7 @@ export interface paths {
                 query?: {
                     AccountLabelId?: number;
                     AddedById?: number;
-                    Category?: components["schemas"]["SiteExpenseCategory"];
+                    Category?: string;
                     From?: string;
                     Page?: number;
                     PageSize?: number;
@@ -12450,6 +14922,74 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AttachFileRequest"];
+                    "application/json": components["schemas"]["AttachFileRequest"];
+                    "text/json": components["schemas"]["AttachFileRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectResponse"];
+                        "text/json": components["schemas"]["ProjectResponse"];
+                        "text/plain": components["schemas"]["ProjectResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectResponse"];
+                        "text/json": components["schemas"]["ProjectResponse"];
+                        "text/plain": components["schemas"]["ProjectResponse"];
+                    };
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -13469,6 +16009,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SetProjectProgressRequest"];
+                    "application/json": components["schemas"]["SetProjectProgressRequest"];
+                    "text/json": components["schemas"]["SetProjectProgressRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectResponse"];
+                        "text/json": components["schemas"]["ProjectResponse"];
+                        "text/plain": components["schemas"]["ProjectResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{projectId}/reopen": {
         parameters: {
             query?: never;
@@ -13813,7 +16398,7 @@ export interface paths {
                 query?: {
                     AccountLabelId?: number;
                     AddedById?: number;
-                    Category?: components["schemas"]["SiteExpenseCategory"];
+                    Category?: string;
                     From?: string;
                     Page?: number;
                     PageSize?: number;
@@ -14075,74 +16660,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/projects/{projectId}/photo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    projectId: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["AttachFileRequest"];
-                    "application/json": components["schemas"]["AttachFileRequest"];
-                    "text/json": components["schemas"]["AttachFileRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectResponse"];
-                        "text/json": components["schemas"]["ProjectResponse"];
-                        "text/plain": components["schemas"]["ProjectResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    projectId: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectResponse"];
-                        "text/json": components["schemas"]["ProjectResponse"];
-                        "text/plain": components["schemas"]["ProjectResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/projects/{projectId}/supervision-withdrawals": {
         parameters: {
             query?: never;
@@ -14201,6 +16718,51 @@ export interface paths {
                         "application/json": components["schemas"]["SupervisionWithdrawalResponse"];
                         "text/json": components["schemas"]["SupervisionWithdrawalResponse"];
                         "text/plain": components["schemas"]["SupervisionWithdrawalResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/swap-color": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SwapProjectColorRequest"];
+                    "application/json": components["schemas"]["SwapProjectColorRequest"];
+                    "text/json": components["schemas"]["SwapProjectColorRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectResponse"];
+                        "text/json": components["schemas"]["ProjectResponse"];
+                        "text/plain": components["schemas"]["ProjectResponse"];
                     };
                 };
             };
@@ -14367,6 +16929,45 @@ export interface paths {
                         "application/json": components["schemas"]["ProjectContributorDetailResponse"];
                         "text/json": components["schemas"]["ProjectContributorDetailResponse"];
                         "text/plain": components["schemas"]["ProjectContributorDetailResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/colors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Domain?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProjectColorResponse"][];
+                        "text/json": components["schemas"]["ProjectColorResponse"][];
+                        "text/plain": components["schemas"]["ProjectColorResponse"][];
                     };
                 };
             };
@@ -14790,6 +17391,225 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/proton/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Days?: number;
+                    Everyone?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonChangesResponse"];
+                        "text/json": components["schemas"]["ProtonChangesResponse"];
+                        "text/plain": components["schemas"]["ProtonChangesResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/changes/{actionId}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    actionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonUndoResponse"];
+                        "text/json": components["schemas"]["ProtonUndoResponse"];
+                        "text/plain": components["schemas"]["ProtonUndoResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/commitments/{commitmentId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    commitmentId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CloseProtonCommitmentRequest"];
+                    "application/json": components["schemas"]["CloseProtonCommitmentRequest"];
+                    "text/json": components["schemas"]["CloseProtonCommitmentRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonCommitmentResponse"];
+                        "text/json": components["schemas"]["ProtonCommitmentResponse"];
+                        "text/plain": components["schemas"]["ProtonCommitmentResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/company-facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonCompanyFactsResponse"];
+                        "text/json": components["schemas"]["ProtonCompanyFactsResponse"];
+                        "text/plain": components["schemas"]["ProtonCompanyFactsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SaveCompanyFactRequest"];
+                    "application/json": components["schemas"]["SaveCompanyFactRequest"];
+                    "text/json": components["schemas"]["SaveCompanyFactRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/company-facts/{factId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    factId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proton/conversations": {
         parameters: {
             query?: never;
@@ -14918,6 +17738,43 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/proton/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonFollowUpsResponse"];
+                        "text/json": components["schemas"]["ProtonFollowUpsResponse"];
+                        "text/plain": components["schemas"]["ProtonFollowUpsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proton/follow-ups/calendar": {
         parameters: {
             query?: never;
@@ -15038,184 +17895,6 @@ export interface paths {
                 header?: never;
                 path: {
                     id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/proton/changes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    Everyone?: boolean;
-                    Days?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProtonChangesResponse"];
-                        "text/json": components["schemas"]["ProtonChangesResponse"];
-                        "text/plain": components["schemas"]["ProtonChangesResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/proton/changes/{actionId}/undo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    actionId: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProtonUndoResponse"];
-                        "text/json": components["schemas"]["ProtonUndoResponse"];
-                        "text/plain": components["schemas"]["ProtonUndoResponse"];
-                    };
-                };
-            };
-        };
-        get?: never;
-        put?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/proton/company-facts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProtonCompanyFactsResponse"];
-                        "text/json": components["schemas"]["ProtonCompanyFactsResponse"];
-                        "text/plain": components["schemas"]["ProtonCompanyFactsResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["SaveCompanyFactRequest"];
-                    "application/json": components["schemas"]["SaveCompanyFactRequest"];
-                    "text/json": components["schemas"]["SaveCompanyFactRequest"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProtonCompanyFactResponse"];
-                        "text/json": components["schemas"]["ProtonCompanyFactResponse"];
-                        "text/plain": components["schemas"]["ProtonCompanyFactResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/proton/company-facts/{factId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    factId: string;
                 };
                 cookie?: never;
             };
@@ -15449,87 +18128,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/proton/commitments/{commitmentId}/close": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                commitmentId: number;
-            };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["CloseProtonCommitmentRequest"];
-                    "application/json": components["schemas"]["CloseProtonCommitmentRequest"];
-                    "text/json": components["schemas"]["CloseProtonCommitmentRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProtonCommitmentResponse"];
-                        "text/json": components["schemas"]["ProtonCommitmentResponse"];
-                        "text/plain": components["schemas"]["ProtonCommitmentResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/proton/follow-ups": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProtonFollowUpsResponse"];
-                        "text/json": components["schemas"]["ProtonFollowUpsResponse"];
-                        "text/plain": components["schemas"]["ProtonFollowUpsResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/proton/offers/next": {
         parameters: {
             query?: never;
@@ -15573,44 +18171,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/proton/scheduled/{actionId}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                actionId: string;
-            };
-                cookie?: never;
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProtonActionOutcomeResponse"];
-                        "text/json": components["schemas"]["ProtonActionOutcomeResponse"];
-                        "text/plain": components["schemas"]["ProtonActionOutcomeResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/proton/reply-suggestions": {
         parameters: {
             query?: never;
@@ -15644,6 +18204,45 @@ export interface paths {
                         "application/json": components["schemas"]["ProtonReplySuggestion"];
                         "text/json": components["schemas"]["ProtonReplySuggestion"];
                         "text/plain": components["schemas"]["ProtonReplySuggestion"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/scheduled/{actionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    actionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonActionOutcomeResponse"];
+                        "text/json": components["schemas"]["ProtonActionOutcomeResponse"];
+                        "text/plain": components["schemas"]["ProtonActionOutcomeResponse"];
                     };
                 };
             };
@@ -16016,6 +18615,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/website/llms.txt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/website/locations": {
         parameters: {
             query?: never;
@@ -16041,6 +18673,45 @@ export interface paths {
                         "application/json": components["schemas"]["PublicWebsiteLocation"][];
                         "text/json": components["schemas"]["PublicWebsiteLocation"][];
                         "text/plain": components["schemas"]["PublicWebsiteLocation"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/website/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    path?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicWebsitePage"];
+                        "text/json": components["schemas"]["PublicWebsitePage"];
+                        "text/plain": components["schemas"]["PublicWebsitePage"];
                     };
                 };
             };
@@ -16203,6 +18874,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/website/sitemap.xml": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/website/social-links": {
         parameters: {
             query?: never;
@@ -16234,6 +18938,220 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reopened-months": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReopenedMonthResponse"][];
+                        "text/json": components["schemas"]["ReopenedMonthResponse"][];
+                        "text/plain": components["schemas"]["ReopenedMonthResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reopened-months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    month: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ReopenMonthRequest"];
+                    "application/json": components["schemas"]["ReopenMonthRequest"];
+                    "text/json": components["schemas"]["ReopenMonthRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReopenedMonthResponse"];
+                        "text/json": components["schemas"]["ReopenedMonthResponse"];
+                        "text/plain": components["schemas"]["ReopenedMonthResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    month: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/not-logging": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["NotLoggingResponse"];
+                        "text/json": components["schemas"]["NotLoggingResponse"];
+                        "text/plain": components["schemas"]["NotLoggingResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/not-logging/{userId}/reminder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HoursRemindersResponse"];
+                        "text/json": components["schemas"]["HoursRemindersResponse"];
+                        "text/plain": components["schemas"]["HoursRemindersResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/not-logging/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HoursRemindersResponse"];
+                        "text/json": components["schemas"]["HoursRemindersResponse"];
+                        "text/plain": components["schemas"]["HoursRemindersResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -16618,227 +19536,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/social/ads/boosts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["BoostSocialPostRequest"];
-                    "application/json": components["schemas"]["BoostSocialPostRequest"];
-                    "text/json": components["schemas"]["BoostSocialPostRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SocialAdResponse"];
-                        "text/json": components["schemas"]["SocialAdResponse"];
-                        "text/plain": components["schemas"]["SocialAdResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/social/ads/caps": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SocialAdCapsResponse"];
-                        "text/json": components["schemas"]["SocialAdCapsResponse"];
-                        "text/plain": components["schemas"]["SocialAdCapsResponse"];
-                    };
-                };
-            };
-        };
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["UpdateSocialAdCapsRequest"];
-                    "application/json": components["schemas"]["UpdateSocialAdCapsRequest"];
-                    "text/json": components["schemas"]["UpdateSocialAdCapsRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SocialAdCapsResponse"];
-                        "text/json": components["schemas"]["SocialAdCapsResponse"];
-                        "text/plain": components["schemas"]["SocialAdCapsResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/social/ads/lead-forms": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SocialLeadFormResponse"][];
-                        "text/json": components["schemas"]["SocialLeadFormResponse"][];
-                        "text/plain": components["schemas"]["SocialLeadFormResponse"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/social/ads/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SocialAdsRefreshResponse"];
-                        "text/json": components["schemas"]["SocialAdsRefreshResponse"];
-                        "text/plain": components["schemas"]["SocialAdsRefreshResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/social/ads/targeting": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    Kind?: components["schemas"]["SocialAdTargetingKind"];
-                    Q?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SocialAdTargetingOptionResponse"][];
-                        "text/json": components["schemas"]["SocialAdTargetingOptionResponse"][];
-                        "text/plain": components["schemas"]["SocialAdTargetingOptionResponse"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/social/ads/{id}": {
         parameters: {
             query?: never;
@@ -17028,6 +19725,264 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/boosts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["BoostSocialPostRequest"];
+                    "application/json": components["schemas"]["BoostSocialPostRequest"];
+                    "text/json": components["schemas"]["BoostSocialPostRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdResponse"];
+                        "text/json": components["schemas"]["SocialAdResponse"];
+                        "text/plain": components["schemas"]["SocialAdResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/caps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdCapsResponse"];
+                        "text/json": components["schemas"]["SocialAdCapsResponse"];
+                        "text/plain": components["schemas"]["SocialAdCapsResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateSocialAdCapsRequest"];
+                    "application/json": components["schemas"]["UpdateSocialAdCapsRequest"];
+                    "text/json": components["schemas"]["UpdateSocialAdCapsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdCapsResponse"];
+                        "text/json": components["schemas"]["SocialAdCapsResponse"];
+                        "text/plain": components["schemas"]["SocialAdCapsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/lead-forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialLeadFormResponse"][];
+                        "text/json": components["schemas"]["SocialLeadFormResponse"][];
+                        "text/plain": components["schemas"]["SocialLeadFormResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdsRefreshResponse"];
+                        "text/json": components["schemas"]["SocialAdsRefreshResponse"];
+                        "text/plain": components["schemas"]["SocialAdsRefreshResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialBoostSuggestionsResponse"];
+                        "text/json": components["schemas"]["SocialBoostSuggestionsResponse"];
+                        "text/plain": components["schemas"]["SocialBoostSuggestionsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/targeting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Kind?: components["schemas"]["SocialAdTargetingKind"];
+                    Q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdTargetingOptionResponse"][];
+                        "text/json": components["schemas"]["SocialAdTargetingOptionResponse"][];
+                        "text/plain": components["schemas"]["SocialAdTargetingOptionResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -18652,6 +21607,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/generations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialGenerationResponse"];
+                        "text/json": components["schemas"]["SocialGenerationResponse"];
+                        "text/plain": components["schemas"]["SocialGenerationResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/generations/budget": {
         parameters: {
             query?: never;
@@ -18732,45 +21726,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/social/generations/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SocialGenerationResponse"];
-                        "text/json": components["schemas"]["SocialGenerationResponse"];
-                        "text/plain": components["schemas"]["SocialGenerationResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/social/generations/estimate": {
         parameters: {
             query?: never;
@@ -18806,136 +21761,6 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/social/prompts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    Kind?: components["schemas"]["SocialGenerationKind"];
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SocialPromptResponse"][];
-                        "text/json": components["schemas"]["SocialPromptResponse"][];
-                        "text/plain": components["schemas"]["SocialPromptResponse"][];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["CreateSocialPromptRequest"];
-                    "application/json": components["schemas"]["CreateSocialPromptRequest"];
-                    "text/json": components["schemas"]["CreateSocialPromptRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SocialPromptResponse"];
-                        "text/json": components["schemas"]["SocialPromptResponse"];
-                        "text/plain": components["schemas"]["SocialPromptResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/social/prompts/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["UpdateSocialPromptRequest"];
-                    "application/json": components["schemas"]["UpdateSocialPromptRequest"];
-                    "text/json": components["schemas"]["UpdateSocialPromptRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SocialPromptResponse"];
-                        "text/json": components["schemas"]["SocialPromptResponse"];
-                        "text/plain": components["schemas"]["SocialPromptResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-            };
-        };
         options?: never;
         head?: never;
         patch?: never;
@@ -19201,6 +22026,204 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/plan-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["StartSocialPlanRunRequest"];
+                    "application/json": components["schemas"]["StartSocialPlanRunRequest"];
+                    "text/json": components["schemas"]["StartSocialPlanRunRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPlanRunResponse"];
+                        "text/json": components["schemas"]["SocialPlanRunResponse"];
+                        "text/plain": components["schemas"]["SocialPlanRunResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/plan-runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPlanRunResponse"];
+                        "text/json": components["schemas"]["SocialPlanRunResponse"];
+                        "text/plain": components["schemas"]["SocialPlanRunResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/plan-runs/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPlanRunResponse"];
+                        "text/json": components["schemas"]["SocialPlanRunResponse"];
+                        "text/plain": components["schemas"]["SocialPlanRunResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/plan-runs/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPlanRunResponse"];
+                        "text/json": components["schemas"]["SocialPlanRunResponse"];
+                        "text/plain": components["schemas"]["SocialPlanRunResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/plan-runs/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    CampaignIds?: number[];
+                    WithMedia?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPlanEstimateResponse"];
+                        "text/json": components["schemas"]["SocialPlanEstimateResponse"];
+                        "text/plain": components["schemas"]["SocialPlanEstimateResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -19999,6 +23022,136 @@ export interface paths {
             };
         };
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/prompts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Kind?: components["schemas"]["SocialGenerationKind"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPromptResponse"][];
+                        "text/json": components["schemas"]["SocialPromptResponse"][];
+                        "text/plain": components["schemas"]["SocialPromptResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CreateSocialPromptRequest"];
+                    "application/json": components["schemas"]["CreateSocialPromptRequest"];
+                    "text/json": components["schemas"]["CreateSocialPromptRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPromptResponse"];
+                        "text/json": components["schemas"]["SocialPromptResponse"];
+                        "text/plain": components["schemas"]["SocialPromptResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/prompts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateSocialPromptRequest"];
+                    "application/json": components["schemas"]["UpdateSocialPromptRequest"];
+                    "text/json": components["schemas"]["UpdateSocialPromptRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPromptResponse"];
+                        "text/json": components["schemas"]["SocialPromptResponse"];
+                        "text/plain": components["schemas"]["SocialPromptResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -20912,6 +24065,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/time-off/{id}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ChangeTimeOffRequest"];
+                    "application/json": components["schemas"]["ChangeTimeOffRequest"];
+                    "text/json": components["schemas"]["ChangeTimeOffRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TimeOffResponse"];
+                        "text/json": components["schemas"]["TimeOffResponse"];
+                        "text/plain": components["schemas"]["TimeOffResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/time-off/{id}/decline": {
         parameters: {
             query?: never;
@@ -21002,51 +24200,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/time-off/{id}/change": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["ChangeTimeOffRequest"];
-                    "application/json": components["schemas"]["ChangeTimeOffRequest"];
-                    "text/json": components["schemas"]["ChangeTimeOffRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["TimeOffResponse"];
-                        "text/json": components["schemas"]["TimeOffResponse"];
-                        "text/plain": components["schemas"]["TimeOffResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/time-off/away": {
         parameters: {
             query?: never;
@@ -21081,6 +24234,49 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/time-off/support-staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["RecordStaffTimeOffRequest"];
+                    "application/json": components["schemas"]["RecordStaffTimeOffRequest"];
+                    "text/json": components["schemas"]["RecordStaffTimeOffRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TimeOffResponse"];
+                        "text/json": components["schemas"]["TimeOffResponse"];
+                        "text/plain": components["schemas"]["TimeOffResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -22804,7 +26000,7 @@ export interface components {
             token?: string;
         };
         AccountCategoryRowResponse: {
-            category: components["schemas"]["SiteExpenseCategory"];
+            category: string;
             /** Format: double */
             spentUsd: number;
         };
@@ -22891,7 +26087,7 @@ export interface components {
         AccountPayeeSplitResponse: {
             /** Format: int64 */
             accountLabelId: null | number;
-            category: components["schemas"]["SiteExpenseCategory"];
+            category: string;
             /** Format: double */
             spentUsd: number;
         };
@@ -22951,12 +26147,26 @@ export interface components {
             /** Format: int32 */
             people: number;
         };
+        AddCashAdjustmentRequest: {
+            /** Format: double */
+            amount: number;
+            /** Format: date */
+            day: string;
+            reason: string;
+        };
+        AddChatGroupMembersRequest: {
+            userIds?: number[];
+        };
         AddExchangeRateRequest: {
             currency?: string;
             /** Format: date */
             effectiveFrom?: null | string;
             /** Format: double */
             ratePerUsd?: number;
+        };
+        AddExpenseCategoryRequest: {
+            domain: string;
+            name: string;
         };
         AddHourExcuseRequest: {
             days?: string[];
@@ -22969,6 +26179,17 @@ export interface components {
         };
         AddSiteExpensesRequest: {
             items?: components["schemas"]["NewSiteExpenseRequest"][];
+        };
+        AddSupportStaffRequest: {
+            /** Format: double */
+            amount?: number;
+            currency?: string;
+            firstName?: string;
+            lastName?: string;
+            phone?: null | string;
+            position?: null | string;
+            /** Format: date */
+            startedOn?: string;
         };
         AddWorkEntryCommentRequest: {
             body?: string;
@@ -23147,12 +26368,12 @@ export interface components {
             /** Format: int64 */
             id: number;
             kind: components["schemas"]["BlockedChangeKind"];
-            person?: null | components["schemas"]["PersonRefResponse"];
+            person: null | components["schemas"]["PersonRefResponse"];
             /** Format: double */
             profitNow: number;
             /** Format: int64 */
             projectId: number;
-            projects?: null | components["schemas"]["BlockedProjectResponse"][];
+            projects: null | components["schemas"]["BlockedProjectResponse"][];
             projectTitle: string;
             /** Format: date-time */
             requestedAt: string;
@@ -23160,6 +26381,8 @@ export interface components {
             status: components["schemas"]["BlockedChangeStatus"];
             summary: string;
         };
+        /** @enum {unknown} */
+        BlockedChangeStatus: "pending" | "forced" | "dismissed";
         BlockedProjectResponse: {
             /** Format: double */
             profitIfForced: null | number;
@@ -23169,29 +26392,54 @@ export interface components {
             projectId: number;
             title: string;
         };
-        /** @enum {unknown} */
-        BlockedChangeStatus: "pending" | "forced" | "dismissed";
+        BoaEntryResponse: {
+            clientComments: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            id: number;
+            minutes: null | string;
+            outsideScope: boolean;
+            receipts: null | string;
+            submissions: null | string;
+            /** Format: date-time */
+            updatedAt: null | string;
+            updatedBy: null | string;
+        };
         BoardLayoutResponse: {
             key: string;
             order: null | string[];
             /** Format: date-time */
             savedAt: null | string;
         };
-        BoostSocialPostRequest: {
-            audience: components["schemas"]["SocialAdAudience"];
-            chat: null | components["schemas"]["SocialAdChat"];
-            /** Format: double */
-            dailyBudget: null | number;
+        BoaResponse: {
+            entries: components["schemas"]["BoaEntryResponse"][];
             /** Format: int32 */
-            days: number;
-            goal: components["schemas"]["SocialAdGoal"];
-            housing: boolean;
-            leadFormId: null | string;
-            name: null | string;
-            /** Format: int64 */
-            targetId: number;
+            meetings: number;
+            /** Format: int32 */
+            outsideScope: number;
+            /** Format: int32 */
+            receipts: number;
+            /** Format: int32 */
+            submissions: number;
+        };
+        BoostSocialPostRequest: {
+            audience?: components["schemas"]["SocialAdAudience"];
+            chat?: null | components["schemas"]["SocialAdChat"];
             /** Format: double */
-            totalBudget: null | number;
+            dailyBudget?: null | number;
+            /** Format: int32 */
+            days?: number;
+            goal?: components["schemas"]["SocialAdGoal"];
+            housing?: boolean;
+            leadFormId?: null | string;
+            name?: null | string;
+            /** Format: int64 */
+            targetId?: number;
+            /** Format: double */
+            totalBudget?: null | number;
         };
         /** @enum {unknown} */
         BoqAdjustmentType: "none" | "percent" | "total";
@@ -23324,97 +26572,6 @@ export interface components {
             /** Format: double */
             workUsd: number;
         };
-        BoqProgressLineRequest: {
-            /** Format: int64 */
-            boqLineId: number;
-            /** Format: double */
-            executedQuantity: number;
-            note?: null | string;
-        };
-        BoqProgressLineResponse: {
-            /** Format: double */
-            agreedValue: null | number;
-            /** Format: int64 */
-            boqId: number;
-            boqKind: components["schemas"]["BoqKind"];
-            /** Format: int64 */
-            boqLineId: number;
-            boqNumber: null | string;
-            boqTitle: string;
-            code: null | string;
-            description: string;
-            /** Format: date */
-            executedOn: null | string;
-            /** Format: double */
-            executedQuantity: null | number;
-            /** Format: int32 */
-            position: number;
-            /** Format: double */
-            progress: null | number;
-            /** Format: double */
-            quantity: number;
-            takesProgress: boolean;
-            unit: null | string;
-            /** Format: double */
-            unitPrice: null | number;
-            /** Format: double */
-            valueExecuted: null | number;
-        };
-        BoqProgressRecordResponse: {
-            /** Format: int64 */
-            boqLineId: number;
-            /** Format: double */
-            executedQuantity: number;
-            /** Format: int64 */
-            id: number;
-            note: null | string;
-            /** Format: date-time */
-            recordedAt: string;
-            recordedBy: components["schemas"]["PersonRefResponse"];
-            /** Format: date */
-            recordedOn: string;
-        };
-        BoqProgressResponse: {
-            /** Format: double */
-            agreedValue: null | number;
-            /** Format: date */
-            asOf: string;
-            history: components["schemas"]["BoqProgressRecordResponse"][];
-            lines: components["schemas"]["BoqProgressLineResponse"][];
-            /** Format: double */
-            progress: null | number;
-            /** Format: int64 */
-            projectId: number;
-            /** Format: double */
-            valueExecuted: null | number;
-        };
-        BoaEntryResponse: {
-            clientComments: null | string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date */
-            date: string;
-            /** Format: int64 */
-            id: number;
-            minutes: null | string;
-            outsideScope: boolean;
-            receipts: null | string;
-            submissions: null | string;
-            /** Format: date-time */
-            updatedAt: null | string;
-            updatedBy: null | string;
-        };
-        BoaResponse: {
-            entries: components["schemas"]["BoaEntryResponse"][];
-            /** Format: int32 */
-            meetings: number;
-            /** Format: int32 */
-            outsideScope: number;
-            /** Format: int32 */
-            receipts: number;
-            /** Format: int32 */
-            submissions: number;
-        };
         BoqSiteResponse: {
             /** Format: int64 */
             id: number;
@@ -23453,9 +26610,9 @@ export interface components {
         };
         BrandingResponse: {
             hasLogo: boolean;
-            look: components["schemas"]["BrandLookResponse"];
             /** Format: int64 */
             logoFileId: null | number;
+            look: components["schemas"]["BrandLookResponse"];
             name: null | string;
             supportWhatsApp: string;
         };
@@ -23477,20 +26634,18 @@ export interface components {
             kind: components["schemas"]["BridgeStepKind"];
         };
         CashForecastResponse: {
-            /** Format: date */
-            today: string;
+            ahead: components["schemas"]["ForecastMonthResponse"][];
+            basis: components["schemas"]["InsightBasisResponse"];
+            cases: components["schemas"]["ForecastCaseResponse"][];
+            country: string;
             /** Format: int32 */
             months: number;
-            /** @description Whether the company's salary total is in the money out: only for holders of salary:view. */
-            salariesIncluded: boolean;
-            /** @description The country whose economy, news and security decide which case to expect. */
-            country: string;
-            pace: components["schemas"]["ForecastPaceResponse"];
-            thisMonth: components["schemas"]["ForecastThisMonthResponse"];
-            ahead: components["schemas"]["ForecastMonthResponse"][];
             owed: components["schemas"]["ForecastOwedResponse"];
-            cases: components["schemas"]["ForecastCaseResponse"][];
-            basis: components["schemas"]["InsightBasisResponse"];
+            pace: components["schemas"]["ForecastPaceResponse"];
+            salariesIncluded: boolean;
+            thisMonth: components["schemas"]["ForecastThisMonthResponse"];
+            /** Format: date */
+            today: string;
         };
         CashWeekResponse: {
             /** Format: double */
@@ -23561,6 +26716,26 @@ export interface components {
             /** Format: date */
             lastDay?: string;
             reason?: string;
+        };
+        ChatGroupDetailResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int64 */
+            id: number;
+            isMember: boolean;
+            members: components["schemas"]["ContactResponse"][];
+            name: string;
+            /** Format: int64 */
+            photoFileId: null | number;
+        };
+        ChatGroupResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            memberCount: number;
+            name: string;
+            /** Format: int64 */
+            photoFileId: null | number;
         };
         ChatPersonResponse: {
             /** Format: int64 */
@@ -23635,19 +26810,23 @@ export interface components {
             name: string;
         };
         ClientFill: {
+            /** @description Whose contact the email and phone are, when not the client's own ("Office", "Wife"), up to 60 characters. */
             contactLabel: null | string;
+            /** @description Where the client lives: a two-letter country code (LB, FR, AE). */
             countryCode: null | string;
             email: null | string;
+            /** @description The client's tag as the user gave it, such as Client or Key account, up to 60 characters. */
             label: null | string;
             name: null | string;
             note: null | string;
             organisation: null | string;
             phone: null | string;
+            /** @description The phone is on WhatsApp. */
             phoneOnWhatsapp: null | boolean;
             source: null | components["schemas"]["ClientSource"];
         };
         /** @enum {unknown} */
-        ClientFilter: "active" | "owing" | "empty" | null;
+        ClientFilter: "active" | "owing" | "empty";
         ClientGrowthMonthResponse: {
             added: components["schemas"]["ClientAddedResponse"][];
             /** Format: date */
@@ -23786,6 +26965,9 @@ export interface components {
             /** Format: int32 */
             totalMinutes: number;
         };
+        CloseProtonCommitmentRequest: {
+            done?: null | boolean;
+        };
         CommentThreadSummaryResponse: {
             available: boolean;
             /** Format: int32 */
@@ -23798,6 +26980,10 @@ export interface components {
             title: string;
             /** Format: int32 */
             unread: number;
+        };
+        CompanyBrandingRequest: {
+            orbStyle?: components["schemas"]["OrbStyle"];
+            theme?: components["schemas"]["BrandTheme"];
         };
         CompanyCalendarDayResponse: {
             /** Format: date */
@@ -23865,6 +27051,32 @@ export interface components {
         };
         CompanyCalendarYearResponse: {
             days: components["schemas"]["CompanyCalendarDayTotalResponse"][];
+            /** Format: int32 */
+            year: number;
+        };
+        CompanyCashAdjustmentResponse: {
+            /** Format: double */
+            amount: number;
+            by: string;
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            id: number;
+            reason: string;
+        };
+        CompanyCashYearResponse: {
+            adjustments: components["schemas"]["CompanyCashAdjustmentResponse"][];
+            /** Format: int32 */
+            firstYear: number;
+            /** Format: double */
+            lastClosing: null | number;
+            /** Format: double */
+            opening: null | number;
+            openingSet: boolean;
+            reason: null | string;
+            /** Format: date-time */
+            setAt: null | string;
+            setBy: null | string;
             /** Format: int32 */
             year: number;
         };
@@ -23982,10 +27194,6 @@ export interface components {
         CompanyProtonSwitchRequest: {
             enabled?: boolean;
         };
-        CompanyBrandingRequest: {
-            orbStyle?: components["schemas"]["OrbStyle"];
-            theme?: components["schemas"]["BrandTheme"];
-        };
         CompanySettingsResponse: {
             address: null | string;
             branding: components["schemas"]["BrandLookResponse"];
@@ -24043,10 +27251,10 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** Format: date-time */
-            lastSeenAt?: null | string;
+            lastSeenAt: null | string;
             name: string;
             /** @default false */
-            online?: boolean;
+            online: boolean;
             /** Format: int64 */
             photoFileId: null | number;
             position: null | string;
@@ -24059,9 +27267,10 @@ export interface components {
             name: string;
         };
         ConversationResponse: {
+            group: null | components["schemas"]["ChatGroupResponse"];
             lastMessage: null | components["schemas"]["MessageResponse"];
             /** Format: int32 */
-            onlineCount?: null | number;
+            onlineCount: null | number;
             person: null | components["schemas"]["ContactResponse"];
             team: null | components["schemas"]["ChatTeamResponse"];
             type: components["schemas"]["ConversationType"];
@@ -24070,7 +27279,7 @@ export interface components {
             unreadMention: boolean;
         };
         /** @enum {unknown} */
-        ConversationType: "dm" | "group" | "announcements";
+        ConversationType: "dm" | "group" | "announcements" | "custom_group";
         CopyBoqLinesRequest: {
             /** Format: int64 */
             fromBoqId?: number;
@@ -24098,6 +27307,10 @@ export interface components {
             kind?: components["schemas"]["BoqKind"];
             reason?: null | string;
             title?: null | string;
+        };
+        CreateChatGroupRequest: {
+            memberIds?: number[];
+            name?: string;
         };
         CreateClientRequest: {
             contacts?: components["schemas"]["ClientContactRequest"][];
@@ -24253,6 +27466,12 @@ export interface components {
             longestRunning: components["schemas"]["RunningProjectResponse"][];
             projectsByStatus: components["schemas"]["StatusTotalResponse"][];
         };
+        DayExcuseResponse: {
+            day: boolean;
+            /** Format: int32 */
+            monthMinutes: number;
+            wholeMonth: boolean;
+        };
         /** @enum {unknown} */
         DayOfWeek: "sunday" | "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday";
         DayTotalResponse: {
@@ -24313,10 +27532,6 @@ export interface components {
             /** Format: int32 */
             minutes: number;
             name: string;
-            /** Format: int32 */
-            plannedMinutes: null | number;
-            /** Format: double */
-            progress: null | number;
             /** Format: double */
             share: null | number;
             unconverted: components["schemas"]["CurrencyAmountResponse"][];
@@ -24350,12 +27565,6 @@ export interface components {
             minutes: number;
             months: components["schemas"]["DepartmentMonthResponse"][];
             person: components["schemas"]["PersonRefResponse"];
-        };
-        DepartmentPlanRequest: {
-            /** Format: double */
-            plannedHours: null | number;
-            /** Format: int64 */
-            teamId: number;
         };
         DepartmentShareRequest: {
             /** Format: int64 */
@@ -24540,6 +27749,10 @@ export interface components {
             note?: null | string;
             to?: string;
         };
+        EmailReceiptRequest: {
+            note?: null | string;
+            to?: string;
+        };
         EmployeeLabourCostResponse: {
             allTime: components["schemas"]["LabourCostResponse"];
             byProject: components["schemas"]["ProjectLabourCostResponse"][];
@@ -24647,6 +27860,16 @@ export interface components {
             category: string;
             /** Format: double */
             usd: number;
+        };
+        ExpenseCategoryResponse: {
+            code: string;
+            domain: string;
+            /** Format: int64 */
+            id: number;
+            name: string;
+            removable: null | boolean;
+            /** Format: int32 */
+            sortOrder: number;
         };
         ExpenseItemResponse: {
             /** Format: double */
@@ -24867,107 +28090,95 @@ export interface components {
             title: string;
         };
         ForceBlockedChangeRequest: {
-            asOvertime?: null | boolean;
+            asOvertime: null | boolean;
         };
-        /** @enum {string} */
+        /** @enum {unknown} */
         ForecastCase: "expected" | "cautious" | "worse";
         ForecastCaseResponse: {
             case: components["schemas"]["ForecastCase"];
-            /**
-             * Format: double
-             * @description Money in as a share of the recent pace.
-             */
+            /** Format: double */
             income: number;
             means: string;
         };
         ForecastFiguresResponse: {
             /** Format: double */
+            cumulative: number;
+            /** Format: double */
             in: number;
             /** Format: double */
-            out: number;
-            /** Format: double */
             net: number;
-            /**
-             * Format: double
-             * @description The running total from today.
-             */
-            cumulative: number;
+            /** Format: double */
+            out: number;
         };
         ForecastMonthResponse: {
+            /** Format: double */
+            advertising: number;
+            cautious: components["schemas"]["ForecastFiguresResponse"];
+            expected: components["schemas"]["ForecastFiguresResponse"];
+            /** Format: double */
+            invoicedDue: number;
             /** Format: date */
             month: string;
+            /** Format: double */
+            overhead: number;
             /** Format: double */
             payroll: null | number;
             /** Format: double */
             projectCosts: number;
-            /** Format: double */
-            overhead: number;
-            /** Format: double */
-            advertising: number;
-            /**
-             * Format: double
-             * @description What open invoices fall due in the month: already part of the money in, never added to it.
-             */
-            invoicedDue: number;
-            expected: components["schemas"]["ForecastFiguresResponse"];
-            cautious: components["schemas"]["ForecastFiguresResponse"];
             worse: components["schemas"]["ForecastFiguresResponse"];
         };
         ForecastOwedResponse: {
             /** Format: double */
-            overdue: number;
+            atRiskCautious: number;
             /** Format: double */
-            overdueLong: number;
-            /** Format: int32 */
-            longDays: number;
+            atRiskWorse: number;
             /** Format: double */
             dueAhead: number;
             /** Format: double */
             dueLater: number;
+            /** Format: int32 */
+            longDays: number;
             /** Format: double */
-            atRiskCautious: number;
+            overdue: number;
             /** Format: double */
-            atRiskWorse: number;
+            overdueLong: number;
         };
         ForecastPaceResponse: {
             /** Format: double */
-            received: number;
+            advertising: number;
+            /** Format: int32 */
+            costMonths: number;
+            /** Format: double */
+            overhead: number;
             /** Format: double */
             payroll: null | number;
             /** Format: double */
             projectCosts: number;
-            /** Format: double */
-            overhead: number;
-            /** Format: double */
-            advertising: number;
             /** Format: int32 */
             receiptsMonths: number;
-            /** Format: int32 */
-            costMonths: number;
+            /** Format: double */
+            received: number;
         };
         ForecastThisMonthResponse: {
+            cautious: components["schemas"]["ForecastFiguresResponse"];
+            expected: components["schemas"]["ForecastFiguresResponse"];
             /** Format: date */
             month: string;
             /** Format: double */
+            outToDate: number;
+            /** Format: double */
             receivedToDate: number;
             /** Format: double */
-            outToDate: number;
-            /**
-             * Format: double
-             * @description The part of the month still to come, a fraction.
-             */
             shareLeft: number;
-            expected: components["schemas"]["ForecastFiguresResponse"];
-            cautious: components["schemas"]["ForecastFiguresResponse"];
             worse: components["schemas"]["ForecastFiguresResponse"];
         };
         ForgotPasswordRequest: {
             email?: string;
         };
         HandedOutItemResponse: {
-            assignees: components["schemas"]["RequirementPersonResponse"][];
             /** Format: date-time */
             addedAt: string;
+            assignees: components["schemas"]["RequirementPersonResponse"][];
             /** Format: int32 */
             daysLeft: null | number;
             /** Format: date */
@@ -24999,6 +28210,7 @@ export interface components {
             /** Format: date */
             today: string;
         };
+        /** @enum {unknown} */
         HandedOutState: "overdue" | "due_soon" | "open" | "done";
         HiggsfieldBudgetResponse: {
             available: boolean;
@@ -25114,6 +28326,36 @@ export interface components {
             /** Format: double */
             usedUsd: number;
         };
+        HolidayDayResponse: {
+            /** Format: date */
+            day: string;
+            name: string;
+            /** Format: int32 */
+            startMinute: null | number;
+        };
+        HolidayHoursResponse: {
+            /** Format: int32 */
+            people: number;
+        };
+        HolidayResponse: {
+            days: string[];
+            /** Format: int64 */
+            id: number;
+            name: string;
+            starts: components["schemas"]["HolidayStartResponse"][];
+        };
+        HolidayStartRequest: {
+            /** Format: date */
+            day: string;
+            /** Format: int32 */
+            minute: number;
+        };
+        HolidayStartResponse: {
+            /** Format: date */
+            day: string;
+            /** Format: int32 */
+            minute: number;
+        };
         HourCellResponse: {
             /** Format: int32 */
             hour: number;
@@ -25132,30 +28374,6 @@ export interface components {
             hours: null | number;
             reason: null | string;
         };
-        HolidayDayResponse: {
-            /** Format: date */
-            day: string;
-            name: string;
-            /** Format: int32 */
-            startMinute?: null | number;
-        };
-        HolidayHoursResponse: {
-            /** Format: int32 */
-            people: number;
-        };
-        HolidayResponse: {
-            days: string[];
-            /** Format: int64 */
-            id: number;
-            name: string;
-            starts: components["schemas"]["HolidayStartResponse"][];
-        };
-        HolidayStartResponse: {
-            /** Format: date */
-            day: string;
-            /** Format: int32 */
-            minute: number;
-        };
         HourExcuseResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -25171,6 +28389,12 @@ export interface components {
             /** Format: date */
             month: string;
             note: string;
+        };
+        HoursRemindersResponse: {
+            /** Format: int32 */
+            reminded: number;
+            /** Format: int32 */
+            skipped: number;
         };
         /** Format: binary */
         IFormFile: string;
@@ -25218,7 +28442,7 @@ export interface components {
             token?: string;
         };
         InviteFill: {
-            /** @description Only an address the user typed in this conversation. */
+            /** @description Only an address the user gave in this conversation. */
             email: null | string;
             position: null | string;
             /**
@@ -25654,7 +28878,7 @@ export interface components {
         /** @enum {unknown} */
         LeadApproach: "exa_search" | "claude_search";
         /** @enum {unknown} */
-        LeadClientMatch: "existing" | "possible" | null;
+        LeadClientMatch: "existing" | "possible";
         LeadClientResponse: {
             /** Format: int64 */
             clientId: null | number;
@@ -25662,7 +28886,7 @@ export interface components {
             name: null | string;
         };
         /** @enum {unknown} */
-        LeadDateSource: "page" | "estimated" | null;
+        LeadDateSource: "page" | "estimated";
         LeadEvidenceResponse: {
             confirmed: boolean;
             /** Format: date-time */
@@ -25881,9 +29105,9 @@ export interface components {
             updatedBy: null | components["schemas"]["PersonRefResponse"];
         };
         /** @enum {unknown} */
-        LeadSearchStopReason: "search_cap" | "month_cap" | "provider_unavailable" | "provider_refused" | null;
+        LeadSearchStopReason: "search_cap" | "month_cap" | "provider_unavailable" | "provider_refused";
         /** @enum {unknown} */
-        LeadService: "architecture" | "interior" | "landscape" | "construction" | "supervision" | "renovation" | "consultancy" | "other" | null;
+        LeadService: "architecture" | "interior" | "landscape" | "construction" | "supervision" | "renovation" | "consultancy" | "other";
         LeadsResponse: {
             items: components["schemas"]["LeadSummaryResponse"][];
             /** Format: int32 */
@@ -26018,6 +29242,7 @@ export interface components {
         };
         MeetingResponse: {
             attendees: components["schemas"]["MeetingPersonResponse"][];
+            canWriteNotes: boolean;
             /** Format: date-time */
             createdAt: string;
             createdBy: null | components["schemas"]["MeetingPersonResponse"];
@@ -26029,7 +29254,6 @@ export interface components {
             id: number;
             /** Format: int32 */
             minutes: number;
-            canWriteNotes: boolean;
             notes: null | string;
             /** Format: date-time */
             notesUpdatedAt: null | string;
@@ -26049,21 +29273,6 @@ export interface components {
             hasMore: boolean;
             items: components["schemas"]["MessageResponse"][];
         };
-        MessageResponse: {
-            attachments: components["schemas"]["FileResponse"][];
-            body: null | string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: int64 */
-            id: number;
-            kind: string;
-            mentions: components["schemas"]["ChatPersonResponse"][];
-            receipt?: null | components["schemas"]["MessageReceiptResponse"];
-            sender: components["schemas"]["ChatPersonResponse"];
-            taskComment: null | components["schemas"]["TaskCommentResponse"];
-            /** @default false */
-            viaProton: boolean;
-        };
         MessageReceiptResponse: {
             /** Format: int32 */
             delivered: number;
@@ -26081,187 +29290,21 @@ export interface components {
             seen: components["schemas"]["ReceiptPersonResponse"][];
             summary: components["schemas"]["MessageReceiptResponse"];
         };
-        OvertimeBalanceResponse: {
-            allTime: components["schemas"]["OvertimeFiguresResponse"];
-            thisMonth: components["schemas"]["OvertimeFiguresResponse"];
-        };
-        OvertimeFiguresResponse: {
-            /** Format: int32 */
-            loggedMinutes: number;
-            /** Format: int32 */
-            madeUpMinutes: number;
-            /** Format: int32 */
-            realMinutes: number;
-        };
-        PipelineAgreedResponse: {
-            /** Format: int32 */
-            openProjects: number;
-            /** Format: double */
-            toBill: number;
-            /** Format: double */
-            outstanding: number;
-            /** Format: double */
-            overdue: number;
-            /** Format: int32 */
-            overdueCount: number;
-            /** Format: double */
-            dueSoon: number;
-            topToBill: components["schemas"]["PipelineProjectResponse"][];
-        };
-        PipelineBusinessResponse: {
-            domain: string;
-            quoted: components["schemas"]["PipelineQuotedResponse"];
-            agreed: components["schemas"]["PipelineAgreedResponse"];
-            unpriced: components["schemas"]["PipelineUnpricedResponse"][];
-        };
-        PipelineLeadResponse: {
+        MessageResponse: {
+            attachments: components["schemas"]["FileResponse"][];
+            body: null | string;
+            /** Format: date-time */
+            createdAt: string;
             /** Format: int64 */
             id: number;
-            organisation: null | string;
-            market: null | string;
-            stage: components["schemas"]["LeadStage"];
-            label: components["schemas"]["LeadLabel"];
-            status: components["schemas"]["LeadStatus"];
-            /** Format: date */
-            deadline: null | string;
-            /** Format: double */
-            score: number;
-            existingClient: boolean;
+            kind: string;
+            mentions: components["schemas"]["ChatPersonResponse"][];
+            receipt: null | components["schemas"]["MessageReceiptResponse"];
+            sender: components["schemas"]["ChatPersonResponse"];
+            taskComment: null | components["schemas"]["TaskCommentResponse"];
+            /** @default false */
+            viaProton: boolean;
         };
-        PipelineLeadsResponse: {
-            /** Format: int32 */
-            shortlisted: number;
-            /** Format: int32 */
-            newQualified: number;
-            /** Format: int32 */
-            deadlineSoon: number;
-            top: components["schemas"]["PipelineLeadResponse"][];
-        };
-        PipelineProjectResponse: {
-            /** Format: int64 */
-            projectId: number;
-            title: string;
-            clientName: null | string;
-            /** Format: double */
-            toBill: number;
-            /** Format: double */
-            outstanding: number;
-            /** Format: double */
-            overdue: number;
-        };
-        PipelineQuoteResponse: {
-            /** Format: int64 */
-            boqId: number;
-            /** Format: int64 */
-            projectId: number;
-            projectTitle: string;
-            clientName: null | string;
-            kind: components["schemas"]["BoqKind"];
-            number: null | string;
-            title: string;
-            /** Format: double */
-            revenue: number;
-            /** Format: double */
-            clientTotal: number;
-            /** Format: date */
-            firstSentOn: string;
-            /** Format: date */
-            lastSentOn: string;
-            /** Format: int32 */
-            daysWaiting: number;
-            chase: boolean;
-        };
-        PipelineQuotedResponse: {
-            /** Format: int32 */
-            count: number;
-            /** Format: double */
-            revenue: number;
-            /** Format: double */
-            clientTotal: number;
-            /** Format: int32 */
-            toChase: number;
-            items: components["schemas"]["PipelineQuoteResponse"][];
-        };
-        PipelineResponse: {
-            /** Format: date */
-            today: string;
-            /** Format: int32 */
-            dueSoonDays: number;
-            /** Format: int32 */
-            chaseQuoteDays: number;
-            /** @description Only for holders of lead_search:view. */
-            leads: null | components["schemas"]["PipelineLeadsResponse"];
-            businesses: components["schemas"]["PipelineBusinessResponse"][];
-            totals: components["schemas"]["PipelineTotalsResponse"];
-            basis: components["schemas"]["InsightBasisResponse"];
-        };
-        PipelineTotalsResponse: {
-            /** Format: double */
-            quotedRevenue: number;
-            /** Format: double */
-            quotedClientTotal: number;
-            /** Format: int32 */
-            quotesToChase: number;
-            /** Format: double */
-            toBill: number;
-            /** Format: double */
-            outstanding: number;
-            /** Format: double */
-            overdue: number;
-            /** Format: double */
-            dueSoon: number;
-        };
-        PipelineUnpricedResponse: {
-            /** Format: int64 */
-            projectId: number;
-            title: string;
-            clientName: null | string;
-        };
-        ProjectPictureResponse: {
-            fileName: string;
-            inLibrary: boolean;
-            /** Format: int64 */
-            itemId: number;
-            previewUrl: null | string;
-            /** Format: int64 */
-            sizeBytes: number;
-            title: string;
-        };
-        ProjectPicturesResponse: {
-            /** Format: int32 */
-            others: number;
-            pictures: components["schemas"]["ProjectPictureResponse"][];
-            /** Format: int64 */
-            projectId: number;
-        };
-        ProtonCalendarChangeResponse: {
-            changes: components["schemas"]["ProtonChange"][];
-            /** Format: uuid */
-            id: string;
-            message: null | string;
-            /** Format: date-time */
-            runAt: string;
-            status: components["schemas"]["ProtonActionStatus"];
-            title: string;
-            tool: string;
-        };
-        ProtonCalendarResponse: {
-            commitments: components["schemas"]["ProtonCommitmentResponse"][];
-            scheduled: components["schemas"]["ProtonCalendarChangeResponse"][];
-        };
-        /** @enum {unknown} */
-        ProtonOpenOption: "overtime" | "round_off" | "overdue" | null;
-        ReceiptPersonResponse: {
-            /** Format: date-time */
-            at?: null | string;
-            /** Format: int64 */
-            id: number;
-            name: string;
-            /** Format: int64 */
-            photoFileId: null | number;
-        };
-        /** @enum {unknown} */
-        ReceiptStatus: "sent" | "delivered" | "read";
         MessagesBadgeResponse: {
             mention: boolean;
             /** Format: int32 */
@@ -26329,33 +29372,13 @@ export interface components {
             /** Format: date */
             date: string;
             entries: components["schemas"]["WorkEntryResponse"][];
+            excuse: null | components["schemas"]["DayExcuseResponse"];
             /** Format: int32 */
             loggedMinutes: number;
             meetings: components["schemas"]["MeetingResponse"][];
             /** Format: int32 */
             overtimeMinutes: number;
             waiting: components["schemas"]["WaitingHoursResponse"][];
-            excuse?: null | components["schemas"]["DayExcuseResponse"];
-        };
-        DayExcuseResponse: {
-            day: boolean;
-            /** Format: int32 */
-            monthMinutes: number;
-            wholeMonth: boolean;
-        };
-        ReopenedMonthResponse: {
-            month: string;
-            note: string;
-            /** Format: date */
-            openUntil: string;
-            /** Format: date-time */
-            reopenedAt: string;
-            reopenedBy: components["schemas"]["PersonRefResponse"];
-        };
-        ReopenMonthRequest: {
-            note?: null | string;
-            /** Format: date */
-            openUntil: string;
         };
         MyExcuseResponse: {
             days: string[];
@@ -26572,7 +29595,7 @@ export interface components {
             expectedMinutes: number;
             holiday: null | string;
             /** Format: int32 */
-            holidayStartMinute?: null | number;
+            holidayStartMinute: null | number;
             /** Format: int32 */
             insideMinutes: number;
             isWorkingDay: boolean;
@@ -26667,7 +29690,7 @@ export interface components {
             accountLabelId?: null | number;
             /** Format: double */
             amount?: null | number;
-            category?: null | components["schemas"]["SiteExpenseCategory"];
+            category?: null | string;
             /** Format: uuid */
             clientRef?: null | string;
             currency?: null | string;
@@ -26686,15 +29709,12 @@ export interface components {
             projectCode: string;
             takenBy: null | components["schemas"]["ProjectCodeHolderResponse"];
         };
-        /** @enum {unknown} */
-        NotificationCategory: "work" | "requirements" | "projects" | "meetings" | "sites" | "money" | "people" | "messages" | "social";
-        CloseProtonCommitmentRequest: {
-            done: null | boolean;
-        };
         NextProtonOfferRequest: {
             /** Format: int64 */
             projectId?: null | number;
         };
+        /** @enum {unknown} */
+        NotificationCategory: "work" | "requirements" | "projects" | "meetings" | "sites" | "money" | "people" | "messages" | "social";
         NotificationProjectResponse: {
             domain: string;
             icon: null | string;
@@ -26735,21 +29755,27 @@ export interface components {
             /** Format: int32 */
             quietToMinute: null | number;
         };
-        OpenInvoiceResponse: {
-            /** Format: double */
-            balance: number;
-            clientName: string;
+        NotLoggingPersonResponse: {
+            email: string;
             /** Format: int32 */
-            daysOverdue: number;
-            /** Format: date */
-            dueOn: null | string;
+            expectedMinutes: null | number;
             /** Format: int64 */
             id: number;
-            isOverdue: boolean;
-            number: null | string;
+            /** Format: int32 */
+            loggedMinutes: null | number;
+            name: string;
+            /** Format: int32 */
+            overtimeMinutes: null | number;
             /** Format: int64 */
-            projectId: number;
-            projectTitle: string;
+            photoFileId: null | number;
+            remindedToday: boolean;
+        };
+        NotLoggingResponse: {
+            people: components["schemas"]["NotLoggingPersonResponse"][];
+            /** Format: date */
+            today: string;
+            /** Format: date */
+            weekStart: string;
         };
         OneOffExpenseListResponse: {
             isOpen: boolean;
@@ -26771,6 +29797,36 @@ export interface components {
             name: string;
             /** Format: date */
             spentOn: string;
+        };
+        OpenInvoiceResponse: {
+            /** Format: double */
+            balance: number;
+            clientName: string;
+            /** Format: int32 */
+            daysOverdue: number;
+            /** Format: date */
+            dueOn: null | string;
+            /** Format: int64 */
+            id: number;
+            isOverdue: boolean;
+            number: null | string;
+            /** Format: int64 */
+            projectId: number;
+            projectTitle: string;
+        };
+        /** @enum {unknown} */
+        OrbStyle: "colour" | "greyscale";
+        OrderExpenseCategoriesRequest: {
+            domain: string;
+            ids: number[];
+        };
+        OtherApplicationResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            jobId: null | number;
+            jobTitle: null | string;
+            status: components["schemas"]["JobApplicationStatus"];
         };
         OutsideScopeResponse: {
             /** Format: date */
@@ -26834,6 +29890,18 @@ export interface components {
             groupTotals: components["schemas"]["OverheadGroupTotalResponse"][];
             lines: components["schemas"]["OverheadLineResponse"][];
             monthTotals: components["schemas"]["CurrencyTotalResponse"][];
+        };
+        OvertimeBalanceResponse: {
+            allTime: components["schemas"]["OvertimeFiguresResponse"];
+            thisMonth: components["schemas"]["OvertimeFiguresResponse"];
+        };
+        OvertimeFiguresResponse: {
+            /** Format: int32 */
+            loggedMinutes: number;
+            /** Format: int32 */
+            madeUpMinutes: number;
+            /** Format: int32 */
+            realMinutes: number;
         };
         OvertimePreviewRequest: {
             deletes?: number[];
@@ -26920,7 +29988,7 @@ export interface components {
             weekly: components["schemas"]["WeekTotalResponse"][];
         };
         /** @enum {unknown} */
-        OwedSettlement: "excused" | "written_off" | null;
+        OwedSettlement: "excused" | "written_off";
         PagedResponseOfActivityItemResponse: {
             items: components["schemas"]["ActivityItemResponse"][];
             /** Format: int32 */
@@ -26995,6 +30063,15 @@ export interface components {
         };
         PagedResponseOfProtonConversationSummaryResponse: {
             items: components["schemas"]["ProtonConversationSummaryResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
+        PagedResponseOfSalaryAdvanceResponse: {
+            items: components["schemas"]["SalaryAdvanceResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -27136,9 +30213,9 @@ export interface components {
             /** Format: double */
             overtimeRate: number;
             /** Format: date-time */
-            supersededAt?: null | string;
+            supersededAt: null | string;
             /** Format: int64 */
-            supersededById?: null | number;
+            supersededById: null | number;
         };
         PeriodCostResponse: {
             /** Format: double */
@@ -27260,6 +30337,129 @@ export interface components {
             weekly: number[];
             /** Format: int32 */
             weekMinutes: number;
+        };
+        PipelineAgreedResponse: {
+            /** Format: double */
+            dueSoon: number;
+            /** Format: int32 */
+            openProjects: number;
+            /** Format: double */
+            outstanding: number;
+            /** Format: double */
+            overdue: number;
+            /** Format: int32 */
+            overdueCount: number;
+            /** Format: double */
+            toBill: number;
+            topToBill: components["schemas"]["PipelineProjectResponse"][];
+        };
+        PipelineBusinessResponse: {
+            agreed: components["schemas"]["PipelineAgreedResponse"];
+            domain: string;
+            quoted: components["schemas"]["PipelineQuotedResponse"];
+            unpriced: components["schemas"]["PipelineUnpricedResponse"][];
+        };
+        PipelineLeadResponse: {
+            /** Format: date */
+            deadline: null | string;
+            existingClient: boolean;
+            /** Format: int64 */
+            id: number;
+            label: components["schemas"]["LeadLabel"];
+            market: null | string;
+            organisation: null | string;
+            /** Format: double */
+            score: number;
+            stage: components["schemas"]["LeadStage"];
+            status: components["schemas"]["LeadStatus"];
+        };
+        PipelineLeadsResponse: {
+            /** Format: int32 */
+            deadlineSoon: number;
+            /** Format: int32 */
+            newQualified: number;
+            /** Format: int32 */
+            shortlisted: number;
+            top: components["schemas"]["PipelineLeadResponse"][];
+        };
+        PipelineProjectResponse: {
+            clientName: null | string;
+            /** Format: double */
+            outstanding: number;
+            /** Format: double */
+            overdue: number;
+            /** Format: int64 */
+            projectId: number;
+            title: string;
+            /** Format: double */
+            toBill: number;
+        };
+        PipelineQuotedResponse: {
+            /** Format: double */
+            clientTotal: number;
+            /** Format: int32 */
+            count: number;
+            items: components["schemas"]["PipelineQuoteResponse"][];
+            /** Format: double */
+            revenue: number;
+            /** Format: int32 */
+            toChase: number;
+        };
+        PipelineQuoteResponse: {
+            /** Format: int64 */
+            boqId: number;
+            chase: boolean;
+            clientName: null | string;
+            /** Format: double */
+            clientTotal: number;
+            /** Format: int32 */
+            daysWaiting: number;
+            /** Format: date */
+            firstSentOn: string;
+            kind: components["schemas"]["BoqKind"];
+            /** Format: date */
+            lastSentOn: string;
+            number: null | string;
+            /** Format: int64 */
+            projectId: number;
+            projectTitle: string;
+            /** Format: double */
+            revenue: number;
+            title: string;
+        };
+        PipelineResponse: {
+            basis: components["schemas"]["InsightBasisResponse"];
+            businesses: components["schemas"]["PipelineBusinessResponse"][];
+            /** Format: int32 */
+            chaseQuoteDays: number;
+            /** Format: int32 */
+            dueSoonDays: number;
+            leads: null | components["schemas"]["PipelineLeadsResponse"];
+            /** Format: date */
+            today: string;
+            totals: components["schemas"]["PipelineTotalsResponse"];
+        };
+        PipelineTotalsResponse: {
+            /** Format: double */
+            dueSoon: number;
+            /** Format: double */
+            outstanding: number;
+            /** Format: double */
+            overdue: number;
+            /** Format: double */
+            quotedClientTotal: number;
+            /** Format: double */
+            quotedRevenue: number;
+            /** Format: int32 */
+            quotesToChase: number;
+            /** Format: double */
+            toBill: number;
+        };
+        PipelineUnpricedResponse: {
+            clientName: null | string;
+            /** Format: int64 */
+            projectId: number;
+            title: string;
         };
         PlannedInvoiceRequest: {
             /** Format: double */
@@ -27532,7 +30732,7 @@ export interface components {
             token?: string;
         };
         /** @enum {unknown} */
-        PortalItemState: "new" | "changed" | "unchanged" | "removed" | null;
+        PortalItemState: "new" | "changed" | "unchanged" | "removed";
         PortalMessageFill: {
             body: null | string;
             /**
@@ -27703,7 +30903,7 @@ export interface components {
             phone: null | string;
         };
         /** @enum {unknown} */
-        ProfitStanding: "fine" | "close" | "at_zero" | null;
+        ProfitStanding: "fine" | "close" | "at_zero";
         ProjectBillingResponse: {
             /** Format: double */
             drafts: number;
@@ -27735,6 +30935,13 @@ export interface components {
             received: number;
             unconvertedInvoices: components["schemas"]["UnconvertedInvoicesResponse"][];
         };
+        ProjectBudgetLineRequest: {
+            /** Format: double */
+            amount: number;
+            category: null | string;
+            /** Format: int64 */
+            teamId: null | number;
+        };
         ProjectBudgetLineResponse: {
             /** Format: double */
             amount: number;
@@ -27754,9 +30961,9 @@ export interface components {
             lines: components["schemas"]["ProjectBudgetLineResponse"][];
             /** Format: int64 */
             projectId: number;
+            unconverted: components["schemas"]["CurrencyAmountResponse"][];
             /** Format: double */
             uncovered: number;
-            unconverted: components["schemas"]["CurrencyAmountResponse"][];
         };
         ProjectBudgetVersionResponse: {
             /** Format: date */
@@ -27805,7 +31012,7 @@ export interface components {
              * Format: int32
              * @default 0
              */
-            breakMinutes?: number;
+            breakMinutes: number;
             /** Format: int32 */
             entries: number;
             labourCost: null | components["schemas"]["LabourCostResponse"];
@@ -27872,14 +31079,8 @@ export interface components {
         ProjectDepartmentResponse: {
             /** Format: int64 */
             id: number;
-            /** Format: int32 */
-            loggedMinutes: null | number;
             money: null | components["schemas"]["DepartmentMoneyResponse"];
             name: string;
-            /** Format: int32 */
-            plannedMinutes: null | number;
-            /** Format: double */
-            progress: null | number;
             /** Format: double */
             share: null | number;
         };
@@ -27986,8 +31187,6 @@ export interface components {
             cost: components["schemas"]["ProjectCostResponse"];
             departments: null | components["schemas"]["DepartmentInsightResponse"][];
             domain: string;
-            /** Format: double */
-            executedProgress: null | number;
             /** Format: double */
             fromPocket: number;
             /** Format: double */
@@ -28221,6 +31420,23 @@ export interface components {
         };
         /** @enum {unknown} */
         ProjectPayUnit: "week" | "month" | "quarter";
+        ProjectPictureResponse: {
+            fileName: string;
+            inLibrary: boolean;
+            /** Format: int64 */
+            itemId: number;
+            previewUrl: null | string;
+            /** Format: int64 */
+            sizeBytes: number;
+            title: string;
+        };
+        ProjectPicturesResponse: {
+            /** Format: int32 */
+            others: number;
+            pictures: components["schemas"]["ProjectPictureResponse"][];
+            /** Format: int64 */
+            projectId: number;
+        };
         ProjectProfitResponse: {
             code: string;
             /** Format: double */
@@ -28437,6 +31653,8 @@ export interface components {
             totalOvertimeMinutes: number;
             weekly: components["schemas"]["WeekTotalResponse"][];
         };
+        /** @enum {unknown} */
+        ProtonActionOutcome: "waiting" | "scheduled" | "running" | "done" | "partly_done" | "not_done" | "uncertain" | "closed";
         ProtonActionOutcomeResponse: {
             /** Format: uuid */
             actionId: string;
@@ -28447,8 +31665,6 @@ export interface components {
         };
         /** @enum {unknown} */
         ProtonActionRisk: "low" | "medium";
-        /** @enum {unknown} */
-        ProtonActionOutcome: "waiting" | "scheduled" | "running" | "done" | "partly_done" | "not_done" | "uncertain" | "closed";
         /** @enum {unknown} */
         ProtonActionStatus: "pending" | "scheduled" | "executing" | "succeeded" | "failed" | "cancelled" | "superseded" | "expired";
         ProtonActionSummaryResponse: {
@@ -28524,6 +31740,21 @@ export interface components {
             usedPct: number;
             voice: components["schemas"]["ProtonVoiceUsageResponse"];
         };
+        ProtonCalendarChangeResponse: {
+            changes: components["schemas"]["ProtonChange"][];
+            /** Format: uuid */
+            id: string;
+            message: null | string;
+            /** Format: date-time */
+            runAt: string;
+            status: components["schemas"]["ProtonActionStatus"];
+            title: string;
+            tool: string;
+        };
+        ProtonCalendarResponse: {
+            commitments: components["schemas"]["ProtonCommitmentResponse"][];
+            scheduled: components["schemas"]["ProtonCalendarChangeResponse"][];
+        };
         ProtonCell: {
             /** Format: date */
             date: null | string;
@@ -28535,6 +31766,27 @@ export interface components {
             after: string;
             before: null | string;
             label: string;
+        };
+        ProtonChangeResponse: {
+            area: null | string;
+            /** Format: date-time */
+            at: null | string;
+            canUndo: boolean;
+            changes: components["schemas"]["ProtonChange"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            resultId: null | number;
+            resultType: null | string;
+            status: components["schemas"]["ProtonActionStatus"];
+            title: string;
+            tool: string;
+            who: null | string;
+        };
+        ProtonChangesResponse: {
+            /** Format: int32 */
+            days: number;
+            items: components["schemas"]["ProtonChangeResponse"][];
         };
         ProtonChartBlock: {
             axis: components["schemas"]["ProtonColumnKind"];
@@ -28564,8 +31816,52 @@ export interface components {
         };
         /** @enum {unknown} */
         ProtonColumnKind: "text" | "status" | "date" | "week" | "month" | "number";
+        ProtonCommitmentChange: {
+            commitment: components["schemas"]["ProtonCommitmentResponse"];
+            kind: components["schemas"]["ProtonCommitmentChangeKind"];
+        };
         /** @enum {unknown} */
-        ProtonCompanyTab: "overview" | "people" | "teams" | "meetings" | "forecast" | "pipeline" | null;
+        ProtonCommitmentChangeKind: "kept" | "changed" | "done" | "dropped";
+        /** @enum {unknown} */
+        ProtonCommitmentKind: "promise" | "waiting_on" | "reminder";
+        ProtonCommitmentResponse: {
+            client: null | components["schemas"]["ProtonRef"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["ProtonCommitmentKind"];
+            overdue: boolean;
+            person: null | components["schemas"]["ProtonRef"];
+            project: null | components["schemas"]["ProtonRef"];
+            status: components["schemas"]["ProtonCommitmentStatus"];
+            text: string;
+        };
+        /** @enum {unknown} */
+        ProtonCommitmentStatus: "open" | "done" | "dropped";
+        ProtonCompanyFactResponse: {
+            audience: components["schemas"]["ProtonFactAudience"];
+            domain: null | string;
+            id: string;
+            /** Format: date-time */
+            savedAt: string;
+            savedBy: null | string;
+            text: string;
+        };
+        ProtonCompanyFactsResponse: {
+            canManage: boolean;
+            facts: components["schemas"]["ProtonCompanyFactResponse"][];
+            /** Format: int32 */
+            maxChars: number;
+            /** Format: int32 */
+            maxFacts: number;
+            /** Format: int32 */
+            usedChars: number;
+        };
+        /** @enum {unknown} */
+        ProtonCompanyTab: "overview" | "people" | "teams" | "meetings" | "forecast" | "pipeline";
         /**
          * @default standard
          * @enum {unknown}
@@ -28621,77 +31917,12 @@ export interface components {
             /** Format: int32 */
             questions: number;
         };
-        ProtonChangeResponse: {
-            /** Format: date-time */
-            at: null | string;
-            area: null | string;
-            canUndo: boolean;
-            changes: components["schemas"]["ProtonChange"][];
-            /** Format: uuid */
-            id: string;
-            /** Format: int64 */
-            resultId: null | number;
-            resultType: null | string;
-            status: components["schemas"]["ProtonActionStatus"];
-            title: string;
-            tool: string;
-            who: null | string;
-        };
-        ProtonChangesResponse: {
-            /** Format: int32 */
-            days: number;
-            items: components["schemas"]["ProtonChangeResponse"][];
-        };
-        ProtonCommitmentChange: {
-            commitment: components["schemas"]["ProtonCommitmentResponse"];
-            kind: components["schemas"]["ProtonCommitmentChangeKind"];
-        };
-        /** @enum {unknown} */
-        ProtonCommitmentChangeKind: "kept" | "changed" | "done" | "dropped";
-        /** @enum {unknown} */
-        ProtonCompanyFactResponse: {
-            audience: components["schemas"]["ProtonFactAudience"];
-            domain: null | string;
-            id: string;
-            /** Format: date-time */
-            savedAt: string;
-            savedBy: null | string;
-            text: string;
-        };
-        ProtonCompanyFactsResponse: {
-            canManage: boolean;
-            facts: components["schemas"]["ProtonCompanyFactResponse"][];
-            /** Format: int32 */
-            maxChars: number;
-            /** Format: int32 */
-            maxFacts: number;
-            /** Format: int32 */
-            usedChars: number;
-        };
-        ProtonCommitmentKind: "promise" | "waiting_on" | "reminder";
-        ProtonCommitmentResponse: {
-            client: null | components["schemas"]["ProtonRef"];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            dueAt: null | string;
-            /** Format: int64 */
-            id: number;
-            kind: components["schemas"]["ProtonCommitmentKind"];
-            overdue: boolean;
-            person: null | components["schemas"]["ProtonRef"];
-            project: null | components["schemas"]["ProtonRef"];
-            status: components["schemas"]["ProtonCommitmentStatus"];
-            text: string;
-        };
-        /** @enum {unknown} */
-        ProtonCommitmentStatus: "open" | "done" | "dropped";
         ProtonDecidedAction: {
             action: components["schemas"]["ProtonPendingAction"];
             /** @default false */
             atOnce: boolean;
             message: string;
-            opens?: null | components["schemas"]["ProtonUiCommand"];
+            opens: null | components["schemas"]["ProtonUiCommand"];
             outcome: components["schemas"]["ProtonActionOutcome"];
             status: components["schemas"]["ProtonActionStatus"];
         };
@@ -28703,7 +31934,11 @@ export interface components {
             questions: number;
         };
         /** @enum {unknown} */
-        ProtonPageTab: "overview" | "projects" | "clients" | "billing" | "costs" | "insights" | "utilization" | "people" | "money" | "entries" | "monthly" | "annual" | "content" | "audience" | "publishing" | "campaigns" | "paid" | "transactions" | "advances" | null;
+        ProtonFactAudience: "everyone" | "money";
+        ProtonFollowUpsResponse: {
+            commitments: components["schemas"]["ProtonCommitmentResponse"][];
+            scheduled: components["schemas"]["ProtonScheduledChangeResponse"][];
+        };
         /** @enum {unknown} */
         ProtonForm: "client" | "meeting" | "new_project" | "edit_project" | "report_bug" | "invite" | "message" | "log_work" | "requirement" | "work_entry_comment" | "report_options" | "team" | "profile" | "file_rename" | "file_comment" | "portal_intro" | "portal_message" | "website_project" | "website_service" | "website_location" | "website_social_link" | "company_details" | "company_expense" | "materials" | "invoice" | "payment" | "project_expense" | "labour_week" | "schedule" | "hour_excuse";
         ProtonFormFill: {
@@ -28743,7 +31978,7 @@ export interface components {
             workEntryComment: null | components["schemas"]["WorkEntryCommentFill"];
         };
         /** @enum {unknown} */
-        ProtonHelpTopic: "start" | "work" | "projects" | "clients" | "billing" | "people" | "company" | "website" | "social" | "talent" | "settings" | "pay" | "money" | null;
+        ProtonHelpTopic: "start" | "work" | "projects" | "clients" | "billing" | "people" | "company" | "website" | "social" | "talent" | "settings" | "pay" | "money";
         ProtonKpi: {
             /** Format: double */
             change: null | number;
@@ -28758,10 +31993,6 @@ export interface components {
         ProtonKpiBlock: {
             items: components["schemas"]["ProtonKpi"][];
         };
-        ProtonFollowUpsResponse: {
-            commitments: components["schemas"]["ProtonCommitmentResponse"][];
-            scheduled: components["schemas"]["ProtonScheduledChangeResponse"][];
-        };
         ProtonMemoryChange: {
             kind: components["schemas"]["ProtonMemoryChangeKind"];
             noteId: string;
@@ -28770,7 +32001,6 @@ export interface components {
         };
         /** @enum {unknown} */
         ProtonMemoryChangeKind: "saved" | "forgotten";
-        ProtonFactAudience: "everyone" | "money";
         ProtonMemoryFileResponse: {
             enabled: boolean;
             /** Format: int32 */
@@ -28795,7 +32025,7 @@ export interface components {
             text: string;
         };
         /** @enum {unknown} */
-        ProtonMessageOrigin: "typed" | "choice" | "suggestion" | "spoken" | null;
+        ProtonMessageOrigin: "typed" | "choice" | "suggestion" | "spoken";
         /** @enum {unknown} */
         ProtonMessageRole: "user" | "proton";
         /** @enum {unknown} */
@@ -28810,12 +32040,15 @@ export interface components {
             moment: components["schemas"]["ProtonOfferMoment"];
             text: string;
         };
+        /** @enum {unknown} */
         ProtonOfferMoment: "day_start" | "page" | "news";
         ProtonOfferResponse: {
             offer: null | components["schemas"]["ProtonOfferItem"];
         };
         /** @enum {unknown} */
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "handed_out" | "proton_changes" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | "social_staff" | "social_settings" | "log_hours" | "requirements" | "boq_sites" | "proton_follow_ups" | null;
+        ProtonOpenOption: "overtime" | "round_off" | "overdue";
+        /** @enum {unknown} */
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "handed_out" | "proton_changes" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | "social_staff" | "social_settings" | "log_hours" | "requirements" | "boq_sites" | "proton_follow_ups";
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
@@ -28826,6 +32059,8 @@ export interface components {
             section: null | components["schemas"]["ProtonProjectSection"];
             surface: null | components["schemas"]["ProtonSurface"];
         };
+        /** @enum {unknown} */
+        ProtonPageTab: "overview" | "projects" | "clients" | "billing" | "costs" | "insights" | "utilization" | "people" | "money" | "entries" | "monthly" | "annual" | "content" | "audience" | "publishing" | "campaigns" | "paid" | "transactions" | "advances";
         ProtonPendingAction: {
             /** Format: date-time */
             expiresAt: string;
@@ -28835,11 +32070,6 @@ export interface components {
             risk: components["schemas"]["ProtonActionRisk"];
             target: null | components["schemas"]["ProtonRef"];
             tool: string;
-        };
-        ProtonUndoResponse: {
-            card: components["schemas"]["ProtonPendingAction"];
-            /** Format: uuid */
-            conversationId: string;
         };
         ProtonPoint: {
             label: string;
@@ -28861,14 +32091,14 @@ export interface components {
             phrase: null | string;
             reach: null | string;
             /** Format: date-time */
-            runAt?: null | string;
-            staysPut?: boolean;
+            runAt: null | string;
+            staysPut: boolean;
             title: string;
         };
         /** @enum {unknown} */
-        ProtonProjectPart: "presentation" | "model" | "drawing" | "access" | "discussion" | "overview" | "payments" | "accounts" | "boqs" | "supervision" | "expenses" | "labour" | "staff" | null;
+        ProtonProjectPart: "presentation" | "model" | "drawing" | "access" | "discussion" | "overview" | "payments" | "accounts" | "boqs" | "supervision" | "expenses" | "labour" | "staff";
         /** @enum {unknown} */
-        ProtonProjectSection: "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal" | "boa" | null;
+        ProtonProjectSection: "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal" | "boa";
         /** @enum {unknown} */
         ProtonQuickReply: "yes" | "no" | "design" | "execution" | "today" | "this_week" | "last_week" | "this_month" | "last_month" | "this_quarter" | "last_quarter" | "this_year" | "last_year";
         ProtonQuickReplyOption: {
@@ -28934,7 +32164,7 @@ export interface components {
             unit: components["schemas"]["ProtonUnit"];
         };
         /** @enum {unknown} */
-        ProtonSettingsSection: "general" | "time" | "finance" | "projects" | "notifications" | "teams" | "admins" | "data" | "labels" | "contact" | "types" | "media" | null;
+        ProtonSettingsSection: "general" | "time" | "finance" | "projects" | "notifications" | "teams" | "admins" | "data" | "labels" | "contact" | "types" | "media";
         ProtonSourceResponse: {
             comparedWith: null | string;
             label: string;
@@ -28944,7 +32174,7 @@ export interface components {
             scope: null | string;
         };
         /** @enum {unknown} */
-        ProtonSpot: "clients_figures" | "clients_charts" | "clients_list" | "projects_totals" | "projects_list" | "project_profit" | "project_departments" | "project_budget" | "project_breakdown" | "project_invoices" | "project_payments_received" | "project_vos" | "project_insight_departments" | "project_what_if" | "project_recent_work" | "project_work_charts" | "project_cost_charts" | "project_contributors" | "project_requirements" | "project_timeline_calendar" | "project_meetings" | "site_money" | "site_budget" | "site_invoices" | "site_payments_received" | "site_spending" | "site_account_labels" | "site_boq_progress" | "site_supervision_taken" | "site_labour_weeks" | "site_staff" | "site_daily_logs" | "financials_figures" | "financials_trend" | "financials_project_profit" | "financials_cost_composition" | "financials_projects_table" | "financials_clients_ledger" | "financials_billing_trend" | "financials_who_owes" | "financials_invoices" | "financials_payments" | "financials_cost_charts" | "financials_biggest_costs" | "financials_risks" | "financials_spending" | "financials_unusual_spending" | "financials_labour" | "company_keeps" | "company_across" | "company_design" | "company_execution" | "posts_list" | "campaigns_list" | "campaign_brief" | "campaign_posts" | "dashboard_hours" | "dashboard_needs_attention" | "dashboard_time_by_project" | "dashboard_projects_by_status" | "dashboard_revenue_cost" | "dashboard_profit_by_project" | "dashboard_invoiced_collected" | "dashboard_money_owed" | "dashboard_top_clients" | "client_profit" | "client_billing" | "client_projects" | "client_work_per_month" | "client_people" | "people_charts" | "people_list" | "person_overtime" | "person_hours_balance" | "person_cost" | "person_activity" | "person_hours_charts" | "person_recent_work" | "person_projects" | "person_site_activity" | "person_site_projects" | "person_daily_logs" | "profile_hours_balance" | "profile_activity" | "profile_charts" | "profile_recent_work" | "profile_projects" | "meetings_upcoming" | "meetings_earlier" | "activity_feed" | "activity_today" | "activity_online" | "reports_hours_per_week" | "reports_breakdown" | "reports_completed" | "reports_utilization_departments" | "reports_utilization_people" | "reports_money_charts" | "reports_profit_and_labour" | "workload_people" | "handed_out_late" | "handed_out_due_soon" | "handed_out_open" | "handed_out_done" | "my_work_activity" | "my_work_entries" | "log_hours_short_days" | "log_hours_requirements" | "pocket_contributions" | "pocket_requests" | "daily_log_logs" | "expenses_charts" | "expenses_recurring" | "expenses_one_off" | "salaries_employees" | "salaries_advances_waiting" | "salaries_advances_repaying" | "salaries_advances_closed" | "project_pay_projects" | "proton_budget_by_person" | "proton_budget_by_day" | "proton_budget_by_tool" | "proton_budget_conversations" | "proton_budget_changes" | "proton_budget_top_up" | "higgsfield_making" | "higgsfield_by_person" | "higgsfield_plan_runs" | "higgsfield_months" | "higgsfield_caps" | "website_strip" | "website_traffic" | "website_live_visitors" | "website_sources" | "website_top_pages" | "website_regions" | "website_audience" | "website_key_actions" | "website_social_links" | "website_favicon" | "website_picture_check" | "social_platform_data" | "social_findings" | "social_best_and_weakest" | "social_post_results" | "social_discovery" | "social_consistency" | "social_campaign_posts" | "social_outcomes" | "social_ad_goals" | "social_ad_campaigns" | "social_ad_splits" | "social_boosted_posts" | "ads_worth_boosting" | "ads_campaigns" | "ads_caps" | "post_preview" | "post_checks" | "post_outcome" | "post_figures" | "post_boosts" | "searches_list" | "setup_objectives" | "lead_deeper_look" | "lead_details" | "lead_note" | "jobs_list" | "job_applicants" | "job_careers_page" | null;
+        ProtonSpot: "clients_figures" | "clients_charts" | "clients_list" | "projects_totals" | "projects_list" | "project_profit" | "project_departments" | "project_budget" | "project_breakdown" | "project_invoices" | "project_payments_received" | "project_vos" | "project_insight_departments" | "project_what_if" | "project_recent_work" | "project_work_charts" | "project_cost_charts" | "project_contributors" | "project_requirements" | "project_timeline_calendar" | "project_meetings" | "site_money" | "site_budget" | "site_invoices" | "site_payments_received" | "site_spending" | "site_account_labels" | "site_boq_progress" | "site_supervision_taken" | "site_labour_weeks" | "site_staff" | "site_daily_logs" | "financials_figures" | "financials_trend" | "financials_project_profit" | "financials_cost_composition" | "financials_projects_table" | "financials_clients_ledger" | "financials_billing_trend" | "financials_who_owes" | "financials_invoices" | "financials_payments" | "financials_cost_charts" | "financials_biggest_costs" | "financials_risks" | "financials_spending" | "financials_unusual_spending" | "financials_labour" | "company_keeps" | "company_across" | "company_design" | "company_execution" | "posts_list" | "campaigns_list" | "campaign_brief" | "campaign_posts" | "dashboard_hours" | "dashboard_needs_attention" | "dashboard_time_by_project" | "dashboard_projects_by_status" | "dashboard_revenue_cost" | "dashboard_profit_by_project" | "dashboard_invoiced_collected" | "dashboard_money_owed" | "dashboard_top_clients" | "client_profit" | "client_billing" | "client_projects" | "client_work_per_month" | "client_people" | "people_charts" | "people_list" | "person_overtime" | "person_hours_balance" | "person_cost" | "person_activity" | "person_hours_charts" | "person_recent_work" | "person_projects" | "person_site_activity" | "person_site_projects" | "person_daily_logs" | "profile_hours_balance" | "profile_activity" | "profile_charts" | "profile_recent_work" | "profile_projects" | "meetings_upcoming" | "meetings_earlier" | "activity_feed" | "activity_today" | "activity_online" | "reports_hours_per_week" | "reports_breakdown" | "reports_completed" | "reports_utilization_departments" | "reports_utilization_people" | "reports_money_charts" | "reports_profit_and_labour" | "workload_people" | "handed_out_late" | "handed_out_due_soon" | "handed_out_open" | "handed_out_done" | "my_work_activity" | "my_work_entries" | "log_hours_short_days" | "log_hours_requirements" | "pocket_contributions" | "pocket_requests" | "daily_log_logs" | "expenses_charts" | "expenses_recurring" | "expenses_one_off" | "salaries_employees" | "salaries_advances_waiting" | "salaries_advances_repaying" | "salaries_advances_closed" | "project_pay_projects" | "proton_budget_by_person" | "proton_budget_by_day" | "proton_budget_by_tool" | "proton_budget_conversations" | "proton_budget_changes" | "proton_budget_top_up" | "higgsfield_making" | "higgsfield_by_person" | "higgsfield_plan_runs" | "higgsfield_months" | "higgsfield_caps" | "website_strip" | "website_traffic" | "website_live_visitors" | "website_sources" | "website_top_pages" | "website_regions" | "website_audience" | "website_key_actions" | "website_social_links" | "website_favicon" | "website_picture_check" | "social_platform_data" | "social_findings" | "social_best_and_weakest" | "social_post_results" | "social_discovery" | "social_consistency" | "social_campaign_posts" | "social_outcomes" | "social_ad_goals" | "social_ad_campaigns" | "social_ad_splits" | "social_boosted_posts" | "ads_worth_boosting" | "ads_campaigns" | "ads_caps" | "post_preview" | "post_checks" | "post_outcome" | "post_figures" | "post_boosts" | "searches_list" | "setup_objectives" | "lead_deeper_look" | "lead_details" | "lead_note" | "jobs_list" | "job_applicants" | "job_careers_page";
         ProtonStoredCardResponse: {
             card: components["schemas"]["ProtonPendingAction"];
             message: null | string;
@@ -28966,7 +32196,7 @@ export interface components {
             text: string;
         };
         /** @enum {unknown} */
-        ProtonSurface: "new_project" | "new_client" | "invite_person" | "edit_project" | "edit_client" | "project_report" | "project_payment_terms" | "add_project_expense" | "site_pricing" | "new_invoice" | "record_payment" | "new_meeting" | "add_company_expense" | "message_person" | "message_team" | "log_work" | "report_bug" | "settings_section" | "company_overview_tab" | "new_website_project" | "edit_website_project" | "file_comments" | "portal_discussion" | "portal_preview" | "invite_website_staff" | "view_project_file" | "view_boq" | "to_pocket" | "ask_pocket" | "project_departments" | "holidays" | "project_progress" | "payment_history" | "project_client" | "blocked_change" | "project_about" | "view_invoice" | "send_invoice" | "auto_invoice" | "view_receipt" | "message_group" | "announcements" | "new_social_post" | "project_budget" | "budget_history" | "new_design_vo" | "send_design_vo" | "supervision_taken" | "my_access" | "edit_my_profile" | "new_chat_group" | "all_chat_groups" | "manage_chat_group" | "rename_project_file" | "request_time_off" | "department_shares" | "departments_history" | "plan_hours" | "department_cost" | "project_contributor" | "boa_entry" | "new_site_expense" | "labour_week" | "site_staff" | "new_boq_draft" | "new_client_boq" | "new_site_vo" | "send_boq" | "edit_invoice" | "add_support_staff" | "record_staff_time_off" | "give_salary_advance" | "add_company_one_off_expense" | "new_website_service" | "new_website_location" | "new_website_social_link" | "new_social_campaign" | "edit_social_campaign" | "plan_social_posts" | "boost_social_post" | "social_ad_caps" | "social_tagged_links" | "social_consent_letter" | "bring_website_pictures" | "add_project_pictures" | "make_social_media" | "invite_social_staff" | "new_talent_job" | "edit_talent_job" | "talent_cv" | "add_talent_applicant" | "invite_talent_staff" | "start_lead_search" | "lead_deeper_look" | "edit_lead_profile" | "new_lead_search_objective" | null;
+        ProtonSurface: "new_project" | "new_client" | "invite_person" | "edit_project" | "edit_client" | "project_report" | "project_payment_terms" | "add_project_expense" | "site_pricing" | "new_invoice" | "record_payment" | "new_meeting" | "add_company_expense" | "message_person" | "message_team" | "log_work" | "report_bug" | "settings_section" | "company_overview_tab" | "new_website_project" | "edit_website_project" | "file_comments" | "portal_discussion" | "portal_preview" | "invite_website_staff" | "view_project_file" | "view_boq" | "to_pocket" | "ask_pocket" | "project_departments" | "holidays" | "project_progress" | "payment_history" | "project_client" | "blocked_change" | "project_about" | "view_invoice" | "send_invoice" | "auto_invoice" | "view_receipt" | "message_group" | "announcements" | "new_social_post" | "project_budget" | "budget_history" | "new_design_vo" | "send_design_vo" | "supervision_taken" | "my_access" | "edit_my_profile" | "new_chat_group" | "all_chat_groups" | "manage_chat_group" | "rename_project_file" | "request_time_off" | "department_shares" | "departments_history" | "plan_hours" | "department_cost" | "project_contributor" | "boa_entry" | "new_site_expense" | "labour_week" | "site_staff" | "new_boq_draft" | "new_client_boq" | "new_site_vo" | "send_boq" | "edit_invoice" | "add_support_staff" | "record_staff_time_off" | "give_salary_advance" | "add_company_one_off_expense" | "new_website_service" | "new_website_location" | "new_website_social_link" | "new_social_campaign" | "edit_social_campaign" | "plan_social_posts" | "boost_social_post" | "social_ad_caps" | "social_tagged_links" | "social_consent_letter" | "bring_website_pictures" | "add_project_pictures" | "make_social_media" | "invite_social_staff" | "new_talent_job" | "edit_talent_job" | "talent_cv" | "add_talent_applicant" | "invite_talent_staff" | "start_lead_search" | "lead_deeper_look" | "edit_lead_profile" | "new_lead_search_objective";
         ProtonTableBlock: {
             columns: components["schemas"]["ProtonColumn"][];
             rows: components["schemas"]["ProtonDataRow"][];
@@ -28974,7 +32204,7 @@ export interface components {
             totalRows: number;
         };
         /** @enum {unknown} */
-        ProtonTheme: "light" | "dark" | null;
+        ProtonTheme: "light" | "dark";
         ProtonToolUsageResponse: {
             /** Format: int32 */
             averageMs: number;
@@ -29032,6 +32262,11 @@ export interface components {
         };
         /** @enum {unknown} */
         ProtonUiCommandType: "open_project" | "open_client" | "open_person" | "open_page" | "open_surface" | "fill_form" | "set_preference" | "refresh" | "open_record" | "show_spot";
+        ProtonUndoResponse: {
+            card: components["schemas"]["ProtonPendingAction"];
+            /** Format: uuid */
+            conversationId: string;
+        };
         /** @enum {unknown} */
         ProtonUnit: "hours" | "usd" | "count" | "percent" | "days";
         ProtonUsageResponse: {
@@ -29156,6 +32391,12 @@ export interface components {
             id: number;
             title: string;
         };
+        PublicWebsitePage: {
+            body: string;
+            head: string;
+            /** Format: int32 */
+            status: number;
+        };
         PublicWebsiteProject: {
             client: string;
             conceptDescription: null | string;
@@ -29197,15 +32438,21 @@ export interface components {
         ReactivateEmployeeRequest: {
             payGap?: null | boolean;
         };
+        ReceiptPersonResponse: {
+            /** Format: date-time */
+            at: null | string;
+            /** Format: int64 */
+            id: number;
+            name: string;
+            /** Format: int64 */
+            photoFileId: null | number;
+        };
+        /** @enum {unknown} */
+        ReceiptStatus: "sent" | "delivered" | "read";
         RecordBoqDeliveryRequest: {
             channel?: components["schemas"]["DeliveryChannel"];
             note?: null | string;
             recipient?: null | string;
-        };
-        RecordBoqProgressRequest: {
-            lines?: components["schemas"]["BoqProgressLineRequest"][];
-            /** Format: date */
-            recordedOn?: null | string;
         };
         RecordDeliveryRequest: {
             channel?: components["schemas"]["DeliveryChannel"];
@@ -29239,6 +32486,16 @@ export interface components {
             /** Format: int64 */
             userId?: number;
         };
+        RecordStaffTimeOffRequest: {
+            /** Format: date */
+            firstDay?: string;
+            isPaid?: boolean;
+            /** Format: date */
+            lastDay?: string;
+            note?: null | string;
+            /** Format: int64 */
+            userId?: number;
+        };
         RefreshRequest: {
             installedApp?: boolean;
         };
@@ -29252,11 +32509,31 @@ export interface components {
             endpoint?: string;
             p256dh?: string;
         };
+        RenameChatGroupRequest: {
+            name?: string;
+        };
+        RenameExpenseCategoryRequest: {
+            name: string;
+        };
         RenameProtonConversationRequest: {
             title?: string;
         };
         RenameTeamRequest: {
             name?: string;
+        };
+        ReopenedMonthResponse: {
+            month: string;
+            note: string;
+            /** Format: date */
+            openUntil: string;
+            /** Format: date-time */
+            reopenedAt: string;
+            reopenedBy: components["schemas"]["PersonRefResponse"];
+        };
+        ReopenMonthRequest: {
+            note: null | string;
+            /** Format: date */
+            openUntil: string;
         };
         ReportBugFill: {
             description: null | string;
@@ -29410,7 +32687,7 @@ export interface components {
             note?: null | string;
         };
         /** @enum {unknown} */
-        RightToWork: "yes" | "needs_visa" | null;
+        RightToWork: "yes" | "needs_visa";
         RiskCountResponse: {
             kind: components["schemas"]["ProjectRiskKind"];
             /** Format: int32 */
@@ -29472,10 +32749,10 @@ export interface components {
             askedAmount: null | number;
             behind: boolean;
             canCancel: boolean;
-            canChange: boolean;
-            canDecide: boolean;
             /** Format: date-time */
             cancelledAt: null | string;
+            canChange: boolean;
+            canDecide: boolean;
             /** Format: date-time */
             createdAt: string;
             currency: string;
@@ -29622,8 +32899,7 @@ export interface components {
             overtimeRate: number;
             /** Format: int32 */
             overtimeThresholdMinutes: null | number;
-            /** @description The pay changed during the month: its days are paid at more than one salary (the detail's parts). */
-            payChanged?: boolean;
+            payChanged: boolean;
             /** Format: int64 */
             photoFileId: null | number;
             position: null | string;
@@ -29721,15 +32997,6 @@ export interface components {
             /** Format: double */
             total: number;
         };
-        SaveBoaEntryRequest: {
-            clientComments?: null | string;
-            /** Format: date */
-            date?: string;
-            minutes?: null | string;
-            outsideScope?: boolean;
-            receipts?: null | string;
-            submissions?: null | string;
-        };
         SaveBillingSettingsRequest: {
             bankAccount?: null | string;
             bankName?: null | string;
@@ -29747,6 +33014,15 @@ export interface components {
             remindersEnabled?: boolean;
             swift?: null | string;
             termsText?: null | string;
+        };
+        SaveBoaEntryRequest: {
+            clientComments?: null | string;
+            /** Format: date */
+            date?: string;
+            minutes?: null | string;
+            outsideScope?: boolean;
+            receipts?: null | string;
+            submissions?: null | string;
         };
         SaveBoardLayoutRequest: {
             order?: string[];
@@ -29775,6 +33051,12 @@ export interface components {
             /** Format: date-time */
             updatedAt?: null | string;
         };
+        SaveCompanyFactRequest: {
+            audience?: components["schemas"]["ProtonFactAudience"];
+            domain?: null | string;
+            replaces?: string[];
+            text?: string;
+        };
         SaveDomainSettingsRequest: {
             allowFutureEntries?: boolean;
             allowOverlap?: boolean;
@@ -29799,6 +33081,11 @@ export interface components {
             startsAt?: string;
             topic?: null | string;
         };
+        SaveHolidayRequest: {
+            days?: string[];
+            name?: string;
+            starts?: null | components["schemas"]["HolidayStartRequest"][];
+        };
         SaveInvoiceRequest: {
             billToContact?: null | string;
             billToName?: null | string;
@@ -29806,6 +33093,9 @@ export interface components {
             notes?: null | string;
             /** Format: int32 */
             termsDays?: null | number;
+        };
+        SaveMeetingNotesRequest: {
+            notes?: null | string;
         };
         SaveMeetingRequest: {
             attendeeIds?: null | number[];
@@ -29833,12 +33123,6 @@ export interface components {
             /** Format: date */
             spentOn?: string;
         };
-        SaveCompanyFactRequest: {
-            audience?: components["schemas"]["ProtonFactAudience"];
-            domain?: null | string;
-            replaces?: string[];
-            text?: string;
-        };
         SaveProtonMemoryRequest: {
             /** Format: uuid */
             conversationId?: string;
@@ -29849,9 +33133,6 @@ export interface components {
             /** Format: date */
             deadline?: null | string;
             text?: string;
-        };
-        SaveMeetingNotesRequest: {
-            notes?: null | string;
         };
         SaveSiteLogRequest: {
             body?: string;
@@ -29973,13 +33254,15 @@ export interface components {
             body?: string;
             mentionIds?: number[];
         };
-        SetDepartmentPlanRequest: {
-            departments?: components["schemas"]["DepartmentPlanRequest"][];
-        };
         SendSocialPermissionLetterRequest: {
             letter?: components["schemas"]["SocialPermissionLetterRequest"];
             message?: null | string;
             to?: string;
+        };
+        SetCashOpeningRequest: {
+            /** Format: double */
+            amount: number;
+            reason: string;
         };
         SetDepartmentSharesRequest: {
             reason?: null | string;
@@ -30003,22 +33286,19 @@ export interface components {
             /** Format: int64 */
             accountLabelId?: null | number;
         };
-        SetProjectBudgetLineRequest: {
-            /** Format: double */
-            amount: number;
-            category?: null | string;
-            /** Format: int64 */
-            teamId?: null | number;
-        };
         SetProjectBudgetRequest: {
             /** Format: date */
             effectiveFrom?: null | string;
-            lines: components["schemas"]["SetProjectBudgetLineRequest"][];
-            reason: string;
+            lines?: components["schemas"]["ProjectBudgetLineRequest"][];
+            reason?: string;
         };
         SetProjectDepartmentsRequest: {
             departmentIds?: number[];
             voMoney?: components["schemas"]["VoMoneyMoveRequest"][];
+        };
+        SetProjectProgressRequest: {
+            /** Format: int32 */
+            progressPct?: null | number;
         };
         SetScheduleRequest: {
             days?: components["schemas"]["ScheduleDayRequest"][];
@@ -30032,6 +33312,10 @@ export interface components {
         SetSocialPostCampaignRequest: {
             /** Format: int64 */
             campaignId?: null | number;
+        };
+        SettleSalaryAdvanceRequest: {
+            kind?: components["schemas"]["SalaryAdvanceSettlement"];
+            note?: null | string;
         };
         SetWorkEntryScopeRequest: {
             outsideScope?: boolean;
@@ -30051,76 +33335,12 @@ export interface components {
             startMinute?: number;
             workDays?: number[];
         };
-        SettleSalaryAdvanceRequest: {
-            kind?: components["schemas"]["SalaryAdvanceSettlement"];
-            note?: null | string;
-        };
-        /** @enum {unknown} */
-        /** One of Execution's expense categories' codes (GET /api/expense-categories?domain=execution). */
-        SiteExpenseCategory: string;
-        CompanyCashAdjustmentResponse: {
-            /** Format: int64 */
-            id: number;
-            /** Format: date */
-            day: string;
-            /** Format: double */
-            amount: number;
-            reason: string;
-            by: string;
-        };
-        CompanyCashYearResponse: {
-            /** Format: int32 */
-            year: number;
-            /** Format: int32 */
-            firstYear: number;
-            /** Format: double */
-            opening?: null | number;
-            openingSet: boolean;
-            reason?: null | string;
-            setBy?: null | string;
-            /** Format: date-time */
-            setAt?: null | string;
-            /** Format: double */
-            lastClosing?: null | number;
-            adjustments: components["schemas"]["CompanyCashAdjustmentResponse"][];
-        };
-        ExpenseCategoryResponse: {
-            code: string;
-            domain: string;
-            /** Format: int64 */
-            id: number;
-            name: string;
-            removable?: null | boolean;
-            /** Format: int32 */
-            sortOrder: number;
-        };
-        AddExpenseCategoryRequest: {
-            domain: string;
-            name: string;
-        };
-        RenameExpenseCategoryRequest: {
-            name: string;
-        };
-        /** @enum {unknown} */
-        OrbStyle: "colour" | "greyscale";
-        OrderExpenseCategoriesRequest: {
-            domain: string;
-            ids: number[];
-        };
-        OtherApplicationResponse: {
-            /** Format: int64 */
-            id: number;
-            /** Format: int64 */
-            jobId: null | number;
-            jobTitle: null | string;
-            status: components["schemas"]["JobApplicationStatus"];
-        };
         SiteExpenseEntryRequest: {
             /** Format: int64 */
             accountLabelId?: null | number;
             /** Format: double */
             amount?: null | number;
-            category?: null | components["schemas"]["SiteExpenseCategory"];
+            category?: null | string;
             currency?: null | string;
             name?: string;
             note?: null | string;
@@ -30156,7 +33376,7 @@ export interface components {
             /** Format: date */
             addedOn: string;
             canEdit: boolean;
-            category: components["schemas"]["SiteExpenseCategory"];
+            category: string;
             /** Format: double */
             cost: number;
             currency: string;
@@ -30489,6 +33709,24 @@ export interface components {
             /** Format: double */
             totalBudget: null | number;
         };
+        SocialAdsRefreshResponse: {
+            /** Format: date-time */
+            lastReadAt: null | string;
+            /** Format: int32 */
+            read: number;
+        };
+        SocialAdsResponse: {
+            campaigns: components["schemas"]["SocialAdRowResponse"][];
+            caps: components["schemas"]["SocialAdCapsResponse"];
+            connected: boolean;
+            /** Format: date */
+            from: string;
+            /** Format: date-time */
+            lastReadAt: null | string;
+            /** Format: date */
+            to: string;
+            totals: components["schemas"]["SocialAdTotalsResponse"];
+        };
         /** @enum {unknown} */
         SocialAdStatus: "setting_up" | "in_review" | "active" | "paused" | "finished" | "stopped" | "rejected" | "failed";
         /** @enum {unknown} */
@@ -30517,24 +33755,6 @@ export interface components {
             reach: number;
             /** Format: double */
             spend: number;
-        };
-        SocialAdsRefreshResponse: {
-            /** Format: date-time */
-            lastReadAt: null | string;
-            /** Format: int32 */
-            read: number;
-        };
-        SocialAdsResponse: {
-            campaigns: components["schemas"]["SocialAdRowResponse"][];
-            caps: components["schemas"]["SocialAdCapsResponse"];
-            connected: boolean;
-            /** Format: date */
-            from: string;
-            /** Format: date-time */
-            lastReadAt: null | string;
-            /** Format: date */
-            to: string;
-            totals: components["schemas"]["SocialAdTotalsResponse"];
         };
         SocialAgeBandResponse: {
             band: string;
@@ -30665,6 +33885,38 @@ export interface components {
             /** Format: date */
             to: string;
         };
+        SocialBoostedPostResponse: {
+            /** Format: date */
+            boostStart: null | string;
+            /** Format: int64 */
+            campaignId: number;
+            campaignName: string;
+            /** Format: double */
+            costPerResult: null | number;
+            goal: components["schemas"]["SocialAdGoal"];
+            /** Format: int64 */
+            interactionsBefore: null | number;
+            /** Format: int64 */
+            interactionsNow: null | number;
+            /** Format: int64 */
+            paidImpressions: null | number;
+            placement: components["schemas"]["SocialPlacement"];
+            platform: components["schemas"]["SocialPlatform"];
+            /** Format: int64 */
+            postId: number;
+            /** Format: int64 */
+            reachBefore: null | number;
+            /** Format: int64 */
+            reachNow: null | number;
+            resultKind: components["schemas"]["SocialPaidResult"];
+            /** Format: int64 */
+            results: null | number;
+            /** Format: double */
+            spend: number;
+            status: components["schemas"]["SocialAdStatus"];
+            /** Format: int64 */
+            targetId: number;
+        };
         SocialBoostSuggestionResponse: {
             caption: string;
             countries: string[];
@@ -30707,38 +33959,6 @@ export interface components {
             projectsWithoutType: number;
             /** Format: date */
             since: string;
-        };
-        SocialBoostedPostResponse: {
-            /** Format: date */
-            boostStart: null | string;
-            /** Format: int64 */
-            campaignId: number;
-            campaignName: string;
-            /** Format: double */
-            costPerResult: null | number;
-            goal: components["schemas"]["SocialAdGoal"];
-            /** Format: int64 */
-            interactionsBefore: null | number;
-            /** Format: int64 */
-            interactionsNow: null | number;
-            /** Format: int64 */
-            paidImpressions: null | number;
-            placement: components["schemas"]["SocialPlacement"];
-            platform: components["schemas"]["SocialPlatform"];
-            /** Format: int64 */
-            postId: number;
-            /** Format: int64 */
-            reachBefore: null | number;
-            /** Format: int64 */
-            reachNow: null | number;
-            resultKind: components["schemas"]["SocialPaidResult"];
-            /** Format: int64 */
-            results: null | number;
-            /** Format: double */
-            spend: number;
-            status: components["schemas"]["SocialAdStatus"];
-            /** Format: int64 */
-            targetId: number;
         };
         SocialCalendarHolidayResponse: {
             /** Format: date */
@@ -30818,7 +34038,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             /** Format: int64 */
-            pictureFileId?: null | number;
+            pictureFileId: null | number;
             title: string;
         };
         SocialCampaignRequest: {
@@ -31081,8 +34301,6 @@ export interface components {
             what: string;
             why: string;
         };
-        /** @enum {unknown} */
-        SocialFindingTone: "good" | "try" | "look";
         SocialFindingsResponse: {
             configured: boolean;
             findings: components["schemas"]["SocialFindingResponse"][];
@@ -31094,6 +34312,14 @@ export interface components {
             /** Format: date */
             to: string;
         };
+        /** @enum {unknown} */
+        SocialFindingTone: "good" | "try" | "look";
+        SocialFollowersPointResponse: {
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            followers: number;
+        };
         SocialFollowSplitResponse: {
             /** Format: int64 */
             followers: null | number;
@@ -31101,12 +34327,6 @@ export interface components {
             nonFollowers: null | number;
             /** Format: double */
             nonFollowerShare: null | number;
-        };
-        SocialFollowersPointResponse: {
-            /** Format: date */
-            day: string;
-            /** Format: int64 */
-            followers: number;
         };
         SocialFormatPerformanceResponse: {
             confidence: components["schemas"]["SocialConfidence"];
@@ -31174,6 +34394,8 @@ export interface components {
             source: components["schemas"]["SocialGenerationPictureResponse"];
             status: components["schemas"]["SocialGenerationStatus"];
         };
+        /** @enum {unknown} */
+        SocialGenerationSource: "by_hand" | "proton" | "plan_run";
         SocialGenerationsResponse: {
             available: boolean;
             canMake: boolean;
@@ -31182,8 +34404,6 @@ export interface components {
             kinds: components["schemas"]["SocialGenerationKindResponse"][];
             month: null | components["schemas"]["SocialGenerationMonthResponse"];
         };
-        /** @enum {unknown} */
-        SocialGenerationSource: "by_hand" | "proton" | "plan_run";
         /** @enum {unknown} */
         SocialGenerationStatus: "queued" | "running" | "done" | "failed" | "refused";
         SocialGridPostResponse: {
@@ -31278,8 +34498,6 @@ export interface components {
             sentAt: string;
             status: components["schemas"]["SocialLeadStatus"];
         };
-        /** @enum {unknown} */
-        SocialLeadStatus: "new" | "contacted" | "became_client" | "not_interested";
         SocialLeadsResponse: {
             items: components["schemas"]["SocialLeadRowResponse"][];
             /** Format: int32 */
@@ -31291,6 +34509,8 @@ export interface components {
             /** Format: int32 */
             totalCount: number;
         };
+        /** @enum {unknown} */
+        SocialLeadStatus: "new" | "contacted" | "became_client" | "not_interested";
         SocialLogoResponse: {
             /** Format: int64 */
             assetId: number;
@@ -31319,16 +34539,6 @@ export interface components {
             /** Format: double */
             usualAreaTo: null | number;
         };
-        SocialNoticeScheduleItem: {
-            /** Format: int64 */
-            postId: number;
-            /** Format: date-time */
-            scheduledAt: string;
-        };
-        SocialNoticeScheduleResponse: {
-            notScheduled: components["schemas"]["SocialNotScheduledResponse"][];
-            scheduled: number[];
-        };
         SocialMetricCheckResponse: {
             level: components["schemas"]["SocialMetricLevel"];
             metric: string;
@@ -31346,6 +34556,16 @@ export interface components {
         SocialMetricLevel: "instagram_account" | "instagram_post" | "instagram_reel" | "instagram_story" | "facebook_page" | "facebook_post" | "facebook_reel" | "facebook_story";
         /** @enum {unknown} */
         SocialMetricStatus: "answers" | "empty" | "refused" | "not_asked";
+        SocialNoticeScheduleItem: {
+            /** Format: int64 */
+            postId: number;
+            /** Format: date-time */
+            scheduledAt: string;
+        };
+        SocialNoticeScheduleResponse: {
+            notScheduled: components["schemas"]["SocialNotScheduledResponse"][];
+            scheduled: number[];
+        };
         SocialNotScheduledResponse: {
             /** Format: int64 */
             postId: number;
@@ -31546,6 +34766,57 @@ export interface components {
         };
         /** @enum {unknown} */
         SocialPlacement: "feed" | "story" | "reel";
+        /** @enum {unknown} */
+        SocialPlanCampaignStatus: "queued" | "running" | "done" | "failed" | "skipped";
+        SocialPlanEstimateResponse: {
+            /** Format: int32 */
+            basedOnRuns: number;
+            /** Format: int32 */
+            campaigns: number;
+            /** Format: double */
+            mediaLeftUsd: null | number;
+            /** Format: int32 */
+            questions: number;
+            /** Format: int32 */
+            questionsLeft: number;
+            /** Format: double */
+            usd: null | number;
+        };
+        SocialPlanRunCampaignResponse: {
+            /** Format: int64 */
+            campaignId: number;
+            error: null | string;
+            name: string;
+            /** Format: int32 */
+            postsScheduled: number;
+            status: components["schemas"]["SocialPlanCampaignStatus"];
+            summary: null | string;
+        };
+        SocialPlanRunResponse: {
+            campaigns: components["schemas"]["SocialPlanRunCampaignResponse"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: null | string;
+            /** Format: date */
+            from: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: double */
+            mediaLimitUsd: number;
+            /** Format: double */
+            mediaSpentUsd: number;
+            /** Format: int32 */
+            postsScheduled: number;
+            /** Format: date-time */
+            startedAt: null | string;
+            startedBy: components["schemas"]["PersonRefResponse"];
+            status: components["schemas"]["SocialPlanRunStatus"];
+            /** Format: date */
+            to: string;
+            /** Format: double */
+            usd: null | number;
+        };
         /** @enum {unknown} */
         SocialPlanRunStatus: "queued" | "running" | "done" | "failed" | "stopped";
         /** @enum {unknown} */
@@ -31807,18 +35078,6 @@ export interface components {
             caption?: null | string;
             placement?: components["schemas"]["SocialPlacement"];
         };
-        SocialPromptResponse: {
-            /** Format: date-time */
-            createdAt: string;
-            createdBy: components["schemas"]["PersonRefResponse"];
-            /** Format: int64 */
-            id: number;
-            kind: components["schemas"]["SocialGenerationKind"];
-            name: string;
-            text: string;
-            /** Format: date-time */
-            updatedAt: null | string;
-        };
         SocialPostTargetResponse: {
             /** Format: int64 */
             accountId: number;
@@ -31845,6 +35104,18 @@ export interface components {
             seconds: number;
             state: components["schemas"]["SocialVideoState"];
             url: null | string;
+        };
+        SocialPromptResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: components["schemas"]["PersonRefResponse"];
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["SocialGenerationKind"];
+            name: string;
+            text: string;
+            /** Format: date-time */
+            updatedAt: null | string;
         };
         SocialPublishingResponse: {
             accounts: components["schemas"]["SocialAccountPublishingResponse"][];
@@ -32051,6 +35322,15 @@ export interface components {
             conversationId?: null | string;
             sdp?: string;
         };
+        StartSocialPlanRunRequest: {
+            campaignIds?: number[];
+            /** Format: date */
+            from?: string;
+            /** Format: double */
+            mediaLimitUsd?: number;
+            /** Format: date */
+            to?: string;
+        };
         StartSocialUploadRequest: {
             clientToken?: string;
             fileName?: string;
@@ -32067,20 +35347,16 @@ export interface components {
             count: number;
             status: components["schemas"]["ProjectStatus"];
         };
-        SubmitSocialPostRequest: {
-            /** Format: date-time */
-            scheduledAt?: null | string;
-        };
-        SwapProjectColorRequest: {
-            /** Format: int64 */
-            otherProjectId?: number;
-        };
         SubmitLabourWeekRequest: {
             days?: components["schemas"]["LabourDayRequest"][];
             expectedVersion?: null | string;
             /** Format: double */
             lumpSum?: null | number;
             note?: null | string;
+        };
+        SubmitSocialPostRequest: {
+            /** Format: date-time */
+            scheduledAt?: null | string;
         };
         SuggestReplyRequest: {
             /** Format: int64 */
@@ -32097,6 +35373,10 @@ export interface components {
             note: null | string;
             /** Format: date */
             takenOn: string;
+        };
+        SwapProjectColorRequest: {
+            /** Format: int64 */
+            otherProjectId?: number;
         };
         TakeSupervisionRequest: {
             /** Format: double */
@@ -32386,9 +35666,9 @@ export interface components {
         };
         UpdateSocialAdCapsRequest: {
             /** Format: double */
-            perBoost: null | number;
+            perBoost?: null | number;
             /** Format: double */
-            perMonth: null | number;
+            perMonth?: null | number;
         };
         UpdateSocialAssetRequest: {
             credit?: null | string;
@@ -32408,9 +35688,9 @@ export interface components {
         };
         UpdateSocialLeadRequest: {
             /** Format: int64 */
-            clientId: null | number;
-            note: null | string;
-            status: components["schemas"]["SocialLeadStatus"];
+            clientId?: null | number;
+            note?: null | string;
+            status?: components["schemas"]["SocialLeadStatus"];
         };
         UpdateSocialPromptRequest: {
             name?: string;
@@ -32492,7 +35772,13 @@ export interface components {
         VoidRequest: {
             reason?: string;
         };
+        VoMoneyMoveRequest: {
+            amounts: components["schemas"]["DesignVoAllocationRequest"][];
+            /** Format: int64 */
+            designVoId: number;
+        };
         WaitingHoursResponse: {
+            /** @default false */
             dayOff: boolean;
             description: string;
             /** Format: date-time */
@@ -32586,6 +35872,17 @@ export interface components {
             /** Format: date */
             to: string;
         };
+        WebsiteAnalyticsProjectRegionRow: {
+            path: string;
+            title: string;
+            /** Format: int64 */
+            total: number;
+            views: number[];
+        };
+        WebsiteAnalyticsProjectRegions: {
+            regions: string[];
+            rows: components["schemas"]["WebsiteAnalyticsProjectRegionRow"][];
+        };
         WebsiteAnalyticsRealtimeResponse: {
             countries: components["schemas"]["WebsiteRealtimeCountry"][];
             pages: components["schemas"]["WebsiteRealtimePage"][];
@@ -32605,6 +35902,7 @@ export interface components {
             pages: components["schemas"]["WebsiteAnalyticsPage"][];
             period: components["schemas"]["WebsiteAnalyticsPeriod"];
             previousTotals: null | components["schemas"]["WebsiteAnalyticsTotals"];
+            projectRegions: null | components["schemas"]["WebsiteAnalyticsProjectRegions"];
             /** Format: date-time */
             retrievedAt: string;
             sources: components["schemas"]["WebsiteAnalyticsSource"][];
@@ -32670,10 +35968,13 @@ export interface components {
             population: number;
         };
         WebsiteContactMessageRequest: {
+            campaign?: null | string;
             email?: string;
+            medium?: null | string;
             message?: string;
             name?: string;
             phone?: null | string;
+            source?: null | string;
             website?: null | string;
         };
         WebsiteContentResponse: {
@@ -32747,11 +36048,6 @@ export interface components {
             /** Format: double */
             longitude?: null | number;
             phone?: string;
-        };
-        VoMoneyMoveRequest: {
-            amounts: components["schemas"]["DesignVoAllocationRequest"][];
-            /** Format: int64 */
-            designVoId: number;
         };
         WebsiteLocationResponse: {
             address: string;
@@ -32868,7 +36164,7 @@ export interface components {
             projects: components["schemas"]["WebsiteProjectResponse"][];
         };
         /** @enum {unknown} */
-        WebsiteProjectStatus: "in_progress" | "completed" | null;
+        WebsiteProjectStatus: "in_progress" | "completed";
         WebsiteRealtimeCountry: {
             code: string;
             name: string;
@@ -32898,7 +36194,7 @@ export interface components {
         };
         WebsiteSocialLinkFill: {
             label: null | string;
-            /** @description Only an https address the user typed. */
+            /** @description Only an https address the user gave. */
             url: null | string;
         };
         WebsiteSocialLinkRequest: {
@@ -33110,14 +36406,14 @@ export interface components {
             /** Format: date */
             today: string;
         };
+        /** @enum {unknown} */
+        WorkloadSignKind: "overtime" | "many_sites" | "sites" | "overdue" | "due_soon" | "spread" | "under_hours" | "few_commitments" | "away" | "limited_history";
         WorkloadSignResponse: {
             fact: string;
             hard: boolean;
             kind: components["schemas"]["WorkloadSignKind"];
             rule: string;
         };
-        /** @enum {unknown} */
-        WorkloadSignKind: "overtime" | "many_sites" | "sites" | "overdue" | "due_soon" | "spread" | "under_hours" | "few_commitments" | "away" | "limited_history";
         WorkReportResponse: {
             /** Format: int32 */
             averageEntryMinutes: number;

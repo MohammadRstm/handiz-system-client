@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import type { Paged, Schemas } from "@/api/types";
+import type { ProjectDepartments } from "@/domains/design/projects/departments/departmentsApi";
 import contributorJson from "./project/contributor.json";
 import costTimelineJson from "./project/costTimeline.json";
 import employeeJson from "./project/employee.json";
@@ -51,7 +52,7 @@ export const projectWork = {
             { id: 13, name: "Interiors", share: 0.4, plannedMinutes: 960, loggedMinutes: 480, progress: 0.5, money: { budget: 4000, cost: 1000, left: 3000, minutes: 480, unconverted: [], people: [] } },
         ],
         other: null,
-    } as Schemas["ProjectDepartmentsResponse"],
+    } as ProjectDepartments,
     teams: teamsJson as unknown as Schemas["TeamResponse"][],
     /** Its variation orders, newest first: one waiting for the client, one already in the price. */
     designVos: [
