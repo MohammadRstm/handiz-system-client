@@ -28498,6 +28498,7 @@ export interface components {
             more: number;
         };
         ProtonBudgetResponse: {
+            analysisModel: null | string;
             /** Format: double */
             budgetUsd: number;
             byDay: components["schemas"]["ProtonDayUsageResponse"][];
