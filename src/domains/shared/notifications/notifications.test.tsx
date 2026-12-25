@@ -453,6 +453,11 @@ group("Proton's follow-ups", () => {
             .toMatchObject({ text: "Couldn't be done as scheduled: Put Alpha Tower on hold", sub: "Your access changed since you confirmed it.", icon: "alert" });
         expect(describe(note("proton_scheduled_change", { title: "Put Alpha Tower on hold", status: "missed", message: "Its time had passed." }), admin).text)
             .toBe("Not done, its time had long passed: Put Alpha Tower on hold");
+        // never called undone when it may have been done
+        expect(describe(note("proton_scheduled_change", { title: "Put Alpha Tower on hold", status: "uncertain", message: "It may have been saved." }), admin))
+            .toMatchObject({ text: "Please check, this may not have been done as scheduled: Put Alpha Tower on hold", sub: "It may have been saved.", icon: "alert" });
+        expect(describe(note("proton_scheduled_change", { title: "Put Alpha Tower on hold", status: "partly", message: "One of two." }), admin).text)
+            .toBe("Only partly done as scheduled: Put Alpha Tower on hold");
     });
 });
 

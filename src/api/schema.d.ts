@@ -28448,6 +28448,8 @@ export interface components {
         /** @enum {unknown} */
         ProtonActionRisk: "low" | "medium";
         /** @enum {unknown} */
+        ProtonActionOutcome: "waiting" | "scheduled" | "running" | "done" | "partly_done" | "not_done" | "uncertain" | "closed";
+        /** @enum {unknown} */
         ProtonActionStatus: "pending" | "scheduled" | "executing" | "succeeded" | "failed" | "cancelled" | "superseded" | "expired";
         ProtonActionSummaryResponse: {
             /** Format: date-time */
@@ -28457,6 +28459,7 @@ export interface components {
             errorMessage: null | string;
             /** Format: uuid */
             id: string;
+            outcome: components["schemas"]["ProtonActionOutcome"];
             /** Format: int64 */
             resultId: null | number;
             resultType: null | string;
@@ -28688,6 +28691,7 @@ export interface components {
             atOnce: boolean;
             message: string;
             opens?: null | components["schemas"]["ProtonUiCommand"];
+            outcome: components["schemas"]["ProtonActionOutcome"];
             status: components["schemas"]["ProtonActionStatus"];
         };
         ProtonDomainUsageResponse: {
@@ -28943,6 +28947,7 @@ export interface components {
         ProtonStoredCardResponse: {
             card: components["schemas"]["ProtonPendingAction"];
             message: null | string;
+            outcome: components["schemas"]["ProtonActionOutcome"];
             status: components["schemas"]["ProtonActionStatus"];
         };
         ProtonStoredMessageResponse: {

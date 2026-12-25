@@ -551,8 +551,12 @@ export function describe(note: Notification, reader: Reader): NotificationView {
         }
         case "proton_scheduled_change": {
             const status = s(p.status);
+            const heads: Record<string, string> = {
+                done: "Done as scheduled", partly: "Only partly done as scheduled", uncertain: "Please check, this may not have been done as scheduled",
+                missed: "Not done, its time had long passed",
+            };
             return {
-                text: status === "done" ? `Done as scheduled: ${s(p.title)}` : status === "missed" ? `Not done, its time had long passed: ${s(p.title)}` : `Couldn't be done as scheduled: ${s(p.title)}`,
+                text: `${heads[status] ?? "Couldn't be done as scheduled"}: ${s(p.title)}`,
                 sub: status === "done" ? undefined : s(p.message) || undefined,
                 icon: status === "done" ? "checkCircle" : "alert",
                 route: reader.domain ? `/${reader.domain}/assistant` : undefined,

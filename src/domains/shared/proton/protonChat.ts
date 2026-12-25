@@ -1,17 +1,25 @@
 import { onSessionReset } from "@/app/session/sessionReset";
-import type { ProtonChoice, ProtonCommitmentChange, ProtonDecided, ProtonMemoryChange, ProtonPendingAction, ProtonQuickReplyOption, ProtonRef, ProtonSavedChat, ProtonSource } from "./protonApi";
+import type { ApiError } from "@/api/errors";
+import type { ProtonActionSummary, ProtonChoice, ProtonCommitmentChange, ProtonDecided, ProtonMemoryChange, ProtonPendingAction, ProtonQuickReplyOption, ProtonRef, ProtonSavedChat, ProtonSource } from "./protonApi";
 import type { ProtonUiCommand } from "./uiCommands";
 import { parseBlocks, type ProtonBlock } from "./protonFigures";
 
 /** Where a proposed change stands in the chat. Only "open" can still be confirmed. */
 export type ActionState =
-    | { kind: "open" }
+    /** `message`: why it is still open after the person answered it. */
+    | { kind: "open"; message?: string }
     /** `opens`: where the change's result shows, which the app opened as it was done and the card can open again. */
     | { kind: "done"; message: string; opens?: ProtonUiCommand }
     /** Confirmed for a later time: nothing is changed until then. */
     | { kind: "scheduled"; message: string }
     | { kind: "cancelled" }
     | { kind: "failed"; message: string }
+    /** One part of it was made and the rest was refused. */
+    | { kind: "partly"; message: string }
+    /** It may or may not have gone through: only the person can check. */
+    | { kind: "uncertain"; message: string }
+    /** Confirmed, and still being carried out: the card asks the API until it ends. */
+    | { kind: "running" }
     /** Brought back after a reload: the card asks the API what became of it, and stays closed until it knows. */
     | { kind: "closed" }
     | { kind: "replaced" }
@@ -58,19 +66,18 @@ export type ProtonChat = {
 
 export const emptyChat: ProtonChat = { conversationId: null, turns: [], actions: {}, locked: null };
 
-const CARD_STATES: Record<string, ActionState> = {
-    succeeded: { kind: "done", message: "Done." },
-    cancelled: { kind: "cancelled" },
-    superseded: { kind: "replaced" },
-    expired: { kind: "expired" },
-};
+const MAY_HAVE_GONE = "This may or may not have gone through. Check before you ask again.";
 
-/** What the API says became of a card the person answered in words, or of a change done at once. */
-export function decidedState({ status, message, opens }: ProtonDecided): ActionState {
+/** What the API's record says became of a proposal: the same words wherever it is read. */
+export function cardState({ status, outcome, message, opens }: Pick<ProtonDecided, "status" | "outcome" | "opens"> & { message: string | null }): ActionState {
+    if (outcome === "partly_done") return { kind: "partly", message: message ?? "Only a part of it was done." };
+    if (outcome === "uncertain") return { kind: "uncertain", message: message ?? MAY_HAVE_GONE };
     switch (status) {
-        case "succeeded": return opens ? { kind: "done", message, opens } : { kind: "done", message };
-        case "scheduled": return { kind: "scheduled", message };
-        case "failed": return { kind: "failed", message };
+        case "pending": return { kind: "open" };
+        case "executing": return { kind: "running" };
+        case "succeeded": return opens ? { kind: "done", message: message ?? "Done.", opens } : { kind: "done", message: message ?? "Done." };
+        case "scheduled": return { kind: "scheduled", message: message ?? "Scheduled. I'll do it then and tell you how it went." };
+        case "failed": return { kind: "failed", message: message ?? "It couldn't be done." };
         case "cancelled": return { kind: "cancelled" };
         case "superseded": return { kind: "replaced" };
         case "expired": return { kind: "expired" };
@@ -78,16 +85,42 @@ export function decidedState({ status, message, opens }: ProtonDecided): ActionS
     }
 }
 
+/** It changed something, or may have: what the app shows is read again. */
+export const mayHaveChanged = (state: ActionState) => state.kind === "done" || state.kind === "partly" || state.kind === "uncertain";
+
+/**
+ * What a card shows when its Confirm or Cancel came back as an error. The error alone never says that nothing
+ * happened: a dropped connection loses the answer, not the change. So `known`, the API's record of it, decides.
+ */
+export function stateAfterError(error: ApiError, known: ProtonActionSummary | undefined): ActionState {
+    const unanswered = error.isNetwork || error.status >= 500;
+    const state = known && cardState({ ...known, message: known.errorMessage });
+    if (state && (mayHaveChanged(state) || ["scheduled", "running", "cancelled"].includes(state.kind))) return state;
+    if (state && unanswered) return state.kind === "open" ? { kind: "open", message: "That didn't get through, so nothing was changed. You can answer again." } : state;
+    if (error.code === "proton_action_uncertain") return { kind: "uncertain", message: error.message };
+    if (unanswered) return { kind: "uncertain", message: `I lost the connection. ${MAY_HAVE_GONE}` };
+    return { kind: "failed", message: error.message };
+}
+
+const ENDS: Partial<Record<ActionState["kind"], string>> = {
+    done: "Done", partly: "Partly done", uncertain: "May or may not have been done", failed: "Not done", scheduled: "Scheduled", running: "Still being carried out",
+};
+
+/** One change and what became of it, in a line. Null for a card nothing was done about. */
+export function endedLine(title: string, state: ActionState): string | null {
+    const end = ENDS[state.kind];
+    if (!end) return null;
+    const detail = state.kind !== "done" && "message" in state ? state.message : null;
+    return detail ? `${end}: ${title}. ${detail}` : `${end}: ${title}.`;
+}
+
 /** A saved chat as the panel shows one: its messages as turns, and what became of each card. */
 export function chatOf(saved: ProtonSavedChat): ProtonChat {
     const actions: Record<string, ActionState> = {};
     const turns = saved.messages.map((m): ProtonTurn => {
         if (m.role === "user") return { from: "you", text: m.text };
-        for (const { card, status, message } of m.cards) {
-            actions[card.id] = status === "pending" ? (saved.canContinue ? { kind: "open" } : { kind: "closed" })
-                : status === "scheduled" ? { kind: "scheduled", message: message ?? "Scheduled. I'll do it then and tell you how it went." }
-                : status === "failed" ? { kind: "failed", message: message ?? "It couldn't be done." }
-                : CARD_STATES[status] ?? { kind: "closed" };
+        for (const { card, status, outcome, message } of m.cards) {
+            actions[card.id] = status === "pending" && !saved.canContinue ? { kind: "closed" } : cardState({ status, outcome, message });
         }
         return {
             from: "proton", text: m.text, refs: m.refs, sources: m.sources, cards: m.cards.map((c) => c.card),

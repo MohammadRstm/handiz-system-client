@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { resetSessionState } from "@/app/session/sessionReset";
 import type { ProtonSavedChat } from "./protonApi";
-import { chatOf, clearChats, decidedState, emptyChat, loadChat, saveChat, type ProtonChat } from "./protonChat";
+import { ApiError } from "@/api/errors";
+import type { ProtonActionSummary } from "./protonApi";
+import { cardState, chatOf, clearChats, emptyChat, endedLine, loadChat, saveChat, stateAfterError, type ProtonChat } from "./protonChat";
 
 const action = {
     id: "a1", tool: "propose_change_project_status", risk: "medium" as const, expiresAt: "2099-01-01T00:00:00Z",
@@ -25,17 +27,54 @@ describe("what became of a card answered in words or done at once", () => {
     const clients = { type: "open_page" as const, label: "Clients", page: "clients" as const, domain: "design" };
 
     it("keeps where its result shows, so the finished card can open it again", () => {
-        const decided = { action, status: "succeeded" as const, message: "Acme is now a client.", atOnce: false };
-        expect(decidedState({ ...decided, opens: clients as never })).toEqual({ kind: "done", message: "Acme is now a client.", opens: clients });
+        const decided = { action, status: "succeeded" as const, outcome: "done" as const, message: "Acme is now a client.", atOnce: false };
+        expect(cardState({ ...decided, opens: clients as never })).toEqual({ kind: "done", message: "Acme is now a client.", opens: clients });
         // nothing to open: the user asked to stay where they were, or an API from before this sends none
-        expect(decidedState({ ...decided, opens: null })).toEqual({ kind: "done", message: "Acme is now a client." });
-        expect(decidedState(decided)).toEqual({ kind: "done", message: "Acme is now a client." });
+        expect(cardState({ ...decided, opens: null })).toEqual({ kind: "done", message: "Acme is now a client." });
+        expect(cardState(decided)).toEqual({ kind: "done", message: "Acme is now a client." });
     });
 
     it("opens nothing for a change scheduled for later or one that failed", () => {
         const decided = { action, message: "Not now.", atOnce: false, opens: clients as never };
-        expect(decidedState({ ...decided, status: "scheduled" })).toEqual({ kind: "scheduled", message: "Not now." });
-        expect(decidedState({ ...decided, status: "failed" })).toEqual({ kind: "failed", message: "Not now." });
+        expect(cardState({ ...decided, status: "scheduled", outcome: "scheduled" })).toEqual({ kind: "scheduled", message: "Not now." });
+        expect(cardState({ ...decided, status: "failed", outcome: "not_done" })).toEqual({ kind: "failed", message: "Not now." });
+    });
+});
+
+describe("what a card says when its answer was an error", () => {
+    const record = (status: ProtonActionSummary["status"], outcome: ProtonActionSummary["outcome"], errorMessage: string | null = null): ProtonActionSummary => ({
+        id: "a1", tool: "propose_change_project_status", title: "Put Alpha on hold", status, outcome, errorMessage,
+        createdAt: "2026-12-25T09:00:00Z", decidedAt: null, resultType: null, resultId: null, who: null,
+    });
+    const dropped = new ApiError(0, {});
+    const refused = new ApiError(422, { code: "profit_floor", message: "This would leave no profit." });
+
+    it("goes by the API's record, never by the error alone", () => {
+        expect(stateAfterError(dropped, record("succeeded", "done"))).toEqual({ kind: "done", message: "Done." });
+        expect(stateAfterError(dropped, record("executing", "running"))).toEqual({ kind: "running" });
+        expect(stateAfterError(dropped, record("failed", "not_done", "It is already on hold."))).toEqual({ kind: "failed", message: "It is already on hold." });
+        expect(stateAfterError(refused, record("failed", "partly_done", "The VO was made. This would leave no profit.")))
+            .toEqual({ kind: "partly", message: "The VO was made. This would leave no profit." });
+        expect(stateAfterError(new ApiError(409, { code: "proton_action_not_pending" }), record("succeeded", "done")).kind).toBe("done");
+        expect(stateAfterError(refused, record("failed", "not_done", "This would leave no profit."))).toEqual({ kind: "failed", message: "This would leave no profit." });
+    });
+
+    it("stays open when the answer never reached the API", () => {
+        expect(stateAfterError(dropped, record("pending", "waiting"))).toMatchObject({ kind: "open", message: expect.stringContaining("nothing was changed") });
+    });
+
+    it("says it doesn't know when neither the answer nor the record can be read", () => {
+        expect(stateAfterError(dropped, undefined)).toMatchObject({ kind: "uncertain", message: expect.stringContaining("may or may not have gone through") });
+        expect(stateAfterError(new ApiError(409, { code: "proton_action_uncertain", message: "It may have been saved." }), undefined))
+            .toEqual({ kind: "uncertain", message: "It may have been saved." });
+        expect(stateAfterError(refused, undefined)).toEqual({ kind: "failed", message: "This would leave no profit." });
+    });
+
+    it("puts each end in a line, and says nothing of a card nobody answered", () => {
+        expect(endedLine("Put Alpha on hold", { kind: "done", message: "Alpha is on hold." })).toBe("Done: Put Alpha on hold.");
+        expect(endedLine("Put Alpha on hold", { kind: "uncertain", message: "Check first." })).toBe("May or may not have been done: Put Alpha on hold. Check first.");
+        expect(endedLine("Put Alpha on hold", { kind: "running" })).toBe("Still being carried out: Put Alpha on hold.");
+        expect(endedLine("Put Alpha on hold", { kind: "open" })).toBeNull();
     });
 });
 
