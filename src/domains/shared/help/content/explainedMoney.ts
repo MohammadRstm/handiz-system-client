@@ -198,7 +198,7 @@ export const explainedMoney: Article[] = [
                 "**Settled at a loss**: a project finished with what the client owed excused or written off, ending at zero profit or below.",
             ),
             only(sees("execution"), para("**Money running out** (a site): what the client paid has already been spent, or will be within a few weeks at today's crew and day rate.")),
-            only(sees("design"), para("**Department over budget** (Design): a department's labour cost has passed its budget, its share of the price plus its variation orders.")),
+            only(sees("design"), para("**Department past its share** (Design): a department's labour cost has passed its share of the price plus its variation orders. This isn't the project's cost budget, which is set apart and checked on the project's Financials tab.")),
             note("Nothing is called a risk unless one of these rules fired. Each risk shows its rule with the numbers in force, and **How the risks are found** says what was assumed and what was left out."),
             links(link("Open Insights", { business: "financials?tab=insights" })),
         ],

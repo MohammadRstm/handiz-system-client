@@ -58,7 +58,7 @@ describe("projects at risk", () => {
         expect(within(loft).getByText("Profit at zero")).toHaveClass("pill-neg");
         expect(loft).toHaveTextContent(risks.projects[0].risks[0].fact);
         expect(loft).toHaveTextContent(`Rule: ${risks.projects[0].risks[0].rule}`);
-        expect(within(loft).getByText("Department over budget")).toHaveClass("pill-low");
+        expect(within(loft).getByText("Department past its share")).toHaveClass("pill-low");
         // its name opens the project's own Insights tab
         expect(within(loft).getByRole("link", { name: "Gemmayze loft renovation" })).toHaveAttribute("href", "/design/projects/11?tab=insights");
 
@@ -74,7 +74,7 @@ describe("projects at risk", () => {
         const panel = await screen.findByRole("region", { name: "Projects at risk" });
         const kinds = await within(panel).findByRole("group", { name: "Kind of risk" });
         expect(within(kinds).getAllByRole("button").map((b) => b.textContent)).toEqual([
-            "All4", "Profit at zero1", "Projected loss1", "Close to zero1", "Refused change waiting1", "Department over budget1", "No exchange rate2", "Settled at a loss1",
+            "All4", "Profit at zero1", "Projected loss1", "Close to zero1", "Refused change waiting1", "Department past its share1", "No exchange rate2", "Settled at a loss1",
         ]);
         await userEvent.click(within(kinds).getByRole("button", { name: /^No exchange rate/ }));
         const list = within(panel).getByRole("list", { name: "Projects at risk" });

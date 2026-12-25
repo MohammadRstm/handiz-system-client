@@ -58,7 +58,7 @@ const RISKS: Record<ProjectRiskKind, { label: string; cls: string }> = {
     projected_loss: { label: "Projected loss", cls: "pill-neg" },
     profit_close: { label: "Close to zero", cls: "pill-low" },
     blocked_change: { label: "Refused change waiting", cls: "pill-low" },
-    department_over_budget: { label: "Department over budget", cls: "pill-low" },
+    department_over_budget: { label: "Department past its share", cls: "pill-low" },
     unconverted_costs: { label: "No exchange rate", cls: "cur-chip" },
     settlement_at_zero: { label: "Settled at a loss", cls: "pill-neg" },
 };
