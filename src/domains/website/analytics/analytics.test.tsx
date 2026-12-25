@@ -20,7 +20,7 @@ function report(change: Partial<WebsiteAnalytics> = {}): WebsiteAnalytics {
     return {
         period: { from: "2026-09-22", to: "2026-10-19", previousFrom: "2026-08-25", previousTo: "2026-09-21" },
         hasData: true, thresholded: false, timeZone: "Asia/Beirut", retrievedAt: new Date().toISOString(),
-        totals: totals(1234, 7), previousTotals: totals(1000, 5),
+        totals: totals(1234, 7), previousTotals: totals(1000, 5), projectRegions: null,
         days: [
             { date: "2026-10-18", visitors: 40, sessions: 52, views: 120, previousDate: "2026-09-20", previousVisitors: 31, previousSessions: 40, previousViews: 95 },
             { date: "2026-10-19", visitors: 44, sessions: 57, views: 133, previousDate: "2026-09-21", previousVisitors: 30, previousSessions: 38, previousViews: 90 },

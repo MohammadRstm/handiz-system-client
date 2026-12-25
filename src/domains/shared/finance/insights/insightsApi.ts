@@ -2,11 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { http } from "@/api/http";
 import { keys } from "@/api/keys";
 import type { Schemas } from "@/api/types";
+import type { DepartmentPlan } from "../../../design/projects/departments/departmentsApi";
 
-export type ProjectInsight = Schemas["ProjectInsightResponse"];
+/*
+ * executedProgress, plannedMinutes and progress are hand-written: the API's master never sends them, so what they show
+ * stays hidden. They follow ID's MR-Boq-Progress and MR-Planned-Hours branches; use the generated types once it has them.
+ */
+export type ProjectInsight = Omit<Schemas["ProjectInsightResponse"], "departments"> & { departments: DepartmentInsight[] | null; executedProgress?: number | null };
 export type ProjectScenario = Schemas["ProjectScenarioResponse"];
 export type ScenarioFigures = Schemas["ScenarioFiguresResponse"];
-export type DepartmentInsight = Schemas["DepartmentInsightResponse"];
+export type DepartmentInsight = Schemas["DepartmentInsightResponse"] & Pick<DepartmentPlan, "plannedMinutes" | "progress">;
 export type BridgeStepKind = Schemas["BridgeStepKind"];
 export type ProfitStanding = NonNullable<Schemas["ProfitStanding"]>;
 export type CostSource = Schemas["CostSource"];

@@ -15,16 +15,14 @@ import Icon from "@/shared/icons/Icon";
 import type { Project } from "../../../shared/projects/projectsApi";
 import { useLinkedParam } from "../useLinkedParam";
 import {
-    plannedHoursError, plannedHoursText, useProjectDepartments, useSetDepartmentPlan, type ProjectDepartment,
+    plannedHoursError, plannedHoursText, useProjectDepartments, useSetDepartmentPlan, type DepartmentPlan, type ProjectDepartment,
 } from "./departmentsApi";
-
-type Planned = Pick<ProjectDepartment, "plannedMinutes" | "loggedMinutes" | "progress">;
 
 /**
  * A department's planned hours: "50h of 40h" with a bar of the API's progress for whoever sees the hours logged in
  * it (amber once more is logged than planned), the planned hours alone for everyone else, a dash with no plan.
  */
-export function PlannedHoursCell({ department: d }: { department: Planned }) {
+export function PlannedHoursCell({ department: d }: { department: DepartmentPlan }) {
     if (d.plannedMinutes == null) return <span className="muted">-</span>;
     if (d.loggedMinutes == null || d.progress == null) return <span className="mono">{fmtH(d.plannedMinutes)}</span>;
     return (

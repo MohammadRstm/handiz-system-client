@@ -3,10 +3,55 @@ import { http } from "@/api/http";
 import { keys, useInvalidate } from "@/api/keys";
 import type { Schemas } from "@/api/types";
 
-export type BoqProgress = Schemas["BoqProgressResponse"];
-export type BoqProgressLine = Schemas["BoqProgressLineResponse"];
-export type BoqProgressRecord = Schemas["BoqProgressRecordResponse"];
-export type RecordBoqProgress = Schemas["RecordBoqProgressRequest"];
+/*
+ * Hand-written: the API's master has no /boqs/progress, so the generated schema has none of these. They follow ID's
+ * MR-Boq-Progress branch; replace them with Schemas["..."] once the API has it.
+ */
+
+export type BoqProgressLine = {
+    boqId: number;
+    boqKind: Schemas["BoqKind"];
+    boqNumber: string | null;
+    boqTitle: string;
+    boqLineId: number;
+    position: number;
+    code: string | null;
+    description: string;
+    unit: string | null;
+    quantity: number;
+    takesProgress: boolean;
+    executedQuantity: number | null;
+    executedOn: string | null;
+    progress: number | null;
+    unitPrice: number | null;
+    agreedValue: number | null;
+    valueExecuted: number | null;
+};
+
+export type BoqProgressRecord = {
+    id: number;
+    boqLineId: number;
+    executedQuantity: number;
+    note: string | null;
+    recordedOn: string;
+    recordedAt: string;
+    recordedBy: Schemas["PersonRefResponse"];
+};
+
+export type BoqProgress = {
+    projectId: number;
+    asOf: string;
+    progress: number | null;
+    agreedValue: number | null;
+    valueExecuted: number | null;
+    lines: BoqProgressLine[];
+    history: BoqProgressRecord[];
+};
+
+export type RecordBoqProgress = {
+    recordedOn?: string | null;
+    lines?: { boqLineId: number; executedQuantity: number; note?: string | null }[];
+};
 
 /*
  * What the API accepts (BoqProgressRules): the forms stop at the same limits, so nobody types what would be refused.

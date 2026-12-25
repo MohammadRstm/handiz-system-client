@@ -5,14 +5,13 @@ import type { Schemas } from "@/api/types";
 
 export type SiteExpense = Schemas["SiteExpenseResponse"];
 export type SiteExpenseList = Schemas["SiteExpenseListResponse"];
-export type SiteExpenseCategory = Schemas["SiteExpenseCategory"];
 
 /** Filters for a site's expenses, as the API takes them. Everything is optional; `from` and `to` are the day it was spent. */
 export type ExpenseQuery = {
     type?: string;
     supplier?: string;
     addedById?: number;
-    category?: SiteExpenseCategory;
+    category?: SiteExpense["category"];
     accountLabelId?: number;
     from?: string;
     to?: string;

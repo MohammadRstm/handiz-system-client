@@ -26,7 +26,7 @@ const websitePictures = http.get("/api/social/assets/website-pictures", () => Ht
 describe("the Campaigns page", () => {
     const rows = [
         summaryOfCampaign(3, "Villa Beirut opening", { posts: 4, drafts: 2, waiting: 1, out: 1, byProton: true, brief: "Open house, the pool and the lobby" }),
-        summaryOfCampaign(2, "Team stories", { websiteProject: null, project: { id: 40, title: "Tower Hamra" }, posts: 1, drafts: 1, createdBy: null }),
+        summaryOfCampaign(2, "Team stories", { websiteProject: null, project: { id: 40, title: "Tower Hamra", pictureFileId: null }, posts: 1, drafts: 1, createdBy: null }),
         summaryOfCampaign(1, "Nothing yet", { websiteProject: null, brief: null }),
     ];
 
@@ -97,7 +97,7 @@ describe("the Campaigns page", () => {
         await user.click(within(window).getByLabelText("About"));
         await user.click(await screen.findByRole("option", { name: "Hotel Byblos" }));
         // the window is over what it started with: the new campaign is in the list when it is asked again
-        live.box.list = campaignsOf([summaryOfCampaign(9, "Hotel Byblos launch", { websiteProject: { id: 2, title: "Hotel Byblos" } })]);
+        live.box.list = campaignsOf([summaryOfCampaign(9, "Hotel Byblos launch", { websiteProject: { id: 2, title: "Hotel Byblos", pictureFileId: null } })]);
         await user.click(within(window).getByRole("button", { name: "Start campaign" }));
 
         expect(await screen.findByText("Campaign started")).toBeInTheDocument();
@@ -168,7 +168,7 @@ describe("a campaign's page", () => {
     });
 
     it("changes the whole campaign, keeping a project of the system it names", async () => {
-        const live = liveCampaigns(campaignsOf([]), campaignOf(3, "Villa Beirut opening", { project: { id: 40, title: "Tower Hamra" } }));
+        const live = liveCampaigns(campaignsOf([]), campaignOf(3, "Villa Beirut opening", { project: { id: 40, title: "Tower Hamra", pictureFileId: null } }));
         ask("/social/campaigns/3", maya, ...live.handlers, websitePictures);
         const user = userEvent.setup();
         await user.click(await screen.findByRole("button", { name: /Edit/ }));
@@ -469,7 +469,7 @@ describe("a campaign's picture", () => {
 describe("finding a campaign", () => {
     const rows = [
         summaryOfCampaign(4, "Villa Beirut opening", { posts: 4, drafts: 2, waiting: 1, byProton: true, brief: "Open house" }),
-        summaryOfCampaign(3, "Team stories", { websiteProject: null, project: { id: 40, title: "Tower Hamra" }, posts: 1, drafts: 1, brief: "People at work" }),
+        summaryOfCampaign(3, "Team stories", { websiteProject: null, project: { id: 40, title: "Tower Hamra", pictureFileId: null }, posts: 1, drafts: 1, brief: "People at work" }),
         summaryOfCampaign(2, "Hotel launch", { websiteProject: { id: 2, title: "Hotel Byblos", pictureFileId: null }, posts: 2, waiting: 2, brief: null }),
         summaryOfCampaign(1, "Nothing yet", { websiteProject: null, brief: null }),
     ];
