@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { errorMessage } from "@/api/errors";
+import { errorMessage, toApiError } from "@/api/errors";
 import { cx } from "@/shared/utils/cx";
 import { followUpWhen } from "./followUpWords";
-import { useCancelScheduledChange, useDecideAction, useMyProtonActions, type ProtonActionSummary, type ProtonPendingAction } from "./protonApi";
+import { useCancelScheduledChange, useDecideAction, useMyProtonActions, useReadMyProtonActions, useRefreshAfterDecision, type ProtonPendingAction } from "./protonApi";
 import { useRunProtonCommands } from "./uiCommands";
-import type { ActionState } from "./protonChat";
+import { cardState, endedLine, stateAfterError, type ActionState } from "./protonChat";
 import { tellVoice } from "./protonVoice";
 
 type ActionCardProps = {
@@ -19,36 +19,43 @@ type ActionCardProps = {
 /** A two-step card's Confirm waits this long after Review, so a double click can't pass both steps. */
 const ARM_MS = 600;
 
-const AREAS: Record<string, string> = { design: "Design", execution: "Execution", website: "Website", social: "Social media", leads: "Lead Search", company: "Company" };
+const KICKERS: Partial<Record<ActionState["kind"], string>> = {
+    done: "Change made", scheduled: "Change scheduled", running: "Change being made", partly: "Change partly made", uncertain: "Change to check",
+};
 
-/** What the API says became of a card brought back after a reload. */
-function stateOf(summary: ProtonActionSummary): ActionState {
-    switch (summary.status) {
-        case "pending": return { kind: "open" };
-        case "succeeded": return { kind: "done", message: "Done." };
-        case "scheduled": return { kind: "scheduled", message: "Scheduled. I'll do it then and tell you how it went." };
-        case "failed": return { kind: "failed", message: summary.errorMessage ?? "It couldn't be done." };
-        case "cancelled": return { kind: "cancelled" };
-        case "superseded": return { kind: "replaced" };
-        case "expired": return { kind: "expired" };
-        default: return { kind: "closed" };
-    }
-}
+const AREAS: Record<string, string> = { design: "Design", execution: "Execution", website: "Website", social: "Social media", leads: "Lead Search", company: "Company" };
 
 /**
  * A change Proton proposed, exactly as the API stored it. Nothing happens until the person says so: Confirm here
  * sends only the proposal's id, and the API checks and runs the stored change itself. Their own yes or no, typed or
- * said, does the same through Proton, and the card then shows what the API answered (`state`). Nothing is typed into
- * a card: a strong one names what it acts on, to check, and takes a second step.
+ * said, does the same through Proton, and the card then shows what the API answered (`state`). When that answer is lost,
+ * the card reads what became of the change from the API's record: it never says "not done" on a guess. Nothing is
+ * typed into a card: a strong one names what it acts on, to check, and takes a second step.
  */
 export default function ActionCard({ action, conversationId, state, replaced, onDecided }: ActionCardProps) {
     const decide = useDecideAction();
     const cancelLater = useCancelScheduledChange();
     const run = useRunProtonCommands();
     const { preview } = action;
-    const restored = useMyProtonActions(state.kind === "closed");
-    const known = state.kind === "closed" ? restored.data?.find((a) => a.id === action.id) : undefined;
-    const current = known ? stateOf(known) : state;
+    const readActions = useReadMyProtonActions();
+    const refresh = useRefreshAfterDecision();
+    const [checking, setChecking] = useState(false);
+    const asks = state.kind === "closed" || state.kind === "running";
+    const listed = useMyProtonActions(asks).data?.find((a) => a.id === action.id);
+    // one that is running was confirmed: a list read before that still calls it pending
+    const known = asks && listed && !(state.kind === "running" && listed.status === "pending") ? listed : undefined;
+    const current = known ? cardState({ ...known, message: known.errorMessage }) : state;
+
+    // it was still running when the card last heard of it, and has ended since
+    const ended = state.kind === "running" && current.kind !== "running" ? current : null;
+    useEffect(() => {
+        if (!ended) return;
+        const line = endedLine(preview.title, ended);
+        if (line) tellVoice(line);
+        refresh(true);
+        onDecided(ended);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it ends
+    }, [ended?.kind]);
 
     const [expired, setExpired] = useState(() => new Date(action.expiresAt).getTime() <= Date.now());
     // the card closes by itself when the proposal runs out, as the API would refuse it from then on
@@ -68,7 +75,8 @@ export default function ActionCard({ action, conversationId, state, replaced, on
 
     const open = current.kind === "open" && !replaced && !expired;
     const strong = preview.confirm !== "standard";
-    const canConfirm = !decide.isPending && (!strong || armed);
+    const busy = decide.isPending || checking;
+    const canConfirm = !busy && (!strong || armed);
 
     const send = (decision: "confirm" | "cancel") =>
         decide.mutate({ action, conversationId, decision }, {
@@ -92,9 +100,13 @@ export default function ActionCard({ action, conversationId, state, replaced, on
                 const message = did ? `${outcome.message} ${did}` : outcome.message;
                 onDecided(opens ? { kind: "done", message, opens } : { kind: "done", message });
             },
-            onError: (error) => {
-                tellVoice(`The change on the card "${preview.title}" was not made: ${errorMessage(error)}`);
-                onDecided({ kind: "failed", message: errorMessage(error) });
+            onError: async (error) => {
+                setChecking(true);
+                const read = await readActions();
+                setChecking(false);
+                const next = stateAfterError(toApiError(error), read?.actions.find((a) => a.id === action.id));
+                tellVoice(endedLine(preview.title, next) ?? `The card "${preview.title}" was not confirmed, and nothing was changed.`);
+                onDecided(next);
             },
         });
 
@@ -102,7 +114,7 @@ export default function ActionCard({ action, conversationId, state, replaced, on
         <div className={cx("proton-action", !open && "closed", strong && "strong")} role="group" aria-label={preview.title}>
             <div className="proton-action-head">
                 <span className="proton-action-kicker">
-                    {current.kind === "done" ? "Change made" : current.kind === "scheduled" ? "Change scheduled" : "Change for you to confirm"}{preview.area && AREAS[preview.area] ? ` · ${AREAS[preview.area]}` : ""}
+                    {KICKERS[current.kind] ?? "Change for you to confirm"}{preview.area && AREAS[preview.area] ? ` · ${AREAS[preview.area]}` : ""}
                 </span>
                 <span className={cx("pill", strong ? "pill-neg" : action.risk === "low" ? "pill-low" : "pill-mid")}>
                     {strong ? "Check carefully" : action.risk === "low" ? "Low risk" : "Medium risk"}
@@ -130,15 +142,17 @@ export default function ActionCard({ action, conversationId, state, replaced, on
                 <div className="proton-action-phrase">Check this is right before you confirm: <b>{preview.phrase}</b></div>
             )}
 
+            {open && current.kind === "open" && current.message && <div className="proton-action-outcome" role="status">{current.message}</div>}
+
             {open ? (
                 <div className="proton-action-foot">
                     <span className="muted proton-action-hint">Or just tell me yes or no.</span>
-                    <button className="btn btn-sm" disabled={decide.isPending} onClick={() => send("cancel")}>Cancel</button>
+                    <button className="btn btn-sm" disabled={busy} onClick={() => send("cancel")}>Cancel</button>
                     {strong && !reviewing ? (
                         <button className="btn btn-sm" onClick={() => setReviewing(true)}>Review</button>
                     ) : (
                         <button className="btn btn-sm btn-primary" disabled={!canConfirm} onClick={() => send("confirm")}>
-                            {decide.isPending ? "Working…" : "Confirm"}
+                            {decide.isPending ? "Working…" : checking ? "Checking…" : "Confirm"}
                         </button>
                     )}
                 </div>
@@ -159,9 +173,9 @@ export default function ActionCard({ action, conversationId, state, replaced, on
                     <button className="btn btn-sm" title={`Open ${current.opens.label}`} onClick={() => run([current.opens])}>Open</button>
                 </div>
             ) : (
-                <div className={cx("proton-action-outcome", current.kind === "failed" && "neg")} role="status">
-                    {current.kind === "done" ? current.message
-                        : current.kind === "failed" ? current.message
+                <div className={cx("proton-action-outcome", ["failed", "partly", "uncertain"].includes(current.kind) && "neg")} role="status">
+                    {current.kind === "done" || current.kind === "failed" || current.kind === "partly" || current.kind === "uncertain" ? current.message
+                        : current.kind === "running" ? "Still being carried out. This card will say how it ends."
                         : current.kind === "cancelled" ? "Cancelled. Nothing was changed."
                         : current.kind === "closed" ? "This card closed when the page reloaded. Ask me again if you still want it."
                         : replaced || current.kind === "replaced" ? "Replaced by a newer proposal."

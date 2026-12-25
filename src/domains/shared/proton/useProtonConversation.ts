@@ -3,10 +3,11 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { toApiError } from "@/api/errors";
 import { onSessionReset } from "@/app/session/sessionReset";
 import {
-    fetchProtonChat, useRefreshAfterDecision, useRefreshChats, useRefreshFollowUps, useRefreshMemoryFile, type AskBody, type ProtonChoice, type ProtonDecided, type ProtonQuickReplyOption,
+    fetchProtonChat, useReadMyProtonActions, useRefreshAfterDecision, useRefreshChats, useRefreshFollowUps, useRefreshMemoryFile, type AskBody, type ProtonChoice, type ProtonDecided, type ProtonQuickReplyOption,
 } from "./protonApi";
-import { chatOf, decidedState, emptyChat, type ProtonTurn } from "./protonChat";
+import { cardState, chatOf, emptyChat, endedLine, mayHaveChanged, type ProtonTurn } from "./protonChat";
 import { parseBlocks } from "./protonFigures";
+import { changesSince } from "./protonLost";
 import { answered, answering, asking, celebrate, changeChat, currentChat, failed, heard, protonSession, stopped, useProton, wrote } from "./protonStore";
 import { streamQuestion } from "./protonStream";
 import { startVoice, tellVoiceAnswer, type VoiceAnswer } from "./protonVoice";
@@ -16,19 +17,20 @@ import { useProtonPageContext } from "./useProtonPageContext";
 type Ask = Omit<AskBody, "conversationId" | "page">;
 
 const ROLLED_OVER = "Our chat was getting long, so I kept a short summary of it and carried on.";
-const STOPPED = "Stopped. Nothing from that answer was kept.";
+const STOPPED = "Stopped. That answer wasn't kept.";
 
 export type ProtonConversation = ReturnType<typeof useProtonConversation>;
 
 /**
  * Asking Proton, from wherever the person is, with the answer arriving as it is written. It runs in the host that is
  * always mounted, so an answer that comes back after the panel was closed (or while the person moved to another
- * page) still lands in the chat. Stop ends it: the API then keeps nothing of it.
+ * page) still lands in the chat. Stop ends it: the API then keeps nothing of it but a change it had already begun.
  */
 export function useProtonConversation() {
     const queryClient = useQueryClient();
     const refreshChats = useRefreshChats();
     const refreshAfterDecision = useRefreshAfterDecision();
+    const readActions = useReadMyProtonActions();
     const refreshMemoryFile = useRefreshMemoryFile();
     const refreshFollowUps = useRefreshFollowUps();
     const page = useProtonPageContext();
@@ -52,8 +54,25 @@ export function useProtonConversation() {
 
     const add = (...turns: ProtonTurn[]) => changeChat((c) => ({ ...c, turns: [...c.turns, ...turns] }));
 
+    /**
+     * The answer was stopped or lost, but a change it had begun runs to its end: what became of it is said from the
+     * API's record. Nothing is added when there was none.
+     */
+    const tellWhatWasDone = async (askedAt: number, asker: ReturnType<typeof protonSession>) => {
+        const made = await changesSince(askedAt, readActions, () => protonSession() === asker);
+        const shown = currentChat().actions;
+        // a card the person pressed meanwhile says it itself
+        const untold = made.filter((a) => (shown[a.id]?.kind ?? "open") === "open");
+        if (untold.length === 0 || protonSession() !== asker) return;
+        const ends = untold.map((a) => ({ id: a.id, title: a.title, state: cardState({ ...a, message: a.errorMessage }) }));
+        changeChat((c) => ({ ...c, actions: { ...c.actions, ...Object.fromEntries(ends.map((e) => [e.id, e.state])) } }));
+        add({ from: "note", text: `What became of the changes in that question. ${ends.map((e) => endedLine(e.title, e.state)).join(" ")}` });
+        refreshAfterDecision(ends.some((e) => mayHaveChanged(e.state)));
+    };
+
     const send = async (conversationId: string | null, body: Ask, retried = false): Promise<VoiceAnswer> => {
         asking();
+        const sentAt = Date.now();
         const controller = new AbortController();
         running.current = controller;
         const asker = protonSession();
@@ -77,7 +96,7 @@ export function useProtonConversation() {
             changeChat((c) => ({
                 ...c,
                 conversationId: reply.conversationId,
-                actions: { ...c.actions, ...Object.fromEntries(decided.map((d) => [d.action.id, decidedState(d)])) },
+                actions: { ...c.actions, ...Object.fromEntries(decided.map((d) => [d.action.id, cardState(d)])) },
                 turns: [
                     ...c.turns,
                     ...(reply.rolledOver ? [{ from: "note", text: ROLLED_OVER } as const] : []),
@@ -92,9 +111,8 @@ export function useProtonConversation() {
             if (memory.length > 0) refreshMemoryFile();
             if (commitments.length > 0 || decided.some((d) => d.status === "scheduled")) refreshFollowUps();
             if (decided.length > 0) {
-                const changed = decided.some((d) => d.status === "succeeded");
-                refreshAfterDecision(changed);
-                if (changed) celebrate();
+                refreshAfterDecision(decided.some((d) => mayHaveChanged(cardState(d))));
+                if (decided.some((d) => d.status === "succeeded")) celebrate();
             }
 
             answered(reply.reply, did?.startsWith("Opened ") === true);
@@ -106,6 +124,7 @@ export function useProtonConversation() {
             if (controller.signal.aborted) {
                 stopped();
                 add({ from: "note", text: STOPPED });
+                void tellWhatWasDone(sentAt, asker);
                 return { kind: "replaced" };
             }
 
@@ -114,6 +133,7 @@ export function useProtonConversation() {
             if (failure.code !== "proton_conversation_ended" || conversationId == null || body.voice) {
                 failed();
                 add({ from: "error", text: failure.message });
+                if (failure.isNetwork) void tellWhatWasDone(sentAt, asker);
                 return { kind: "failed", message: failure.message, code: failure.code };
             }
 

@@ -122,13 +122,36 @@ export function useDecideAction() {
     });
 }
 
-/** The person's own proposals and what became of them: a card brought back after a reload reads its status here. */
+const myActionsKey = [...protonKey, "actions"] as const;
+
+/**
+ * The person's own proposals and what became of them: a card brought back after a reload, or one still being carried
+ * out, reads its status here, asked again every few seconds until nothing is running.
+ */
 export function useMyProtonActions(enabled: boolean) {
     return useQuery({
-        queryKey: [...protonKey, "actions"],
+        queryKey: myActionsKey,
         queryFn: async () => (await http.get<ProtonActionSummary[]>("/proton/actions")).data,
+        refetchInterval: (query) => (query.state.data?.some((a) => a.outcome === "running") ? 3_000 : false),
         enabled,
     });
+}
+
+/**
+ * The same list, read now: what the API's record says when the answer about a change was lost. `serverNow` is the
+ * API's clock, which the times in the list are by. Null when it can't be read.
+ */
+export function useReadMyProtonActions() {
+    const queryClient = useQueryClient();
+    return async (): Promise<{ actions: ProtonActionSummary[]; serverNow: number } | null> => {
+        try {
+            const response = await http.get<ProtonActionSummary[]>("/proton/actions");
+            queryClient.setQueryData(myActionsKey, response.data);
+            return { actions: response.data, serverNow: Date.parse(String(response.headers.date)) || Date.now() };
+        } catch {
+            return null;
+        }
+    };
 }
 
 /** Everything Proton proposed, to whom, and what was confirmed: for those who manage Proton (proton_budget:manage). */

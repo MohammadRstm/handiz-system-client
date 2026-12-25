@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetSessionState } from "@/app/session/sessionReset";
 import { currentChat, resetProton } from "./protonStore";
 import { liveReply, sseError, sseReply } from "./protonTesting";
+import { LOOK } from "./protonLost";
 import { TYPING } from "./useTyping";
 import { personas } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
@@ -154,6 +155,49 @@ describe("Proton", () => {
 
         await user.click(within(card).getByRole("button", { name: "Confirm" }));
         expect(await within(card).findByText("The project is already on hold.")).toBeInTheDocument();
+    });
+
+    /** The API's record of the card: what the app reads when the answer about it was lost. */
+    const recordOf = (status: string, outcome: string, errorMessage: string | null = null, decidedAt: string | null = null) => ({
+        id: "a1", tool: action.tool, title: action.preview.title, status, outcome, createdAt: "2026-10-08T09:00:00Z", decidedAt, resultType: null, resultId: null, errorMessage, who: null,
+    });
+
+    it("read what became of a change whose Confirm got no answer, instead of saying it wasn't made", async () => {
+        const { handlers } = protonHandlers([reply("Ready when you are.", action)]);
+        const records = [recordOf("executing", "running"), recordOf("succeeded", "done")];
+        renderApp("/design/help", personas.superAdmin,
+            http.post("/api/proton/actions/:id/confirm", () => HttpResponse.error()),
+            http.get("/api/proton/actions", () => HttpResponse.json([records.length > 1 ? records.shift() : records[0]])),
+            ...handlers);
+        const { user, panel } = await openAndAsk("Put Villa Mounir on hold");
+        const card = await within(panel).findByRole("group", { name: "Put Villa Mounir on hold" });
+
+        await user.click(within(card).getByRole("button", { name: "Confirm" }));
+        expect(await within(card).findByText(/Still being carried out/)).toBeInTheDocument();
+        expect(within(card).queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
+        // it ends while the card waits, and the card says so by itself
+        expect(await within(card).findByText("Done.", {}, { timeout: 5_000 })).toBeInTheDocument();
+        expect(within(card).getByText(/Change made/)).toBeInTheDocument();
+    });
+
+    it("leave the card open when its Confirm never reached the API, and say when it can't tell", async () => {
+        const { handlers } = protonHandlers([reply("Ready when you are.", action)]);
+        let listed = true;
+        renderApp("/design/help", personas.superAdmin,
+            http.post("/api/proton/actions/:id/confirm", () => HttpResponse.error()),
+            http.get("/api/proton/actions", () => (listed ? HttpResponse.json([recordOf("pending", "waiting")]) : HttpResponse.error())),
+            ...handlers);
+        const { user, panel } = await openAndAsk("Put Villa Mounir on hold");
+        const card = await within(panel).findByRole("group", { name: "Put Villa Mounir on hold" });
+
+        await user.click(within(card).getByRole("button", { name: "Confirm" }));
+        expect(await within(card).findByText(/didn't get through, so nothing was changed/)).toBeInTheDocument();
+        expect(within(card).getByRole("button", { name: "Confirm" })).toBeEnabled();
+
+        listed = false;
+        await user.click(within(card).getByRole("button", { name: "Confirm" }));
+        expect(await within(card).findByText(/may or may not have gone through/)).toBeInTheDocument();
+        expect(within(card).queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
     });
 
     it("keep several cards open, and close only the one a newer proposal for the same change replaced", async () => {
@@ -603,10 +647,28 @@ describe("Proton", () => {
         await within(panel).findByText("This month,");
         await user.click(within(panel).getByRole("button", { name: "Stop" }));
 
-        expect(await within(panel).findByText("Stopped. Nothing from that answer was kept.")).toBeInTheDocument();
+        expect(await within(panel).findByText("Stopped. That answer wasn't kept.")).toBeInTheDocument();
         expect(within(panel).queryByText("This month,")).not.toBeInTheDocument();
         expect(within(panel).getByRole("button", { name: "Send" })).toBeInTheDocument();
         expect(panel.querySelector(".proton-turn.error")).toBeNull();
+    });
+
+    it("say what a stopped question had already changed, and nothing of what was changed before it", async () => {
+        LOOK.firstMs = 10;
+        const live = liveReply();
+        const { handlers } = protonHandlers([]);
+        const before = { ...recordOf("succeeded", "done", null, new Date(Date.now() - 60_000).toISOString()), id: "a0", title: "Rename Villa Mounir" };
+        renderApp("/design/help", personas.superAdmin,
+            http.post("/api/proton/messages/stream", () => live.response()),
+            http.get("/api/proton/actions", () => HttpResponse.json([recordOf("succeeded", "done", null, new Date().toISOString()), before])),
+            ...handlers);
+
+        const { user, panel } = await openAndAsk("Put Villa Mounir on hold");
+        live.send("status", { text: "Making the change…" });
+        await user.click(await within(panel).findByRole("button", { name: "Stop" }));
+
+        expect(await within(panel).findByText("What became of the changes in that question. Done: Put Villa Mounir on hold.")).toBeInTheDocument();
+        expect(within(panel).queryByText(/Rename Villa Mounir/)).not.toBeInTheDocument();
     });
 
     it("drop an answer still coming when the person signs out, so it never reaches whoever signs in next", async () => {
