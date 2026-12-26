@@ -15691,6 +15691,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/proton/voice-notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonVoiceNoteResponse"];
+                        "text/json": components["schemas"]["ProtonVoiceNoteResponse"];
+                        "text/plain": components["schemas"]["ProtonVoiceNoteResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proton/voice/sessions": {
         parameters: {
             query?: never;
@@ -23020,6 +23063,7 @@ export interface components {
             suggestion?: null | number;
             text?: string;
             voice?: null | components["schemas"]["ProtonVoiceTurnRequest"];
+            voiceNote?: boolean;
         };
         AskSalaryAdvanceRequest: {
             /** Format: double */
@@ -29066,6 +29110,9 @@ export interface components {
             /** Format: int64 */
             userId: number;
         };
+        ProtonVoiceNoteResponse: {
+            text: string;
+        };
         ProtonVoiceSessionResponse: {
             /** Format: uuid */
             conversationId: string;
@@ -29086,6 +29133,8 @@ export interface components {
             /** Format: double */
             minutes: number;
             model: string;
+            /** Format: int32 */
+            notes: number;
             /** Format: int32 */
             sessions: number;
         };
