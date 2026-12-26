@@ -30,7 +30,8 @@ export type VoiceState = {
 
 /** What became of a spoken question asked of Proton. */
 export type VoiceAnswer =
-    | { kind: "answer"; reply: ProtonReply }
+    /** `opened`: the page the app opened to show it, without being asked. */
+    | { kind: "answer"; reply: ProtonReply; opened?: string }
     | { kind: "failed"; message: string; code?: string }
     | { kind: "replaced" };
 
@@ -78,6 +79,9 @@ export function useVoice(): VoiceState {
 }
 
 export const voiceActive = (status: VoiceStatus) => status !== "idle" && status !== "error";
+
+/** A voice conversation is on now. */
+export const inVoice = () => voiceActive(state.status);
 
 /** Splits an answer into pieces the voice model takes, each making sense on its own. */
 export function chunksOf(text: string, size = CHUNK_CHARS): string[] {
@@ -141,6 +145,7 @@ export function voiceUpdatesOf(answer: VoiceAnswer): { say: string[]; know: stri
                 + "on the screen. When they answer, hand it off at once, in their words: only Proton can confirm or cancel it, "
                 + "so never say it is done until Proton says so.",
             ]),
+            ...(answer.opened ? [`The app has opened ${answer.opened} on the person's screen, where this shows: mention it in a few words.`] : []),
             ...(shown.length === 0 ? [] : [
                 `On the person's screen now: ${shown.join(", ")}. Say it's on screen; don't read out every figure in it.`,
             ]),

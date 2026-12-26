@@ -9,19 +9,19 @@ import { cssPx } from "@/shared/utils/cssPx";
 import { cx } from "@/shared/utils/cx";
 import BlobFigure from "./blob/BlobFigure";
 import OrbFigure from "./orb/OrbFigure";
-import { clearOf, loadPrefs, MARGIN, placeOf, savePrefs, snapOf, type BlobPrefs, type Box, type Frame } from "./blob/blobPosition";
+import { boxOf, clearOf, loadPrefs, MARGIN, PHONE, placeOf, savePrefs, snapOf, type BlobPrefs, type Box, type Frame } from "./blob/blobPosition";
 import { moodName, moodOf, STILL_LOOKING_AFTER_MS, WORKING_AFTER_MS } from "./blob/protonMood";
 import { useBlobDrag } from "./blob/useBlobDrag";
 import ProtonPanel, { type PanelLayout } from "./ProtonPanel";
 import { useAnswerProtonOffer, useProtonOffer, useProtonUsage, type ProtonUsage } from "./protonApi";
 import { newestCards } from "./protonChat";
-import { closeProton, dismissPeek, openProton, orbSignalAt, startFor, useProton, voiceAt, type ProtonState } from "./protonStore";
+import { watchPageUse } from "./guidance/pageUse";
+import { closeProton, dismissPeek, openProton, orbSignalAt, startFor, stepAside, useProton, voiceAt, type ProtonState } from "./protonStore";
 import { useProtonShared } from "./protonContext";
 import { useProtonPageContext } from "./useProtonPageContext";
 import { useVoice, voiceActive } from "./protonVoice";
 
 const BLOB = 64;
-const PHONE = 640;
 const PEEK_MS = 6_000;
 /** What the blob keeps clear of besides the focused field: a dialog's buttons and the message composer. */
 const OBSTACLES = ".scrim .modal-foot, .msg-composer-wrap";
@@ -46,7 +46,10 @@ function ProtonDock() {
     const voice = useVoice();
     const reduced = useReducedMotion();
     const viewport = useViewport();
-    const [prefs, setPrefs] = useState(loadPrefs);
+    const [chosen, setPrefs] = useState(loadPrefs);
+    // out of the way for now, off the part of the page it pointed at; the person's own place is what is remembered
+    const aside = proton.aside;
+    const prefs = aside && "side" in aside ? { ...chosen, side: aside.side } : chosen;
     const [composing, setComposing] = useState(false);
     const [unfoldedFor, setUnfoldedFor] = useState(proton.navigations);
     const blob = useRef<HTMLButtonElement>(null);
@@ -59,11 +62,14 @@ function ProtonDock() {
     ).data;
     const answerOffer = useAnswerProtonOffer();
 
-    const change = (next: Partial<BlobPrefs>) => setPrefs((current) => {
-        const merged = { ...current, ...next };
-        savePrefs(merged);
-        return merged;
-    });
+    const change = (next: Partial<BlobPrefs>) => {
+        if (next.side || next.y != null) stepAside(null);
+        setPrefs((current) => {
+            const merged = { ...current, ...next };
+            savePrefs(merged);
+            return merged;
+        });
+    };
     const open = () => {
         if (prefs.tucked) change({ tucked: false });
         setUnfoldedFor(proton.navigations);
@@ -78,6 +84,7 @@ function ProtonDock() {
     const clearY = useKeepClear({ x: place.x, y: place.y, width: BLOB, height: BLOB }, viewport);
 
     useEffect(() => startFor(user.id), [user.id]);
+    useEffect(watchPageUse, []);
 
     useEffect(() => {
         if (!proton.peek) return;
@@ -134,7 +141,7 @@ function ProtonDock() {
     const phone = viewport.width < PHONE;
     const layout: PanelLayout = phone
         ? { kind: "sheet", height: Math.round(viewport.visibleHeight * 0.88), folded: proton.navigations > unfoldedFor }
-        : { kind: "bubble", style: bubbleStyle(at, prefs.side, viewport) };
+        : { kind: "bubble", style: aside && "top" in aside ? underStyle(aside.top, at, prefs.side, viewport) : bubbleStyle(at, prefs.side, viewport) };
 
     return createPortal(
         <div className={cx("proton-dock", `on-${prefs.side}`)} data-proton-layer="" data-mood={mood} onKeyDown={onDockKey}>
@@ -205,6 +212,13 @@ function bubbleStyle(at: { x: number; y: number }, side: BlobPrefs["side"], view
     };
 }
 
+/** Under the part of the page it pointed at, down to the foot of the window, beside the blob when that sits low. */
+function underStyle(top: number, at: { x: number; y: number }, side: BlobPrefs["side"], viewport: Viewport) {
+    const beside = at.y + BLOB > top ? BLOB + 12 : 0;
+    const from = Math.min(top, viewport.height - 16 - 280);
+    return { width: Math.min(400, viewport.width - 32 - beside), height: Math.min(620, viewport.height - 16 - from), [side]: 16 + beside, top: from };
+}
+
 /** The window's size and how much of it the blob keeps clear of at the top and the foot (see Frame). */
 type Viewport = Required<Frame> & { visibleHeight: number };
 
@@ -265,14 +279,10 @@ function useKeepClear(box: Box, frame: Pick<Frame, "height" | "top" | "bottom">)
     const { height: viewportHeight, top, bottom } = frame;
 
     useEffect(() => {
-        const rect = (el: Element): Box => {
-            const r = el.getBoundingClientRect();
-            return { x: r.left, y: r.top, width: r.width, height: r.height };
-        };
         const update = () => {
             const active = document.activeElement;
-            const obstacles = [...document.querySelectorAll(OBSTACLES)].map(rect);
-            if (active && active !== document.body && !active.closest("[data-proton-layer]")) obstacles.unshift(rect(active));
+            const obstacles = [...document.querySelectorAll(OBSTACLES)].map(boxOf);
+            if (active && active !== document.body && !active.closest("[data-proton-layer]")) obstacles.unshift(boxOf(active));
             const moved = clearOf({ x, y, width, height }, obstacles, { height: viewportHeight, top, bottom });
             setClearY(moved === y ? null : moved);
         };

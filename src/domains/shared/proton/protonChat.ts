@@ -1,6 +1,7 @@
 import { onSessionReset } from "@/app/session/sessionReset";
 import type { ApiError } from "@/api/errors";
 import type { ProtonActionSummary, ProtonChoice, ProtonCommitmentChange, ProtonDecided, ProtonMemoryChange, ProtonPendingAction, ProtonQuickReplyOption, ProtonRef, ProtonSavedChat, ProtonSource } from "./protonApi";
+import type { TurnEvidence } from "./guidance/guidance";
 import type { ProtonUiCommand } from "./uiCommands";
 import { parseBlocks, type ProtonBlock } from "./protonFigures";
 
@@ -41,6 +42,8 @@ export type ProtonTurn =
         suggestions: string[];
         /** What the app did for this reply ("Opened Villa Mounir."), if anything. */
         did: string | null;
+        /** Where its figures show in the app, and what became of its main page. A saved chat has none. */
+        evidence?: TurnEvidence | null;
         /** Charts, tables and headline figures shown under the answer. */
         blocks: ProtonBlock[];
         /** What Proton saved to or removed from its memory of the person with this reply. A chat kept from before has none. */

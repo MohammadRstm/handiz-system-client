@@ -21,6 +21,9 @@ export type BlobPrefs = {
 
 export type Box = { x: number; y: number; width: number; height: number };
 
+/** Narrower than this, Proton is a sheet over the page instead of a panel beside it. */
+export const PHONE = 640;
+
 /**
  * The window the blob moves in. `top` is how far down its free area starts (below the top bar) and `bottom` how much
  * is kept clear at the foot (a phone's bottom bar): both measured from the page's styles (--top-h and --bottom-nav-h),
@@ -81,7 +84,12 @@ export function snapOf(x: number, y: number, viewport: Frame, size: number): Pic
     };
 }
 
-const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+export function boxOf(element: Element): Box {
+    const r = element.getBoundingClientRect();
+    return { x: r.left, y: r.top, width: r.width, height: r.height };
+}
+
+export const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 /**
  * The height the blob moves to so it doesn't cover what the person is working with (the focused field, a dialog's

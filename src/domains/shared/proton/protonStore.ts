@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { onSessionReset } from "@/app/session/sessionReset";
 import { setAssistantOpen } from "@/shared/components/Overlays/assistantLayer";
+import type { BlobSide } from "./blob/blobPosition";
 import { emptyChat, loadChat, saveChat, type ProtonChat } from "./protonChat";
 import { plainText } from "./protonText";
 import type { OrbSignal } from "./orb/orbLook";
@@ -43,7 +44,12 @@ export type ProtonState = {
     onPage: boolean;
     /** The person is recording a voice note: the orb listens, and "Hey Proton" doesn't. */
     recording: boolean;
+    /** Where the panel stepped to, off the part of the page it pointed at; null where the person has it. */
+    aside: PanelAside | null;
 };
+
+/** The other side of the window, or under the part it pointed at: from `top` down to the foot of the window. */
+export type PanelAside = { side: BlobSide } | { top: number };
 
 const ERROR_MS = 3_000;
 const HAPPY_MS = 2_500;
@@ -54,7 +60,7 @@ const WRITING = "Writing the answer…";
 
 const initial: ProtonState = {
     userId: null, chat: emptyChat, open: false, askedAt: null, status: null, tools: [], tool: null, draft: null, talkingUntil: 0, voice: 0, announce: null,
-    errorUntil: 0, happyUntil: 0, unseen: 0, peek: null, navigations: 0, onPage: false, recording: false,
+    errorUntil: 0, happyUntil: 0, unseen: 0, peek: null, navigations: 0, onPage: false, recording: false, aside: null,
 };
 
 let state = initial;
@@ -87,7 +93,7 @@ export function startFor(userId: number) {
 }
 
 export const openProton = () => set({ open: true, unseen: 0, peek: null });
-export const closeProton = () => set({ open: false });
+export const closeProton = () => set({ open: false, aside: null });
 export const toggleProton = () => (state.open ? closeProton() : openProton());
 
 export const changeChat = (update: (chat: ProtonChat) => ProtonChat) => set({ chat: update(state.chat) });
@@ -100,13 +106,22 @@ export const recordingNote = (recording: boolean) => set({ recording });
 /** The chat is on screen, in the panel or on the Proton page. */
 export const chatShown = () => state.open || state.onPage;
 
+/** The chat is beside a page of the app, so both are seen. */
+export const panelOpen = () => state.open && !state.onPage;
+
+export const stepAside = (aside: PanelAside | null) => set({ aside });
+
+/** The person opened a page from an answer: the chat goes with them, folded on a phone, to show it. */
+export const openedFromChat = () => set({ open: true, unseen: 0, peek: null, navigations: state.navigations + 1 });
+
 /** The chat as it is now, for work that outlives a render (a voice conversation). */
 export const currentChat = () => state.chat;
 
 /** No question is being answered, or a new one just started: nothing is being done or written yet. */
 const idle = { askedAt: null, status: null, tools: [], tool: null, draft: null };
 
-export const asking = () => set({ ...idle, askedAt: Date.now() });
+/** A panel under a part of the page is only for the answer about it: a new question gives it its own height back. */
+export const asking = () => set({ ...idle, askedAt: Date.now(), aside: state.aside && "top" in state.aside ? null : state.aside });
 
 /** What Proton does now, and the tool it does it with, when the server names one. */
 export const heard = (status: string, tool: string | null = null) =>
