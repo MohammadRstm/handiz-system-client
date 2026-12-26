@@ -131,7 +131,7 @@ export default function CompanyExpensesPage() {
 
             {loadFailed(overhead) ? <div className="panel"><div className="panel-body"><LoadError error={overhead.error} retry={() => overhead.refetch()} what="the company's expenses" /></div></div> : (
                 <>
-                    <KpiStrip loading={!o || (!perMonthRows && !loadFailed(monthsQuery)) || (!thisOneOffs.data && !loadFailed(thisOneOffs))} items={[
+                    <KpiStrip spot="expenses_figures" loading={!o || (!perMonthRows && !loadFailed(monthsQuery)) || (!thisOneOffs.data && !loadFailed(thisOneOffs))} items={[
                         {
                             key: "month", label: "Company expenses per month", value: money.fmt(perMonth),
                             sub: <span>{active.length} recurring lines{others(o?.monthTotals ?? []).length > 0 && <> · <MixedCurrency amounts={others(o!.monthTotals)} /></>}</span>,

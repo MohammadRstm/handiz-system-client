@@ -10,6 +10,7 @@ import schema from "@/api/schema.d.ts?raw";
  */
 
 const spots = Object.keys(table);
+const figures = [...new Set(Object.values(table as Record<string, { figures?: string[] }>).flatMap((spot) => spot.figures ?? []))];
 
 /** The app's own code: its pages and components, without tests, the API's types or Proton's own scrolling. */
 const sources = import.meta.glob<string>(
@@ -17,8 +18,8 @@ const sources = import.meta.glob<string>(
     { query: "?raw", import: "default", eager: true },
 );
 
-/** The lines that mark a part: spotProps("x"), spot="x", a list's { spot: "x" }, a ternary between two. */
-const marking = Object.values(sources).flatMap((text) => text.split(/\r?\n/).filter((line) => /spot/i.test(line)));
+/** The lines that mark a part or a figure: spotProps("x"), spot="x", a list's { spot: "x" }, a ternary between two, figure: "x". */
+const marking = Object.values(sources).flatMap((text) => text.split(/\r?\n/).filter((line) => /spot|figure/i.test(line)));
 
 describe("Proton's spots table", () => {
     it("is the API's own: the same spots as its ProtonSpot type", () => {
@@ -31,6 +32,12 @@ describe("Proton's spots table", () => {
         expect(marking.some((line) => line.includes(`"${spot}"`)),
             `No part of the app is marked ${spot}: mark it with spotProps("${spot}") (or a shared component's spot prop), `
             + "or take its row out of ID-Indetails.api/Proton/Ui/ProtonSpots.cs and run npm run api:types.").toBe(true);
+    });
+
+    it.each(figures)("has the figure %s marked on a strip", (figure) => {
+        expect(marking.some((line) => line.includes("figure") && line.includes(`"${figure}"`)),
+            `No figure in the app is marked ${figure}: give it figure: "${figure}" where its strip is drawn, or take it out of `
+            + "ID-Indetails.api/Proton/Ui/ProtonSpots.cs and run npm run api:types.").toBe(true);
     });
 
     it("reads the app's code", () => {

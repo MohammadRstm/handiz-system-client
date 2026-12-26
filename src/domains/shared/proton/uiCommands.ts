@@ -10,6 +10,7 @@ import { useArea } from "@/app/shell/useArea";
 import { openLogWork, type LogWorkOptions } from "@/domains/design/work/logWorkStore";
 import { setMessageSounds } from "@/domains/shared/messages/messageSounds";
 import { markAssistantOpening, runOpener } from "@/shared/components/Overlays/assistantLayer";
+import { isDay } from "@/shared/format/time";
 import { setTheme } from "@/shared/theme";
 import { chatOf, fillForm, isFormOpen, setDraft, type FormFill } from "./formFill";
 import { placeOf } from "./formPlaces";
@@ -162,8 +163,22 @@ const PAGES: Record<ProtonPageName, { path: string; company?: true; website?: tr
 const isId = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v > 0;
 const isYear = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= FIRST_YEAR && v <= 9999;
 const isMonth = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 12;
-const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const monthKey = (year: number, month: number) => `${year}-${String(month).padStart(2, "0")}`;
+
+/** The days a page of figures opens on (26 Dec 2026), as every such page reads them in its link (shared/hooks/useLinkedChoice.ts); "" for none. */
+const daysQuery = (c: Record<string, unknown>) => (isDay(c.from) && isDay(c.to) && c.from <= c.to ? `from=${c.from}&to=${c.to}` : "");
+/** The pages whose figures open on days. */
+const DAYS_PAGES: readonly ProtonPageName[] = ["dashboard", "financials", "reports", "company_overview", "social_analytics", "social_ads", "website_analytics"];
+
+/** Design Reports: its tab, the project and the person it narrows to, and the utilization's month. */
+function reportsQuery(c: Record<string, unknown>): string {
+    return [
+        has(REPORT_TABS, c.tab) && `tab=${c.tab}`,
+        isId(c.parentId) && `project=${c.parentId}`,
+        isId(c.personId) && `person=${c.personId}`,
+        c.tab === "utilization" && isYear(c.year) && isMonth(c.month) && `month=${monthKey(c.year, c.month)}`,
+    ].filter(Boolean).join("&");
+}
 
 /** The query a company page opens on: the reports' kind and period, the salaries' month or year, the calendar's year, month or day. */
 function companyQuery(c: Record<string, unknown>): string {
@@ -189,12 +204,15 @@ const has = <T extends string>(list: readonly T[] | Record<T, unknown>, v: unkno
 /** Each area's page queries, joined: what a page opens on from what Proton named with it. */
 const PAGE_QUERIES: Partial<Record<ProtonPageName, PageQueryFn>> = Object.assign({}, ...Object.values(AREA_TARGETS).map((t) => ("pageQueries" in t ? t.pageQueries : {})));
 
-/** A page's own query and its area's, joined. */
-function withQuery(own: string, page: ProtonPageName, ask: PageAsk): string {
-    const extra = PAGE_QUERIES[page]?.(ask);
-    const query = [own.replace(/^\?/, ""), extra].filter(Boolean).join("&");
+/** Queries joined into one, with its "?"; "" for none. */
+function joined(...queries: (string | null | undefined)[]): string {
+    const query = queries.map((q) => q?.replace(/^\?/, "")).filter(Boolean).join("&");
     return query ? `?${query}` : "";
 }
+
+/** A page's own query and its area's, joined, with the days its figures open on. */
+const withQuery = (own: string, page: ProtonPageName, ask: PageAsk, c: Record<string, unknown>): string =>
+    joined(own, PAGE_QUERIES[page]?.(ask), DAYS_PAGES.includes(page) ? daysQuery(c) : null);
 
 /** A target as a step: its route, a page's opener or the log work window. */
 function stepOfTarget(target: SurfaceTarget | null, label: string): UiStep | null {
@@ -231,7 +249,8 @@ export function spotOf(command: unknown, p: Permissions, current: Domain | null)
     const row = typeof c.row === "object" && c.row !== null ? c.row as Record<string, unknown> : null;
     const shown = row && typeof row.kind === "string" && isId(row.id) ? { kind: row.kind, id: row.id } : null;
     const opens = shown ? stepOf(row!.opens, p, current) : null;
-    return { ask: { spot: c.spot, row: shown, label: typeof c.label === "string" ? c.label : "" }, opens: opens?.kind === "go" ? opens : null };
+    const figure = typeof c.figure === "string" ? c.figure : null;
+    return { ask: { spot: c.spot, row: shown, figure, label: typeof c.label === "string" ? c.label : "" }, opens: opens?.kind === "go" ? opens : null };
 }
 
 export function stepOf(command: unknown, p: Permissions, current: Domain | null): UiStep | null {
@@ -251,7 +270,9 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
             const site = section === "financials" && c.domain === "execution";
             const parts: readonly string[] = section === "files" ? FILE_PARTS : section === "portal" ? PORTAL_PARTS : site ? SITE_PARTS : [];
             const part = !has(parts, c.part) ? "" : c.part === "labour" ? "&part=expenses&view=labour" : `&part=${c.part}`;
-            return domainPath(c.domain, `projects/${c.id}${section ? `?tab=${section}${part}` : ""}`);
+            // a Design project's contributors and timeline open on days too
+            const days = section === "contributors" || section === "timeline" ? daysQuery(c) : null;
+            return domainPath(c.domain, `projects/${c.id}${section ? joined(`tab=${section}${part}`, days) : ""}`);
         }
         case "open_client":
             return isId(c.id) && visible(c.domain) ? domainPath(c.domain, `clients/${c.id}`) : null;
@@ -275,12 +296,13 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
             if (c.page === "launcher") return { kind: "go", path: "/company", label };
             if (c.page === "change_password") return { kind: "go", path: "/change-password", label };
             if (page.website) {
-                return p.hasWebsiteArea && websiteRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/website/${page.path}`, label } : null;
+                return p.hasWebsiteArea && websiteRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/website/${page.path}${withQuery("", c.page, ask, c)}`, label } : null;
             }
             if (page.social) {
                 // an analytics tab is its own address, behind the page's own access
                 const path = c.page === "social_analytics" && has(SOCIAL_ANALYTICS_TABS, c.tab) && c.tab !== "overview" ? `analytics/${c.tab}` : page.path;
-                return p.hasSocialArea && socialRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/social/${path}`, label } : null;
+                const platform = c.page === "social_analytics" && (c.option === "facebook" || c.option === "instagram") ? `platform=${c.option}` : "";
+                return p.hasSocialArea && socialRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/social/${path}${withQuery(platform, c.page, ask, c)}`, label } : null;
             }
             if (page.leads) {
                 const path = c.page === "lead_search_leads" && isId(c.id) ? `leads/${c.id}` : page.path;
@@ -294,7 +316,7 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
                 return p.hasTalentArea && talentRoutes.find((r) => r.path === route)?.access(p) ? { kind: "go", path: `/talent/${path}`, label } : null;
             }
             if (page.company) {
-                const query = withQuery(companyQuery(c), c.page, ask);
+                const query = withQuery(companyQuery(c), c.page, ask, c);
                 return companyRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/company/${page.path}${query}`, label } : null;
             }
             if (!visible(c.domain)) return null;
@@ -306,12 +328,12 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
             }
             const query = c.page === "projects" && isId(c.clientId) ? `?client=${c.clientId}`
                 : c.page === "financials" && has(TABS, c.tab) ? `?tab=${c.tab}`
-                : c.page === "reports" && has(REPORT_TABS, c.tab) ? `?tab=${c.tab}`
+                : c.page === "reports" ? reportsQuery(c)
                 : c.page === "pocket" && has(POCKET_TABS, c.tab) ? `?tab=${c.tab}`
                 // the person's own Calendar opens on the month Proton names
                 : c.page === "calendar" && isYear(c.year) && isMonth(c.month) ? `?month=${monthKey(c.year, c.month)}`
                 : everywhereQuery(c);
-            return domainPath(c.domain, `${page.path}${withQuery(query, c.page, ask)}`);
+            return domainPath(c.domain, `${page.path}${withQuery(query, c.page, ask, c)}`);
         }
         case "open_surface": {
             if (!has(SURFACES, c.surface)) return null;

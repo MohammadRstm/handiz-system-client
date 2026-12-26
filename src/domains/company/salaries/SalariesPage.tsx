@@ -14,6 +14,7 @@ import { toast } from "@/shared/components/Feedback/toast";
 import { ChipGroup, SearchInput, Segmented } from "@/shared/components/Forms/Filters";
 import { PersonAvatar } from "@/shared/components/Identity/People";
 import { money } from "@/shared/format/money";
+import { monthEnd } from "@/shared/format/periods";
 import { addMonths, companyToday, fmtDate, fmtDateY, fmtH, fmtMonthY } from "@/shared/format/time";
 import useDebounce from "@/shared/hooks/useDebounce";
 import Icon from "@/shared/icons/Icon";
@@ -27,6 +28,7 @@ import { useSalaries, type SalaryRole, type SalaryRow } from "./salariesApi";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { useOnScreen } from "@/shared/utils/protonScreen";
 import { spotProps } from "@/shared/utils/protonSpot";
 
 const PAGE = 10;
@@ -105,6 +107,8 @@ export default function SalariesPage() {
     const everyone = useSalaries({ month, domain: null, role: null, search: "", page: 1, pageSize: 1 }, filtered);
     const r = salaries.data;
     const isThisMonth = month === thisMonth;
+    useOnScreen(byAdvances ? { tab: "advances" } : byYear ? { tab: "annual", from: `${year}-01-01`, to: year === thisYear ? today : `${year}-12-31` }
+        : { tab: "monthly", from: `${month}-01`, to: isThisMonth ? today : monthEnd(month) });
     const rows = r?.rows.items ?? [];
     const total = r?.rows.totalCount ?? 0;
     const pages = Math.max(1, Math.ceil(total / PAGE));

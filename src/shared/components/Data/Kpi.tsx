@@ -4,7 +4,7 @@ import Skeleton from "@/shared/components/Feedback/Skeleton";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
-import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
+import { figureProps, spotProps, type ProtonSpotFigure, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 export type KpiProps = {
     label: ReactNode;
@@ -15,12 +15,14 @@ export type KpiProps = {
     /** A change against a previous period (see Delta). */
     delta?: ReactNode;
     sub?: ReactNode;
+    /** The name Proton points at this one figure by. */
+    figure?: ProtonSpotFigure;
 };
 
 /** One figure with its label (the prototype's UI.KPI). */
-export function Kpi({ label, value, unit, hint, delta, sub }: KpiProps) {
+export function Kpi({ label, value, unit, hint, delta, sub, figure }: KpiProps) {
     return (
-        <div className="kpi">
+        <div className="kpi" {...figureProps(figure)}>
             <div className="kpi-label">
                 {label}
                 {hint && <HelpTip label={typeof label === "string" ? label.toLowerCase() : "this figure"}>{hint}</HelpTip>}
@@ -74,7 +76,7 @@ export function KpiStrip({ items, loading, spot }: KpiStripProps) {
         <div className={cx("kpis", row && "kpis-row")} ref={ref} onScroll={row ? measure : undefined} aria-busy={loading || undefined} {...(row ? {} : spotProps(spot))}>
             {items.map(({ key, ...kpi }) =>
                 loading ? (
-                    <div className="kpi" key={key}>
+                    <div className="kpi" key={key} {...figureProps(kpi.figure)}>
                         <div className="kpi-label">{kpi.label}</div>
                         <Skeleton width="45%" height={19} style={{ marginTop: 6 }} />
                     </div>
@@ -99,6 +101,8 @@ export type KpiTab = {
     label: string;
     items: KpiStripProps["items"];
     loading?: boolean;
+    /** The part of the page Proton names to open this tab and scroll to its figures. */
+    spot?: ProtonSpot;
     /** Shown instead of the strip, such as the figures failing to load. */
     instead?: ReactNode;
 };
@@ -111,12 +115,12 @@ export function KpiTabs({ tabs, label = "Figures" }: { tabs: KpiTab[]; label?: s
     const [current, setCurrent] = useState(tabs[0]?.key);
     const tab = tabs.find((t) => t.key === current) ?? tabs[0];
     if (!tab) return null;
-    const strip = tab.instead ?? <KpiStrip items={tab.items} loading={tab.loading} />;
+    const strip = tab.instead ?? <KpiStrip items={tab.items} loading={tab.loading} spot={tab.spot} />;
     if (tabs.length === 1) return strip;
     return (
         <div>
             <div className="kpi-tabs">
-                <Segmented value={tab.key} onChange={setCurrent} aria-label={label} options={tabs.map((t) => ({ value: t.key, label: t.label }))} />
+                <Segmented value={tab.key} onChange={setCurrent} aria-label={label} options={tabs.map((t) => ({ value: t.key, label: t.label, shows: t.spot }))} />
             </div>
             {strip}
         </div>

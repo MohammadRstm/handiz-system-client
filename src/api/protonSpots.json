@@ -6,7 +6,13 @@
             "domain": "design",
             "page": "clients",
             "spot": "clients_figures"
-        }
+        },
+        "figures": [
+            "clients",
+            "revenue",
+            "profit",
+            "outstanding"
+        ]
     },
     "clients_charts": {
         "open": {
@@ -34,7 +40,13 @@
             "domain": "design",
             "page": "projects",
             "spot": "projects_totals"
-        }
+        },
+        "figures": [
+            "revenue",
+            "cost",
+            "profit",
+            "internal_cost"
+        ]
     },
     "projects_list": {
         "open": {
@@ -342,7 +354,14 @@
             "domain": "design",
             "page": "financials",
             "spot": "financials_figures"
-        }
+        },
+        "figures": [
+            "revenue",
+            "labour",
+            "expenses",
+            "profit",
+            "margin"
+        ]
     },
     "financials_trend": {
         "open": {
@@ -1590,6 +1609,287 @@
             "domain": "talent",
             "kind": "talent_job",
             "spot": "job_careers_page"
+        }
+    },
+    "dashboard_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the money figures",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_figures"
+        },
+        "figures": [
+            "revenue",
+            "expected_revenue",
+            "cost",
+            "profit",
+            "margin",
+            "outstanding"
+        ]
+    },
+    "dashboard_activity": {
+        "open": {
+            "type": "open_page",
+            "label": "the activity figures",
+            "domain": "design",
+            "page": "dashboard",
+            "spot": "dashboard_activity"
+        },
+        "figures": [
+            "active_projects",
+            "clients",
+            "hours",
+            "entries",
+            "logging_this_week"
+        ]
+    },
+    "financials_billing_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the billing figures",
+            "domain": "design",
+            "page": "financials",
+            "tab": "billing",
+            "spot": "financials_billing_figures"
+        },
+        "figures": [
+            "project_value",
+            "invoiced",
+            "collected",
+            "outstanding",
+            "uninvoiced",
+            "overdue"
+        ]
+    },
+    "client_figures": {
+        "open": {
+            "type": "open_client",
+            "label": "the client's money figures",
+            "id": 1,
+            "domain": "design",
+            "spot": "client_figures"
+        },
+        "figures": [
+            "revenue",
+            "cost",
+            "profit",
+            "margin"
+        ]
+    },
+    "client_activity": {
+        "open": {
+            "type": "open_client",
+            "label": "the client's activity figures",
+            "id": 1,
+            "domain": "design",
+            "spot": "client_activity"
+        },
+        "figures": [
+            "projects",
+            "hours"
+        ]
+    },
+    "reports_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the report's figures",
+            "domain": "design",
+            "page": "reports",
+            "spot": "reports_figures"
+        },
+        "figures": [
+            "hours",
+            "entries",
+            "projects",
+            "people"
+        ]
+    },
+    "reports_utilization_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the utilization figures",
+            "domain": "design",
+            "page": "reports",
+            "tab": "utilization",
+            "spot": "reports_utilization_figures"
+        },
+        "figures": [
+            "hours",
+            "expected_hours",
+            "overtime",
+            "utilization"
+        ]
+    },
+    "reports_money_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the report's money figures",
+            "domain": "design",
+            "page": "reports",
+            "tab": "money",
+            "spot": "reports_money_figures"
+        },
+        "figures": [
+            "labour",
+            "expenses",
+            "cost",
+            "profit"
+        ]
+    },
+    "project_figures": {
+        "open": {
+            "type": "open_project",
+            "label": "the project's work figures",
+            "id": 1,
+            "domain": "design",
+            "section": "analytics",
+            "spot": "project_figures"
+        },
+        "figures": [
+            "hours",
+            "entries",
+            "people"
+        ]
+    },
+    "people_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the team's figures",
+            "domain": "design",
+            "page": "people",
+            "spot": "people_figures"
+        }
+    },
+    "person_figures": {
+        "open": {
+            "type": "open_person",
+            "label": "their figures",
+            "id": 1,
+            "domain": "design",
+            "spot": "person_figures"
+        }
+    },
+    "profile_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "your figures",
+            "domain": "design",
+            "page": "my_profile",
+            "spot": "profile_figures"
+        }
+    },
+    "workload_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the workload figures",
+            "domain": "design",
+            "page": "workload",
+            "spot": "workload_figures"
+        },
+        "figures": [
+            "overloaded",
+            "busy",
+            "steady",
+            "has_room"
+        ]
+    },
+    "handed_out_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the counts at the top",
+            "domain": "design",
+            "page": "handed_out",
+            "spot": "handed_out_figures"
+        }
+    },
+    "my_work_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "your work's figures",
+            "domain": "design",
+            "page": "my_work",
+            "spot": "my_work_figures"
+        }
+    },
+    "expenses_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the expenses' figures",
+            "page": "company_expenses",
+            "spot": "expenses_figures"
+        }
+    },
+    "social_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the accounts' figures",
+            "page": "social_analytics",
+            "tab": "overview",
+            "spot": "social_figures"
+        },
+        "figures": [
+            "followers",
+            "reach",
+            "views",
+            "interactions",
+            "interaction_rate",
+            "posts"
+        ]
+    },
+    "social_publishing_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the publishing figures",
+            "page": "social_analytics",
+            "tab": "publishing",
+            "spot": "social_publishing_figures"
+        }
+    },
+    "social_ad_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the ads' figures",
+            "page": "social_analytics",
+            "tab": "paid",
+            "spot": "social_ad_figures"
+        }
+    },
+    "ads_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the ads' figures",
+            "page": "social_ads",
+            "spot": "ads_figures"
+        },
+        "figures": [
+            "spend",
+            "messages",
+            "leads",
+            "reach"
+        ]
+    },
+    "website_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the website's figures",
+            "page": "website_analytics",
+            "spot": "website_figures"
+        },
+        "figures": [
+            "visitors",
+            "sessions",
+            "page_views",
+            "contact_requests",
+            "engagement_rate"
+        ]
+    },
+    "searches_figures": {
+        "open": {
+            "type": "open_page",
+            "label": "the searches' cost",
+            "page": "lead_search_searches",
+            "spot": "searches_figures"
         }
     }
 }

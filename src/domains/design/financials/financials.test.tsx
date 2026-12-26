@@ -19,6 +19,12 @@ afterEach(() => vi.useRealTimers());
 
 const range = (q: URLSearchParams | undefined) => `${q?.get("from")} to ${q?.get("to")}`;
 
+/** Answers the overview and remembers what each request asked for. */
+const recordOverview = (asked: URLSearchParams[]) => http.get("/api/finance/design/overview", ({ request }) => {
+    asked.push(new URL(request.url).searchParams);
+    return HttpResponse.json({ ...financials, billing: null, attention: [] });
+});
+
 describe("Financials", () => {
     it("sums up the year's revenue, labour and profit", async () => {
         renderApp("/design/financials", nadia, ...financialsHandlers);
@@ -41,6 +47,36 @@ describe("Financials", () => {
         await waitFor(() => expect(range(asked.at(-1))).toBe("2026-07-01 to 2026-09-30"));
         await userEvent.click(screen.getByRole("tab", { name: "All time" }));
         await waitFor(() => expect(range(asked.at(-1))).toBe("2000-01-01 to 2026-09-30"));
+    });
+
+    it("asks for this month, or for days picked", async () => {
+        const asked: URLSearchParams[] = [];
+        renderApp("/design/financials", nadia, recordOverview(asked), ...financialsHandlers);
+        await userEvent.click(await screen.findByRole("tab", { name: "This month" }));
+        await waitFor(() => expect(range(asked.at(-1))).toBe("2026-09-01 to 2026-09-30"));
+        // a custom period starts as the last 30 days, and follows the days picked
+        await userEvent.click(screen.getByRole("tab", { name: "Custom" }));
+        const from = await screen.findByLabelText("From");
+        await userEvent.clear(from);
+        await userEvent.type(from, "Aug 15, 2026");
+        await userEvent.tab();
+        await waitFor(() => expect(range(asked.at(-1))).toBe("2026-08-15 to 2026-09-30"));
+    });
+
+    it("opens on the days in its link, until another period is picked", async () => {
+        const asked: URLSearchParams[] = [];
+        renderApp("/design/financials?tab=costs&from=2026-08-01&to=2026-08-31", nadia, recordOverview(asked), ...financialsHandlers);
+        expect(await screen.findByText("Revenue, cost and profit across every project · Aug 1 – Aug 31")).toBeInTheDocument();
+        expect(range(asked[0])).toBe("2026-08-01 to 2026-08-31");
+        expect(screen.getByRole("tab", { name: "Custom" })).toHaveAttribute("aria-selected", "true");
+
+        await userEvent.click(screen.getByRole("tab", { name: "Q3 2026" }));
+        await waitFor(() => expect(range(asked.at(-1))).toBe("2026-07-01 to 2026-09-30"));
+    });
+
+    it("shows the days in its link as the period they are", async () => {
+        renderApp("/design/financials?from=2026-07-01&to=2026-09-30", nadia, ...financialsHandlers);
+        expect(await screen.findByRole("tab", { name: "Q3 2026" })).toHaveAttribute("aria-selected", "true");
     });
 
     it("opens the tab in the link, and sorts the projects", async () => {

@@ -152,18 +152,28 @@ describe("Proton's UI commands", () => {
     });
 });
 
+/** A page that reports neither a tab nor a period. */
+const NOTHING_SHOWN = { tab: null, companyTab: null, from: null, to: null };
+
 describe("the page context", () => {
+    it("says the tab and the days the page reports it shows", () => {
+        expect(pageContextOf("/design/financials", "?tab=costs", null, { tab: "costs", from: "2026-11-01", to: "2026-11-30" }))
+            .toMatchObject({ page: "financials", tab: "costs", companyTab: null, from: "2026-11-01", to: "2026-11-30" });
+        expect(pageContextOf("/company/overview", "", null, { companyTab: "overview", from: "2026-10-01", to: "2026-12-26" }))
+            .toMatchObject({ page: "company_overview", tab: null, companyTab: "overview", from: "2026-10-01" });
+    });
+
     it("names the area, page, record and tab only", () => {
         expect(pageContextOf("/design/projects/42", "?tab=requirements&report=1"))
-            .toEqual({ area: "design", page: "projects", entityType: "project", entityId: 42, section: "requirements", part: null, surface: null });
+            .toEqual({ area: "design", page: "projects", entityType: "project", entityId: 42, section: "requirements", part: null, surface: null, ...NOTHING_SHOWN });
         expect(pageContextOf("/design/projects/42", "?tab=contributors")?.section).toBe("contributors");
         expect(pageContextOf("/design/projects/42", "?tab=analytics")?.section).toBe("analytics");
-        expect(pageContextOf("/execution/clients/7", "")).toEqual({ area: "execution", page: "clients", entityType: "client", entityId: 7, section: null, part: null, surface: null });
-        expect(pageContextOf("/design/people/5", "?tab=requirements")).toEqual({ area: "design", page: "people", entityType: "person", entityId: 5, section: null, part: null, surface: null });
-        expect(pageContextOf("/company/overhead", "")).toEqual({ area: "company", page: "company_expenses", entityType: null, entityId: null, section: null, part: null, surface: null });
-        expect(pageContextOf("/design/settings", "?section=admins")).toEqual({ area: "design", page: "settings", entityType: null, entityId: null, section: null, part: null, surface: null });
-        expect(pageContextOf("/design/projects/new-thing", "")).toEqual({ area: "design", page: "projects", entityType: null, entityId: null, section: null, part: null, surface: null });
-        expect(pageContextOf("/company", "")).toEqual({ area: "company", page: "launcher", entityType: null, entityId: null, section: null, part: null, surface: null });
+        expect(pageContextOf("/execution/clients/7", "")).toEqual({ area: "execution", page: "clients", entityType: "client", entityId: 7, section: null, part: null, surface: null, ...NOTHING_SHOWN });
+        expect(pageContextOf("/design/people/5", "?tab=requirements")).toEqual({ area: "design", page: "people", entityType: "person", entityId: 5, section: null, part: null, surface: null, ...NOTHING_SHOWN });
+        expect(pageContextOf("/company/overhead", "")).toEqual({ area: "company", page: "company_expenses", entityType: null, entityId: null, section: null, part: null, surface: null, ...NOTHING_SHOWN });
+        expect(pageContextOf("/design/settings", "?section=admins")).toEqual({ area: "design", page: "settings", entityType: null, entityId: null, section: null, part: null, surface: null, ...NOTHING_SHOWN });
+        expect(pageContextOf("/design/projects/new-thing", "")).toEqual({ area: "design", page: "projects", entityType: null, entityId: null, section: null, part: null, surface: null, ...NOTHING_SHOWN });
+        expect(pageContextOf("/company", "")).toEqual({ area: "company", page: "launcher", entityType: null, entityId: null, section: null, part: null, surface: null, ...NOTHING_SHOWN });
         expect(pageContextOf("/no-access", "")).toBeNull();
     });
 
@@ -179,14 +189,14 @@ describe("the page context", () => {
         expect(pageContextOf("/design/projects/42", "?tab=files&part=discussion")?.part).toBeNull();
         expect(pageContextOf("/design/projects/42", "?part=access")?.part).toBeNull();
         expect(pageContextOf("/website/projects", "?project=8")).toEqual({
-            area: "website", page: "website_projects", entityType: "website_project", entityId: 8, section: null, part: null, surface: null,
+            area: "website", page: "website_projects", entityType: "website_project", entityId: 8, section: null, part: null, surface: null, ...NOTHING_SHOWN,
         });
         expect(pageContextOf("/website/analytics", "?project=8")).toMatchObject({ page: "website_analytics", entityType: null, entityId: null });
         expect(pageContextOf("/website/projects/8", "")).toMatchObject({ entityType: null, entityId: null });
     });
 
     it("tells Proton the Social media area and which of its pages the person is on", () => {
-        expect(pageContextOf("/social/accounts", "")).toEqual({ area: "social", page: "social_accounts", entityType: null, entityId: null, section: null, part: null, surface: null });
+        expect(pageContextOf("/social/accounts", "")).toEqual({ area: "social", page: "social_accounts", entityType: null, entityId: null, section: null, part: null, surface: null, ...NOTHING_SHOWN });
         expect(pageContextOf("/social/calendar", "")).toMatchObject({ area: "social", page: "social_calendar" });
         expect(pageContextOf("/social/library", "?item=4")).toMatchObject({ area: "social", page: "social_library", entityType: null, entityId: null });
         expect(pageContextOf("/social/campaigns", "")).toMatchObject({ area: "social", page: "social_campaigns" });
@@ -201,7 +211,7 @@ describe("the page context", () => {
     });
 
     it("tells Proton the Lead Search area, which of its pages the person is on, and the lead open there", () => {
-        expect(pageContextOf("/leads/leads", "")).toEqual({ area: "leads", page: "lead_search_leads", entityType: null, entityId: null, section: null, part: null, surface: null });
+        expect(pageContextOf("/leads/leads", "")).toEqual({ area: "leads", page: "lead_search_leads", entityType: null, entityId: null, section: null, part: null, surface: null, ...NOTHING_SHOWN });
         // one lead, by its id: the API names it only to someone who sees Lead Search, and never passes on its quotes
         expect(pageContextOf("/leads/leads/12", "")).toMatchObject({ area: "leads", page: "lead_search_leads", entityType: "lead_search_lead", entityId: 12 });
         expect(pageContextOf("/leads/searches", "")).toMatchObject({ area: "leads", page: "lead_search_searches" });
@@ -412,18 +422,72 @@ describe("Proton opening forms and windows", () => {
     });
 });
 
+describe("Proton opening a page on what it means", () => {
+    const DAYS = { from: "2026-11-01", to: "2026-11-30" };
+    const path = (fields: Record<string, unknown>, who = superAdmin, current: "design" | null = "design") => {
+        const step = stepOf(command(fields), who, current);
+        return step?.kind === "go" ? step.path : null;
+    };
+
+    it.each([
+        [{ page: "dashboard", domain: "design" }, "/design/overview?from=2026-11-01&to=2026-11-30"],
+        [{ page: "financials", domain: "design", tab: "costs" }, "/design/financials?tab=costs&from=2026-11-01&to=2026-11-30"],
+        [{ page: "reports", domain: "design", tab: "money" }, "/design/reports?tab=money&from=2026-11-01&to=2026-11-30"],
+        [{ page: "company_overview" }, "/company/overview?from=2026-11-01&to=2026-11-30"],
+        [{ page: "social_analytics" }, "/social/analytics?from=2026-11-01&to=2026-11-30"],
+        [{ page: "social_ads" }, "/social/ads?from=2026-11-01&to=2026-11-30"],
+        [{ page: "website_analytics" }, "/website/analytics?from=2026-11-01&to=2026-11-30"],
+    ])("puts the days in the link of %j", (page, expected) => {
+        expect(path({ type: "open_page", ...page, ...DAYS })).toBe(expected);
+    });
+
+    it("puts them on a project's contributors and timeline too, and on no page without a period", () => {
+        expect(path({ type: "open_project", id: 42, domain: "design", section: "contributors", ...DAYS })).toBe("/design/projects/42?tab=contributors&from=2026-11-01&to=2026-11-30");
+        expect(path({ type: "open_project", id: 42, domain: "design", section: "timeline", ...DAYS })).toBe("/design/projects/42?tab=timeline&from=2026-11-01&to=2026-11-30");
+        expect(path({ type: "open_project", id: 42, domain: "design", section: "requirements", ...DAYS })).toBe("/design/projects/42?tab=requirements");
+        expect(path({ type: "open_page", page: "projects", domain: "design", ...DAYS })).toBe("/design/projects");
+    });
+
+    it("leaves out days that aren't a period", () => {
+        for (const days of [{ from: "2026-11-01" }, { from: "2026-11-30", to: "2026-11-01" }, { from: "2026-02-31", to: "2026-03-05" }, { from: "x&tab=billing", to: "2026-11-30" }])
+            expect(path({ type: "open_page", page: "financials", domain: "design", ...days })).toBe("/design/financials");
+    });
+
+    it("narrows the reports to a project, a person or a month", () => {
+        const reports = { type: "open_page", page: "reports", domain: "design" };
+        expect(path({ ...reports, parentId: 42, personId: 9 })).toBe("/design/reports?project=42&person=9");
+        expect(path({ ...reports, tab: "projects", parentId: 42, ...DAYS })).toBe("/design/reports?tab=projects&project=42&from=2026-11-01&to=2026-11-30");
+        expect(path({ ...reports, tab: "utilization", year: 2026, month: 11 })).toBe("/design/reports?tab=utilization&month=2026-11");
+        // a month is the utilization's own
+        expect(path({ ...reports, tab: "projects", year: 2026, month: 11 })).toBe("/design/reports?tab=projects");
+        expect(path({ ...reports, parentId: "42&tab=money", personId: -1 })).toBe("/design/reports");
+    });
+
+    it("opens the social analytics on one platform", () => {
+        expect(path({ type: "open_page", page: "social_analytics", tab: "paid", option: "facebook" })).toContain("platform=facebook");
+        expect(path({ type: "open_page", page: "social_analytics", option: "dark" })).toBe("/social/analytics");
+    });
+
+    it("carries the figure it means along with its part", () => {
+        const strip = command({ type: "open_page", page: "financials", domain: "design", spot: "financials_figures", figure: "profit", ...DAYS });
+        expect(spotOf(strip, superAdmin, "design")?.ask).toEqual({ spot: "financials_figures", row: null, figure: "profit", label: "It" });
+        const here = command({ type: "show_spot", spot: "financials_figures", figure: "margin" });
+        expect(stepOf(here, superAdmin, "design")).toMatchObject({ kind: "spot", ask: { spot: "financials_figures", figure: "margin" } });
+    });
+});
+
 describe("Proton naming a part of the page (spots)", () => {
     it("open the page as before, and carry the part to scroll to", () => {
         const list = command({ type: "open_page", page: "clients", domain: "design", spot: "clients_list" });
         expect(stepOf(list, designAdmin, "design")).toEqual({ kind: "go", path: "/design/clients", label: "It" });
-        expect(spotOf(list, designAdmin, "design")).toEqual({ ask: { spot: "clients_list", row: null, label: "It" }, opens: null });
+        expect(spotOf(list, designAdmin, "design")).toEqual({ ask: { spot: "clients_list", row: null, figure: null, label: "It" }, opens: null });
     });
 
     it("carry the row it means, and the record that row opens when the list doesn't show it", () => {
         const row = { kind: "client", id: 7, opens: command({ type: "open_client", id: 7, domain: "design", label: "Acme" }) };
         const list = command({ type: "open_page", page: "clients", domain: "design", spot: "clients_list", row });
         expect(spotOf(list, designAdmin, "design")).toEqual({
-            ask: { spot: "clients_list", row: { kind: "client", id: 7 }, label: "It" },
+            ask: { spot: "clients_list", row: { kind: "client", id: 7 }, figure: null, label: "It" },
             opens: { kind: "go", path: "/design/clients/7", label: "Acme" },
         });
         // a record this person can't open stays closed: the scroll goes on, with no record to fall back to
@@ -433,7 +497,7 @@ describe("Proton naming a part of the page (spots)", () => {
 
     it("scroll on the page the person is on, moving nowhere", () => {
         const here = command({ type: "show_spot", label: "the list of clients", spot: "clients_list" });
-        expect(stepOf(here, designAdmin, "design")).toEqual({ kind: "spot", ask: { spot: "clients_list", row: null, label: "the list of clients" } });
+        expect(stepOf(here, designAdmin, "design")).toEqual({ kind: "spot", ask: { spot: "clients_list", row: null, figure: null, label: "the list of clients" } });
         // a show_spot without its part is nothing
         expect(stepOf(command({ type: "show_spot", spot: null }), designAdmin, "design")).toBeNull();
         expect(spotOf(command({ type: "open_page", page: "clients", domain: "design" }), designAdmin, "design")).toBeNull();

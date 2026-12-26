@@ -166,20 +166,20 @@ function ClientView({ client }: { client: Client }) {
 
             <KpiTabs tabs={[
                 ...(m ? [{
-                    key: "financial", label: "Financial", items: [
-                        { key: "revenue", label: "Revenue", value: <Money short value={m.revenue} />, sub: <span><Money short value={m.billing.received} /> received so far</span> },
-                        { key: "cost", label: "Cost", value: <Money short value={m.cost.total} />, sub: <span>labour <Money short value={m.cost.labour} /> · expenses <Money short value={m.cost.expenses} /></span> },
-                        { key: "profit", label: "Profit", value: <Money short value={m.profit} />, sub: <span>payment less labour and expenses</span> },
+                    key: "financial", spot: "client_figures" as const, label: "Financial", items: [
+                        { key: "revenue", figure: "revenue" as const, label: "Revenue", value: <Money short value={m.revenue} />, sub: <span><Money short value={m.billing.received} /> received so far</span> },
+                        { key: "cost", figure: "cost" as const, label: "Cost", value: <Money short value={m.cost.total} />, sub: <span>labour <Money short value={m.cost.labour} /> · expenses <Money short value={m.cost.expenses} /></span> },
+                        { key: "profit", figure: "profit" as const, label: "Profit", value: <Money short value={m.profit} />, sub: <span>payment less labour and expenses</span> },
                         {
-                            key: "margin", label: "Margin", value: m.revenue && m.marginKnown ? money.pct(m.margin) : "-",
+                            key: "margin", figure: "margin" as const, label: "Margin", value: m.revenue && m.marginKnown ? money.pct(m.margin) : "-",
                             sub: <span>{m.completedRevenue ? `${money.pct(m.completedMargin)} on completed work` : "no completed projects yet"}</span>,
                         },
                     ],
                 }] : []),
                 {
-                    key: "activity", label: "Activity", items: [
-                        { key: "projects", label: "Projects", value: client.projectCount, sub: m ? <span>{m.activeProjects} active · {m.completedProjects} completed</span> : undefined },
-                        ...(w ? [{ key: "hours", label: "Hours worked", value: w.totalMinutes ? fmtH(w.totalMinutes) : "-", sub: <span>{plural(w.contributorCount, "person", "people")} · {w.entryCount.toLocaleString("en-US")} entries</span> }] : []),
+                    key: "activity", spot: "client_activity", label: "Activity", items: [
+                        { key: "projects", figure: "projects", label: "Projects", value: client.projectCount, sub: m ? <span>{m.activeProjects} active · {m.completedProjects} completed</span> : undefined },
+                        ...(w ? [{ key: "hours", figure: "hours" as const, label: "Hours worked", value: w.totalMinutes ? fmtH(w.totalMinutes) : "-", sub: <span>{plural(w.contributorCount, "person", "people")} · {w.entryCount.toLocaleString("en-US")} entries</span> }] : []),
                     ],
                 },
             ]} />

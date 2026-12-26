@@ -112,6 +112,16 @@ export function minutesOfDay(value: DateValue): number {
     return p.hour * 60 + p.minute;
 }
 
+/** Whether something is a day of the calendar as "yyyy-MM-dd" (never "2026-02-31"), such as one read from a link. */
+export function isDay(value: unknown): value is string {
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && addDays(value, 0) === value;
+}
+
+/** Whether something is a month as "yyyy-MM". */
+export function isMonthKey(value: unknown): value is string {
+    return typeof value === "string" && isDay(`${value}-01`);
+}
+
 /** Adds days to a "yyyy-MM-dd" key. */
 export function addDays(key: string, days: number): string {
     const p = partsOf(key);

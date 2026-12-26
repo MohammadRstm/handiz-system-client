@@ -56,11 +56,11 @@ export default function WorkloadPage() {
             )}
 
             {loadFailed(query) ? <div className="panel"><div className="panel-body"><LoadError error={query.error} retry={() => query.refetch()} what="the workload" /></div></div> : (
-                <KpiStrip loading={!w} items={[
-                    { key: "overloaded", label: "Overloaded", value: w?.counts.overloaded ?? "-", hint: "A hard sign, such as a lot of overtime or many sites, or two signs or more." },
-                    { key: "busy", label: "Busy", value: w?.counts.busy ?? "-", hint: "One sign of load." },
-                    { key: "steady", label: "Steady", value: w?.counts.steady ?? "-", hint: "No sign of load, and no room shown." },
-                    { key: "room", label: "Has room", value: w?.counts.hasRoom ?? "-", hint: "No sign of load, and room shown. Never someone away soon." },
+                <KpiStrip spot="workload_figures" loading={!w} items={[
+                    { key: "overloaded", figure: "overloaded", label: "Overloaded", value: w?.counts.overloaded ?? "-", hint: "A hard sign, such as a lot of overtime or many sites, or two signs or more." },
+                    { key: "busy", figure: "busy", label: "Busy", value: w?.counts.busy ?? "-", hint: "One sign of load." },
+                    { key: "steady", figure: "steady", label: "Steady", value: w?.counts.steady ?? "-", hint: "No sign of load, and no room shown." },
+                    { key: "room", figure: "has_room", label: "Has room", value: w?.counts.hasRoom ?? "-", hint: "No sign of load, and room shown. Never someone away soon." },
                 ]} />
             )}
 

@@ -91,6 +91,19 @@ describe("Overview", () => {
         expect(asked.find((q) => q.get("from") === "2026-09-01")!.get("to")).toBeTruthy();
     });
 
+    it("opens on the days in its link, as its own period when they are one", async () => {
+        const asked: URLSearchParams[] = [];
+        const record = http.get("/api/reports/overview", ({ request }) => { asked.push(new URL(request.url).searchParams); return HttpResponse.json(overview.overview); });
+        const { unmount } = renderApp("/design/overview?from=2026-08-01&to=2026-08-31", nadia, record, ...overviewHandlers);
+        expect(await screen.findByRole("tab", { name: "Custom" })).toHaveAttribute("aria-selected", "true");
+        await waitFor(() => expect(asked[0]?.get("from")).toBe("2026-08-01"));
+        expect(asked[0].get("to")).toBe("2026-08-31");
+        unmount();
+
+        renderApp("/design/overview?from=2026-09-01&to=2026-09-30", nadia, record, ...overviewHandlers);
+        expect(await screen.findByRole("tab", { name: "This month" })).toHaveAttribute("aria-selected", "true");
+    });
+
     it("keeps the money cards, and every money request, for financial:view", async () => {
         const asked: string[] = [];
         renderApp("/design/overview", withPermissions(nadia, { revoke: [P.FINANCIAL_VIEW] }),

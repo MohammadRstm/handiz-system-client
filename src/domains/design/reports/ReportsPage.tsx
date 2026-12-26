@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { downloadFile } from "@/api/download";
 import { errorMessage } from "@/api/errors";
@@ -11,10 +10,13 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { toast } from "@/shared/components/Feedback/toast";
 import { ChipGroup, Segmented } from "@/shared/components/Forms/Filters";
+import DaysInput from "@/shared/components/Forms/DaysInput";
 import Select from "@/shared/components/Forms/Select";
-import { addDays, companyToday, fmtDate, fmtDur, fmtH, fmtMonthY, fmtNumber } from "@/shared/format/time";
-import { quarterEnd, quarterLabel, quarterOf, quarterStart, type PeriodKind } from "@/shared/format/periods";
+import { addDays, companyToday, fmtDate, fmtDur, fmtH, fmtMonthY, fmtNumber, isMonthKey } from "@/shared/format/time";
+import { daysLabel, monthEnd, quarterEnd, quarterLabel, quarterOf, quarterStart, type PeriodKind } from "@/shared/format/periods";
+import { DAYS, linkedDays, useLinkedChoice, type Days } from "@/shared/hooks/useLinkedChoice";
 import Icon from "@/shared/icons/Icon";
+import { useOnScreen } from "@/shared/utils/protonScreen";
 import { projectLabel } from "../../shared/projects/projectCodes";
 import { useProjects } from "../../shared/projects/projectsApi";
 import { usePeopleWork } from "../people/peopleWorkApi";
@@ -26,8 +28,33 @@ import { loadFailed } from "@/api/queryState";
 type Tab = "overview" | "projects" | "people" | "utilization" | "money" | "entries";
 const TABS: Tab[] = ["overview", "projects", "people", "utilization", "money", "entries"];
 
+/** The most days a report covers (WorkReportQueryValidator). */
+const MAX_DAYS = 3 * 366;
+
+/** The period picked: a quarter or a year keeps which one, and a custom one its days. */
+type Choice = { period: PeriodKind; quarter: string; year: string; days: Days };
+
+/** Some days as the page's own period: a quarter or a year with a button, this month, the last 30 days, else the days themselves. */
+function choiceOf(days: Days, today: string): Choice {
+    const now = quarterOf(today);
+    const same = (period: PeriodKind, year = now.year, quarter = now.quarter) => {
+        const range = rangeOf({ period, year: String(year), quarter: String(quarter), days }, today);
+        return range.from === days.from && range.to === days.to ? { period, year: String(year), quarter: String(quarter), days } : null;
+    };
+    const years = [now.year, now.year - 1];
+    return same("month") ?? same("30d")
+        ?? years.flatMap((year) => [1, 2, 3, 4].map((quarter) => same("quarter", year, quarter))).find((choice) => choice != null)
+        ?? years.map((year) => same("year", year)).find((choice) => choice != null)
+        ?? { period: "custom", year: String(now.year), quarter: String(now.quarter), days };
+}
+
+/** An id a link names (?project=12), as the filters keep it. */
+const linkedId = (params: URLSearchParams, name: string) => (/^[1-9]\d*$/.test(params.get(name) ?? "") ? params.get(name) : null);
+
 /** The days a report covers, as the prototype's Reports page picks them. */
-function rangeOf(period: PeriodKind, year: number, quarter: number, today: string): { from: string; to: string; label: string } {
+function rangeOf(choice: Choice, today: string): { from: string; to: string; label: string } {
+    const { period } = choice, year = +choice.year, quarter = +choice.quarter;
+    if (period === "custom") return { ...choice.days, label: daysLabel(choice.days.from, choice.days.to, today) };
     if (period === "month") return { from: `${today.slice(0, 7)}-01`, to: today, label: fmtMonthY(today) };
     if (period === "30d") return { from: addDays(today, -29), to: today, label: "Last 30 days" };
     const from = period === "year" ? `${year}-01-01` : quarterStart(year, quarter);
@@ -48,17 +75,24 @@ export default function ReportsPage() {
     const tab: Tab = requested && TABS.includes(requested) ? requested : "overview";
     const setTab = (t: Tab) => { params.set("tab", t); setParams(params, { replace: true }); };
     const thisMonth = today.slice(0, 7);
-    const [month, setMonth] = useState(thisMonth);
-    const [period, setPeriod] = useState<PeriodKind>("quarter");
-    const [quarter, setQuarter] = useState(String(now.quarter));
-    const [year, setYear] = useState(String(now.year));
-    const [projectId, setProjectId] = useState("all");
-    const [personId, setPersonId] = useState("all");
+    // the filters are the page's own until the link names some (?from=&to=, ?project=, ?person=, ?month=)
+    const [month, setMonth] = useLinkedChoice<string>(["month"], (link) => {
+        const asked = link.get("month");
+        return isMonthKey(asked) && asked <= thisMonth ? asked : null;
+    }, thisMonth);
+    const [choice, choose] = useLinkedChoice<Choice>(DAYS, (link) => {
+        const linked = linkedDays(link, { maxDays: MAX_DAYS });
+        return linked && choiceOf(linked, today);
+    }, { period: "quarter", quarter: String(now.quarter), year: String(now.year), days: { from: addDays(today, -29), to: today } });
+    const { period, quarter, year } = choice;
+    const [projectId, setProjectId] = useLinkedChoice<string>(["project"], (link) => linkedId(link, "project"), "all");
     const seesWork = permissions.has(P.WORK_ENTRY_VIEW_ALL);
     const seesMoney = permissions.has(P.FINANCIAL_VIEW);
     const seesUtilization = permissions.has(P.REPORT_VIEW);
+    // one person's work is for those who see everyone's, who have its picker
+    const [personId, setPersonId] = useLinkedChoice<string>(["person"], (link) => (seesWork ? linkedId(link, "person") : null), "all");
 
-    const range = rangeOf(period, +year, +quarter, today);
+    const range = rangeOf(choice, today);
     const scope: ReportScope = {
         from: range.from, to: range.to,
         projectId: projectId === "all" ? undefined : +projectId,
@@ -66,6 +100,7 @@ export default function ReportsPage() {
     };
     const shownTab: Tab = (tab === "money" && !seesMoney) || (tab === "entries" && !seesWork) || (tab === "utilization" && !seesUtilization) ? "overview" : tab;
     const utilization = shownTab === "utilization";
+    useOnScreen({ tab: shownTab, ...(utilization ? { from: `${month}-01`, to: month === thisMonth ? today : monthEnd(month) } : { from: range.from, to: range.to }) });
     // the utilization is a month of its own: the work report's period doesn't apply to it
     const query = useWorkReport(scope, !utilization);
     const projects = useProjects({ domain: "design", pageSize: 100 }, permissions.has(P.PROJECT_VIEW)).data?.items ?? [];
@@ -105,14 +140,16 @@ export default function ReportsPage() {
             {utilization ? <UtilizationTab month={month} thisMonth={thisMonth} onMonth={setMonth} tabs={tabs} people={people} /> : (
                 <>
                     <div className="filters">
-                        <Segmented value={period} onChange={setPeriod} aria-label="Period" options={[
+                        <Segmented value={period} onChange={(next) => choose({ ...choice, period: next })} aria-label="Period" options={[
                             { value: "quarter", label: "Quarter" }, { value: "month", label: "This month" }, { value: "30d", label: "Last 30 days" }, { value: "year", label: "Year" },
+                            { value: "custom", label: "Custom" },
                         ]} />
+                        {period === "custom" && <DaysInput days={choice.days} onChange={(days) => choose({ ...choice, days })} />}
                         {period === "quarter" && (
-                            <ChipGroup value={quarter} onChange={setQuarter} aria-label="Quarter" options={["1", "2", "3", "4"].map((q) => ({ value: q, label: `Q${q}` }))} />
+                            <ChipGroup value={quarter} onChange={(next) => choose({ ...choice, quarter: next })} aria-label="Quarter" options={["1", "2", "3", "4"].map((q) => ({ value: q, label: `Q${q}` }))} />
                         )}
                         {(period === "quarter" || period === "year") && (
-                            <Select className="select sm" style={{ width: 92 }} aria-label="Year" value={year} onChange={setYear}
+                            <Select className="select sm" style={{ width: 92 }} aria-label="Year" value={year} onChange={(next) => choose({ ...choice, year: next })}
                                 options={[now.year, now.year - 1].map((y) => ({ value: String(y), label: String(y) }))} />
                         )}
                         <div className="grow" />
@@ -126,11 +163,11 @@ export default function ReportsPage() {
 
                     {loadFailed(query) ? <div className="panel"><div className="panel-body"><LoadError error={query.error} retry={() => query.refetch()} what="the report" /></div></div> : (
                         <>
-                            <KpiStrip loading={!r} items={[
-                                { key: "hours", label: "Hours logged", value: fmtNumber(Math.round((r?.totalMinutes ?? 0) / 60)), unit: "h" },
-                                { key: "entries", label: "Work entries", value: fmtNumber(r?.entryCount ?? 0) },
-                                { key: "projects", label: "Projects with activity", value: r?.projectCount ?? 0 },
-                                { key: "people", label: "People logging", value: r?.peopleCount ?? 0 },
+                            <KpiStrip spot="reports_figures" loading={!r} items={[
+                                { key: "hours", figure: "hours", label: "Hours logged", value: fmtNumber(Math.round((r?.totalMinutes ?? 0) / 60)), unit: "h" },
+                                { key: "entries", figure: "entries", label: "Work entries", value: fmtNumber(r?.entryCount ?? 0) },
+                                { key: "projects", figure: "projects", label: "Projects with activity", value: r?.projectCount ?? 0 },
+                                { key: "people", figure: "people", label: "People logging", value: r?.peopleCount ?? 0 },
                                 { key: "avg", label: "Average entry", value: r?.entryCount ? fmtDur(r.averageEntryMinutes) : "-" },
                                 {
                                     key: "busiest", label: "Busiest week", value: r?.busiestWeek?.minutes ? fmtH(r.busiestWeek.minutes) : "-",

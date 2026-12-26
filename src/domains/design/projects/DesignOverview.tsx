@@ -19,15 +19,18 @@ import Select from "@/shared/components/Forms/Select";
 import { SearchInput, Segmented } from "@/shared/components/Forms/Filters";
 import { Avatars, PersonAvatar, PersonLine } from "@/shared/components/Identity/People";
 import useDebounce from "@/shared/hooks/useDebounce";
+import { DAYS, linkedDays, useLinkedChoice } from "@/shared/hooks/useLinkedChoice";
 import { chartColors } from "@/shared/format/color";
 import { money } from "@/shared/format/money";
+import { daysLabel } from "@/shared/format/periods";
 import { addDays, dayKey, daysBetween, fmtDate, fmtDateY, fmtDur, fmtDurShort, fmtH, fmtNumber, relDay, startOfWeek } from "@/shared/format/time";
 import { cx } from "@/shared/utils/cx";
+import { useOnScreen } from "@/shared/utils/protonScreen";
 import { useDomainPeople } from "../../shared/people/peopleApi";
 import type { Project } from "../../shared/projects/projectsApi";
 import { companyNow } from "../work/day";
 import ContributorDrawer, { type WorkRange } from "./ContributorDrawer";
-import { rangeOptions, type RangeKey } from "./ranges";
+import { rangeOptions, type RangeKey, type ShownRange } from "./ranges";
 import { useLinkedId } from "./useLinkedParam";
 import EntryModal from "./EntryModal";
 import { useLatestEntry, useProjectTimeline, useProjectWork, type Contributor, type ProjectWork } from "./projectWorkApi";
@@ -142,9 +145,15 @@ export function DesignContributors({ project }: { project: Project }) {
     const [entry, setEntry] = useState<number | null>(null);
     const [search, setSearch] = useState("");
     const [workQ, setWorkQ] = useState("");
-    const [rangeKey, setRangeKey] = useState<RangeKey>("all");
-    const ranges = rangeOptions(project, today);
-    const range = ranges[rangeKey];
+    // the days a link names (?from=&to=) are one more range in the picker while they show
+    const own = rangeOptions(project, today);
+    const [params] = useSearchParams();
+    const linked = linkedDays(params, {}, today);
+    const [rangeKey, setRangeKey] = useLinkedChoice<ShownRange>(DAYS, () =>
+        linked && ((Object.keys(own) as RangeKey[]).find((k) => own[k].from === linked.from && own[k].to === linked.to) ?? "linked"), "all");
+    const ranges: Partial<Record<ShownRange, WorkRange>> = rangeKey === "linked" && linked ? { ...own, linked: { ...linked, label: daysLabel(linked.from, linked.to, today) } } : own;
+    const range = ranges[rangeKey] ?? own.all;
+    useOnScreen({ from: range.from, to: range.to });
     const text = useDebounce({ value: workQ.trim(), debounceTimeMs: 250 });
     const filtered = useProjectWork(project.id, { from: range.from, to: range.to, search: text || undefined });
 
@@ -178,13 +187,13 @@ function Kpis({ project, work: w }: { project: Project; work: ProjectWork | unde
             </div>
         ),
     };
-    if (!seesWork) return <KpiStrip items={[progress]} />;
+    if (!seesWork) return <KpiStrip spot="project_figures" items={[progress]} />;
     const normal = (w?.totalMinutes ?? 0) - (w?.totalOvertimeMinutes ?? 0);
 
     return (
-        <KpiStrip loading={!w} items={[
+        <KpiStrip spot="project_figures" loading={!w} items={[
             {
-                key: "hours", label: "Total hours", value: fmtH(w?.totalMinutes ?? 0),
+                key: "hours", figure: "hours", label: "Total hours", value: fmtH(w?.totalMinutes ?? 0),
                 sub: w?.totalOvertimeMinutes ? <span>{fmtH(normal)} normal · <span className="ot-text">{fmtH(w.totalOvertimeMinutes)} overtime</span></span> : undefined,
                 delta: w && <Delta value={w.minutesLast14Days} prev={w.minutesPrevious14Days} label="last 14 days vs previous" />,
             },
@@ -192,9 +201,9 @@ function Kpis({ project, work: w }: { project: Project; work: ProjectWork | unde
                 key: "scope", label: "Outside the scope", value: fmtH(w?.outsideScopeMinutes ?? 0),
                 sub: <span>{w?.outsideScopeMinutes ? `${Math.round(w.outsideScopeMinutes / Math.max(1, w.totalMinutes) * 100)}% of the hours, asked for beyond what was agreed` : "all within what was agreed"}</span>,
             },
-            { key: "entries", label: "Work entries", value: fmtNumber(w?.entryCount ?? 0), sub: <span>avg {w?.entryCount ? fmtDur(w.totalMinutes / w.entryCount) : "-"} per entry</span> },
+            { key: "entries", figure: "entries", label: "Work entries", value: fmtNumber(w?.entryCount ?? 0), sub: <span>avg {w?.entryCount ? fmtDur(w.totalMinutes / w.entryCount) : "-"} per entry</span> },
             {
-                key: "people", label: "Contributors", value: w?.contributorCount ?? 0,
+                key: "people", figure: "people", label: "Contributors", value: w?.contributorCount ?? 0,
                 sub: <Avatars people={(w?.contributors ?? []).map((c) => ({ id: c.userId, name: c.name }))} max={6} link />,
             },
             progress,
@@ -223,9 +232,9 @@ type ContributorsProps = {
     error: unknown;
     retry: () => void;
     range: WorkRange;
-    rangeKey: RangeKey;
-    ranges: Record<RangeKey, WorkRange>;
-    setRangeKey: (k: RangeKey) => void;
+    rangeKey: ShownRange;
+    ranges: Partial<Record<ShownRange, WorkRange>>;
+    setRangeKey: (k: ShownRange) => void;
     search: string;
     setSearch: (v: string) => void;
     workQ: string;
@@ -269,7 +278,7 @@ function Contributors({ work, error, retry, range, rangeKey, ranges, setRangeKey
                     <SearchInput width={150} value={search} onChange={setSearch} placeholder="Find person" />
                     <SearchInput width={160} icon="filter" value={workQ} onChange={setWorkQ} placeholder="Filter work text" />
                     <Select className="select sm" style={{ width: 150 }} aria-label="Range" value={rangeKey} onChange={setRangeKey}
-                        options={(Object.keys(ranges) as RangeKey[]).map((k) => ({ value: k, label: ranges[k].label }))} />
+                        options={(Object.keys(ranges) as ShownRange[]).map((k) => ({ value: k, label: ranges[k]?.label ?? "" }))} />
                     {seesMoney && (
                         <Segmented value={showCost ? "cost" : "hours"} onChange={(v) => setShowCost(v === "cost")} aria-label="Share of"
                             options={[{ value: "hours", label: "Hours" }, { value: "cost", label: "Cost" }]} />
