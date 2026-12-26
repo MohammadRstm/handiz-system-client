@@ -3,12 +3,12 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { toApiError } from "@/api/errors";
 import { onSessionReset } from "@/app/session/sessionReset";
 import {
-    fetchProtonChat, useReadMyProtonActions, useRefreshAfterDecision, useRefreshChats, useRefreshFollowUps, useRefreshMemoryFile, type AskBody, type ProtonChoice, type ProtonDecided, type ProtonQuickReplyOption,
+    fetchProtonChat, useReadMyProtonActions, useRefreshAfterDecision, useRefreshChats, useRefreshFollowUps, useRefreshMemoryFile, writeOutVoiceNote, type AskBody, type ProtonChoice, type ProtonDecided, type ProtonQuickReplyOption,
 } from "./protonApi";
 import { cardState, chatOf, emptyChat, endedLine, mayHaveChanged, type ProtonTurn } from "./protonChat";
 import { parseBlocks } from "./protonFigures";
 import { changesSince } from "./protonLost";
-import { answered, answering, asking, celebrate, changeChat, currentChat, failed, heard, protonSession, stopped, useProton, wrote } from "./protonStore";
+import { answered, answering, asking, celebrate, changeChat, chatShown, currentChat, failed, heard, protonSession, stopped, useProton, wrote } from "./protonStore";
 import { streamQuestion } from "./protonStream";
 import { startVoice, tellVoiceAnswer, type VoiceAnswer } from "./protonVoice";
 import { useRunProtonCommands } from "./uiCommands";
@@ -141,7 +141,7 @@ export function useProtonConversation() {
             // there; a button belonged to the old chat, so the person asks again in their own words.
             changeChat((c) => ({ ...c, conversationId: null }));
             add({ from: "note", text: body.text && !retried ? failure.message : `${failure.message} Could you ask that again?` });
-            if (body.text && !retried) return await send(null, { text: body.text }, true);
+            if (body.text && !retried) return await send(null, { text: body.text, voiceNote: body.voiceNote }, true);
             failed();
             return { kind: "failed", message: failure.message, code: failure.code };
         } finally {
@@ -169,14 +169,39 @@ export function useProtonConversation() {
             await settled.current;
         }
 
-        add({ from: "you", text });
+        add({ from: "you", text, said: true });
         const answer = send(currentChat().conversationId, { text, voice });
         settled.current = answer;
         return answer;
     };
 
+    /**
+     * A recorded voice note: written out in words, then asked in the chat like a typed question. It rejects with the
+     * API's error when it couldn't be written out, so the person can send the same recording again.
+     */
+    const voiceNote = async (recording: Blob): Promise<void> => {
+        const asker = protonSession();
+        let text: string;
+        try {
+            text = await writeOutVoiceNote(recording);
+        } catch (error) {
+            if (chatShown() || protonSession() !== asker) throw error;
+            // the panel was closed meanwhile, and the recording went with it: the chat says why nothing was asked
+            failed();
+            add({ from: "error", text: toApiError(error).message });
+            return;
+        }
+
+        // something else may have been asked meanwhile, with a button or in the panel opened again: it is answered first
+        if (running.current) await settled.current;
+        if (protonSession() !== asker || currentChat().locked) return;
+        add({ from: "you", text, said: true });
+        settled.current = send(currentChat().conversationId, { text, voiceNote: true });
+    };
+
     return {
         pending,
+        voiceNote,
         question: (text: string) => submit(text, { text }),
         // a button sends only what it is; the API checks it was offered and writes the question itself
         pick: (choice: ProtonChoice) => submit(choice.label, { choice: { type: choice.type, id: choice.id } }),

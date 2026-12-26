@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useProton } from "../protonStore";
 import { endVoice, tellVoice, useVoice, voiceActive } from "../protonVoice";
 import { startWakeListener, type WakeListener } from "./wakeListener";
 
@@ -34,13 +35,15 @@ function remember(on: boolean) {
 /**
  * Listens for "Hey Proton" while the person has it on and the page is open. A call starts Proton's voice through
  * `onCall`, has Proton greet them, and hangs up if they then say nothing. Listening pauses while the voice runs, so
- * Proton never hears itself.
+ * Proton never hears itself, and while a voice note is recorded, so its words never start a call.
  */
 export function useHeyProton(onCall: () => void, greeting: string) {
     const [on, setOn] = useState(chosen);
     const [listening, setListening] = useState<ListenerState>("loading");
     const voice = useVoice();
-    const busy = voiceActive(voice.status);
+    const talking = voiceActive(voice.status);
+    const { recording } = useProton();
+    const busy = talking || recording;
     const status: HeyProtonStatus = !on ? "off" : busy ? "paused" : listening;
     const listener = useRef<WakeListener | null>(null);
     const quietUntil = useRef(0);
@@ -53,7 +56,7 @@ export function useHeyProton(onCall: () => void, greeting: string) {
         onCall();
     });
 
-    // the listener runs while it is on and the voice isn't
+    // the listener runs while it is on and nothing else uses the microphone
     useEffect(() => {
         if (!on || busy) return;
         let cancelled = false;
@@ -101,13 +104,13 @@ export function useHeyProton(onCall: () => void, greeting: string) {
 
     // a call nobody answers is hung up
     useEffect(() => {
-        if (!busy || !called.current) return;
+        if (!talking || !called.current) return;
         const current = called.current;
         const id = setTimeout(() => {
             if (called.current === current && !current.answered) void endVoice();
         }, Math.max(0, current.at + NO_ANSWER_MS - Date.now()));
         return () => clearTimeout(id);
-    }, [busy]);
+    }, [talking]);
 
     const turn = (next: boolean) => {
         remember(next);

@@ -92,7 +92,12 @@ export default function ProtonThread({ chat, conversation, linkOf, draft, status
                     <div className={cx("msg-bubble", turn.from === "you" && "mine", i > lastTurn && "proton-draft")}>
                         {turn.from === "proton"
                             ? <TypedAnswer text={turn.text} writing={i > lastTurn} fresh={turn.askedAt != null && turn.askedAt === watched} />
-                            : <div className="msg-text" dir="auto">{turn.text}</div>}
+                            : (
+                                <div className="msg-text" dir="auto">
+                                    {turn.from === "you" && turn.said && <span className="proton-said" title="Said, not typed"><Icon name="mic" /></span>}
+                                    {turn.text}
+                                </div>
+                            )}
                         {turn.from === "proton" && turn.refs.length > 0 && (
                             <div className="chips proton-refs">
                                 {turn.refs.map((ref) => {

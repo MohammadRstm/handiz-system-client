@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { http } from "@/api/http";
 import type { Schemas } from "@/api/types";
+import { voiceForm } from "@/shared/voice/uploadVoice";
 
 export type ProtonReply = Schemas["ProtonReplyResponse"];
 export type ProtonPendingAction = Schemas["ProtonPendingAction"];
@@ -42,6 +43,8 @@ export type AskBody = {
     suggestion?: number;
     /** A question said in a voice session: the session, and the voice model's id for this request (asked once). */
     voice?: { sessionId: string; delegationId: string };
+    /** `text` is a voice note written out: Proton answers it like a typed question, and checks what may be misheard. */
+    voiceNote?: boolean;
 };
 
 // every key starts with "proton"
@@ -293,6 +296,11 @@ export function useClearMemoryFile() {
         mutationFn: async () => { await http.delete("/proton/memory-file"); },
         onSettled: refresh,
     });
+}
+
+/** Has a recorded voice note written out in words. The API keeps nothing of the recording. */
+export async function writeOutVoiceNote(recording: Blob) {
+    return (await http.post<Schemas["ProtonVoiceNoteResponse"]>("/proton/voice-notes", voiceForm(recording))).data.text;
 }
 
 /**

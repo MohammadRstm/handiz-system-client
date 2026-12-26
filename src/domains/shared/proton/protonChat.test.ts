@@ -101,6 +101,16 @@ describe("Proton's kept chat", () => {
         expect(chatOf(stored()).turns[0]).toMatchObject({ from: "proton", memory: [] });
     });
 
+    it("shows which questions of a saved chat were said rather than typed", () => {
+        const question = { role: "user" as const, refs: [], sources: [], cards: [], blocks: [], createdAt: "2026-12-26T09:00:00Z" };
+        const stored = {
+            id: "c1", title: "This year", createdAt: "2026-12-26T09:00:00Z", updatedAt: "2026-12-26T09:00:00Z", canContinue: true, hidden: null,
+            messages: [{ ...question, seq: 1, origin: "spoken", text: "How did we do?" }, { ...question, seq: 2, origin: "typed", text: "And last year?" }],
+        } as unknown as ProtonSavedChat;
+
+        expect(chatOf(stored).turns).toEqual([{ from: "you", text: "How did we do?", said: true }, { from: "you", text: "And last year?", said: false }]);
+    });
+
     it("keeps a decided card as it was", () => {
         saveChat(2, { ...chat, actions: { a1: { kind: "done", message: "Alpha is on hold." } } });
         expect(loadChat(2).actions).toEqual({ a1: { kind: "done", message: "Alpha is on hold." } });

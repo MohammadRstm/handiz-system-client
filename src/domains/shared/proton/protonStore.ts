@@ -41,6 +41,8 @@ export type ProtonState = {
     navigations: number;
     /** The Proton page is showing the chat: the panel and blob step aside, and replies are seen there. */
     onPage: boolean;
+    /** The person is recording a voice note: the orb listens, and "Hey Proton" doesn't. */
+    recording: boolean;
 };
 
 const ERROR_MS = 3_000;
@@ -52,7 +54,7 @@ const WRITING = "Writing the answer…";
 
 const initial: ProtonState = {
     userId: null, chat: emptyChat, open: false, askedAt: null, status: null, tools: [], tool: null, draft: null, talkingUntil: 0, voice: 0, announce: null,
-    errorUntil: 0, happyUntil: 0, unseen: 0, peek: null, navigations: 0, onPage: false,
+    errorUntil: 0, happyUntil: 0, unseen: 0, peek: null, navigations: 0, onPage: false, recording: false,
 };
 
 let state = initial;
@@ -93,6 +95,11 @@ export const changeChat = (update: (chat: ProtonChat) => ProtonChat) => set({ ch
 /** The Proton page shows the chat (or stops): while it does, the panel is closed and nothing waits unseen. */
 export const showingPage = (onPage: boolean) => set(onPage ? { onPage, open: false, unseen: 0, peek: null } : { onPage });
 
+export const recordingNote = (recording: boolean) => set({ recording });
+
+/** The chat is on screen, in the panel or on the Proton page. */
+export const chatShown = () => state.open || state.onPage;
+
 /** The chat as it is now, for work that outlives a render (a voice conversation). */
 export const currentChat = () => state.chat;
 
@@ -116,7 +123,7 @@ export function wrote(trip: number, text: string) {
 
 /** The reply is in: if nobody is looking (neither the panel nor the Proton page), it waits as unseen. */
 export function answered(answer: string, navigated: boolean) {
-    const seen = state.open || state.onPage;
+    const seen = chatShown();
     // the preview and the announcement are plain text: the answer's markdown is drawn only in the chat
     const text = plainText(answer);
     const line = text.replace(/\s+/g, " ");
