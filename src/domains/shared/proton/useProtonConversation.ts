@@ -7,8 +7,10 @@ import {
 } from "./protonApi";
 import { cardState, chatOf, emptyChat, endedLine, mayHaveChanged, type ProtonTurn } from "./protonChat";
 import { parseBlocks } from "./protonFigures";
+import type { EvidencePlace, OpenedPage, ProtonEvidence } from "./guidance/guidance";
+import { useGuidance } from "./guidance/useGuidance";
 import { changesSince } from "./protonLost";
-import { answered, answering, asking, celebrate, changeChat, chatShown, currentChat, failed, heard, protonSession, stopped, useProton, wrote } from "./protonStore";
+import { answered, answering, asking, celebrate, changeChat, chatShown, currentChat, failed, heard, openedFromChat, protonSession, stopped, useProton, wrote } from "./protonStore";
 import { streamQuestion } from "./protonStream";
 import { startVoice, tellVoiceAnswer, type VoiceAnswer } from "./protonVoice";
 import { useRunProtonCommands } from "./uiCommands";
@@ -35,12 +37,13 @@ export function useProtonConversation() {
     const refreshFollowUps = useRefreshFollowUps();
     const page = useProtonPageContext();
     const run = useRunProtonCommands();
+    const guidance = useGuidance(run);
     const { chat, askedAt } = useProton();
     const running = useRef<AbortController | null>(null);
     const settled = useRef<Promise<unknown>>(Promise.resolve());
     // a voice conversation asks long after the render that started it: it reads the page and the runner as they are now
-    const latest = useRef({ page, run });
-    useLayoutEffect(() => { latest.current = { page, run }; });
+    const latest = useRef({ page, run, guidance });
+    useLayoutEffect(() => { latest.current = { page, run, guidance }; });
 
     // Signing out, or another account signing in in another tab, ends the question running: its answer belongs to the
     // person who asked, never to whoever comes next. So does the host going away.
@@ -76,15 +79,28 @@ export function useProtonConversation() {
         const controller = new AbortController();
         running.current = controller;
         const asker = protonSession();
+        // a fill that waits for its form, or a part looked for on a page, says later what became of it, in this person's chat only
+        const report = (message: string) => {
+            if (protonSession() === asker) add({ from: "note", text: message });
+        };
+        // the page the answer explains opens while it is written, once an answer, when that takes nothing from the person
+        let shown: { evidence: ProtonEvidence; opened: OpenedPage } | null = null;
+        const guide = (given: ProtonEvidence | null | undefined) => {
+            const evidence = latest.current.guidance.openable(given);
+            if (shown || !evidence?.main || controller.signal.aborted || protonSession() !== asker) return evidence;
+            const opened = latest.current.guidance.guide(evidence.main, sentAt, report);
+            if (opened) shown = { evidence, opened };
+            return evidence;
+        };
         try {
-            const reply = await streamQuestion({ conversationId, page: latest.current.page, ...body }, { onStatus: heard, onDelta: wrote }, controller.signal);
+            const reply = await streamQuestion({ conversationId, page: latest.current.page, ...body }, { onStatus: heard, onDelta: wrote, onEvidence: guide }, controller.signal);
             // asked by someone who has since signed out: nothing of it reaches the chat, the page or the cache
             if (protonSession() !== asker) return { kind: "replaced" };
             queryClient.setQueryData(["proton", "usage"], reply.usage);
-            // a fill that waits for its form says later what became of it, in this person's chat only
-            const did = latest.current.run(reply.uiCommands, (message) => {
-                if (protonSession() === asker) add({ from: "note", text: message });
-            });
+            const did = latest.current.run(reply.uiCommands, report);
+            // an API from before answers pointed at pages sends none
+            const evidence = guide((reply as Partial<typeof reply>).evidence);
+            const placed = shown as { evidence: ProtonEvidence; opened: OpenedPage } | null;
             // What the person's own words settled while this was answered: a card they said yes or no to changes
             // where it stands, and a small change done at once is shown under this answer, already finished. An
             // API from before this existed sends none.
@@ -104,6 +120,7 @@ export function useProtonConversation() {
                         from: "proton", text: reply.reply, refs: reply.refs, sources: reply.sources,
                         cards: [...decided.filter((d) => d.atOnce).map((d) => d.action), ...reply.pendingActions],
                         choices: reply.choices, quickReplies: reply.quickReplies, suggestions: reply.suggestions, did, blocks: parseBlocks(reply.blocks),
+                        evidence: placed ? { ...placed.evidence, opened: placed.opened } : evidence && { ...evidence, opened: null },
                         memory, commitments, ...answering(),
                     },
                 ],
@@ -118,7 +135,7 @@ export function useProtonConversation() {
             answered(reply.reply, did?.startsWith("Opened ") === true);
             // the answer was saved with the chat: the list of chats shows it
             refreshChats();
-            return { kind: "answer", reply };
+            return { kind: "answer", reply, opened: placed?.evidence.main?.opens.label };
         } catch (error) {
             if (protonSession() !== asker) return { kind: "replaced" };
             if (controller.signal.aborted) {
@@ -148,6 +165,10 @@ export function useProtonConversation() {
             if (running.current === controller) running.current = null;
         }
     };
+
+    const settleEvidence = (turn: number, opened: OpenedPage | null) => changeChat((c) => ({
+        ...c, turns: c.turns.map((t, i) => (i === turn && t.from === "proton" && t.evidence ? { ...t, evidence: { ...t.evidence, opened } } : t)),
+    }));
 
     const pending = askedAt != null;
     const submit = (shown: string, body: Ask) => {
@@ -208,6 +229,18 @@ export function useProtonConversation() {
         reply: (option: ProtonQuickReplyOption) => submit(option.label, { reply: option.reply }),
         suggest: (suggestion: string, index: number) => submit(suggestion, { suggestion: index }),
         stop: () => running.current?.abort(),
+        /** Opens a page an answer points at, from its button: `main` when it is the answer's main one. */
+        show: (turn: number, place: EvidencePlace, main: boolean) => {
+            const opened = guidance.open(place, (message) => add({ from: "note", text: message }));
+            if (!opened) return;
+            if (main) settleEvidence(turn, opened);
+            openedFromChat();
+        },
+        /** Back to where the person was before an answer's page opened. */
+        back: (turn: number, from: NonNullable<OpenedPage["from"]>) => {
+            settleEvidence(turn, null);
+            guidance.back(from);
+        },
         talk: () => startVoice({
             conversationId: currentChat().conversationId,
             ask: say,

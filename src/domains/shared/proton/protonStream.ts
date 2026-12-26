@@ -1,11 +1,12 @@
 import { ApiError, type ApiErrorBody } from "@/api/errors";
 import { refreshSession, sessionExpired } from "@/api/http";
 import { tokenStore } from "@/api/tokenStore";
+import type { ProtonEvidence } from "./guidance/guidance";
 import type { AskBody, ProtonReply } from "./protonApi";
 
 /*
- * Asking Proton live: POST /api/proton/messages/stream answers with Server-Sent Events (status, delta, then done or
- * error). It goes through fetch rather than the axios client, which can't read a body as it arrives, so the token
+ * Asking Proton live: POST /api/proton/messages/stream answers with Server-Sent Events (status, delta, evidence, then
+ * done or error). It goes through fetch rather than the axios client, which can't read a body as it arrives, so the token
  * and the one refresh on a 401 are done here the same way the client does them.
  */
 
@@ -15,6 +16,8 @@ export type StreamListener = {
     /** `tool`: the name on screen of the tool Proton is using, when it has one. */
     onStatus: (text: string, tool: string | null) => void;
     onDelta: (trip: number, text: string) => void;
+    /** Where the answer's figures show, as soon as Proton has chosen it: before or while it writes. */
+    onEvidence: (evidence: ProtonEvidence) => void;
 };
 
 /**
@@ -104,6 +107,7 @@ export async function streamQuestion(body: AskBody, listener: StreamListener, si
                 const data = JSON.parse(event.data) as Record<string, unknown>;
                 if (event.name === "status") listener.onStatus(String(data.text), typeof data.tool === "string" ? data.tool : null);
                 else if (event.name === "delta") listener.onDelta(Number(data.trip), String(data.text));
+                else if (event.name === "evidence") listener.onEvidence(data as unknown as ProtonEvidence);
                 else if (event.name === "done") reply = data as unknown as ProtonReply;
                 else if (event.name === "error") throw new ApiError(STATUS[String(data.type)] ?? 500, data as Partial<ApiErrorBody>);
             }

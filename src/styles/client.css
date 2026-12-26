@@ -22,9 +22,9 @@ table { line-height: normal; font-weight: normal; }
 .pg-anchor { scroll-margin-top: calc(var(--top-h) + 22px); }
 
 /* The parts of a page Proton scrolls to, and their rows (22 Dec 2026): they stop below the top bar (and above a phone's
-   bottom bar), and light up for two seconds. Nothing takes the keyboard. */
+   bottom bar), and light up for four seconds (spots.ts, LIT_MS). Nothing takes the keyboard. */
 [data-proton-spot], [data-proton-row], [data-proton-figure] { scroll-margin-top: calc(var(--top-h) + 14px); scroll-margin-bottom: calc(var(--bottom-nav-h) + 14px); }
-.proton-spot-lit { outline: 2px solid var(--accent); outline-offset: 3px; animation: proton-spot-lit 2s ease-out forwards; }
+.proton-spot-lit { outline: 2px solid var(--accent); outline-offset: 3px; animation: proton-spot-lit 4s ease-out forwards; }
 /* one figure of a strip: lit inside its tile, since the strip cuts off what is around it */
 .kpi.proton-spot-lit { outline-offset: -4px; }
 @keyframes proton-spot-lit { 0%, 70% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
@@ -376,6 +376,11 @@ table { line-height: normal; font-weight: normal; }
 /* a long choice (a post's caption) wraps inside the panel instead of pushing it sideways */
 .proton-choices .btn { max-width: 100%; height: auto; min-height: 27px; padding-top: 4px; padding-bottom: 4px; white-space: normal; text-align: left; overflow-wrap: anywhere; }
 .proton-did { margin-top: 6px; font-size: 11.5px; }
+/* where an answer's figures show: the page opened for it or a button to it, then the others behind it */
+.proton-evidence { margin-top: 8px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 11.5px; white-space: normal; }
+.proton-evidence .btn { max-width: 100%; height: auto; min-height: 27px; white-space: normal; text-align: left; }
+.proton-evidence .chips { flex-wrap: wrap; align-items: center; gap: 6px; }
+.proton-evidence .chip { height: auto; min-height: 26px; max-width: 100%; font-size: 11.5px; white-space: normal; text-align: left; }
 .proton-note { align-self: center; text-align: center; font-size: 11.5px; padding: 2px 8px; }
 .proton-suggestions { margin-top: 2px; }
 .proton-briefing { margin: 6px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 3px; white-space: normal; }

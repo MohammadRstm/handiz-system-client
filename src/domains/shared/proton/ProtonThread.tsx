@@ -8,6 +8,7 @@ import ProtonWelcome from "./ProtonWelcome";
 import ProtonFollowUpLine from "./ProtonFollowUpLine";
 import ProtonMemoryLine from "./ProtonMemoryLine";
 import SourcesNote from "./SourcesNote";
+import EvidenceLine from "./guidance/EvidenceLine";
 import { ToolsInUse, ToolsUsed } from "./ToolsUsed";
 import TypedAnswer from "./TypedAnswer";
 import { useRemember, type ProtonPendingAction, type ProtonRef } from "./protonApi";
@@ -126,6 +127,11 @@ export default function ProtonThread({ chat, conversation, linkOf, draft, status
                                     </button>
                                 ))}
                             </div>
+                        )}
+                        {turn.from === "proton" && turn.evidence && (
+                            <EvidenceLine evidence={turn.evidence} newest={i === lastTurn}
+                                onOpen={(place) => conversation.show(i, place, place === turn.evidence?.main)}
+                                onBack={() => turn.evidence?.opened?.from && conversation.back(i, turn.evidence.opened.from)} />
                         )}
                         {turn.from === "proton" && <SourcesNote sources={turn.sources} />}
                         {turn.from === "proton" && <ToolsUsed tools={turn.tools} />}

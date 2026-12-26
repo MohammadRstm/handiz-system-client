@@ -6,6 +6,7 @@ import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import type { BlobPrefs } from "./blob/blobPosition";
 import ProtonComposer from "./ProtonComposer";
+import { setOpensPages, useOpensPages } from "./guidance/guidance";
 import ProtonFollowUps from "./ProtonFollowUps";
 import ProtonMemories from "./ProtonMemories";
 import ProtonThread from "./ProtonThread";
@@ -41,6 +42,7 @@ export default function ProtonPanel({
     const input = useRef<HTMLTextAreaElement>(null);
     const [memories, setMemories] = useState(false);
     const [followUps, setFollowUps] = useState(false);
+    const opensPages = useOpensPages();
     const area = useArea();
     const navigate = useNavigate();
     const linkOf = useProtonShared()!.linkOf;
@@ -89,6 +91,9 @@ export default function ProtonPanel({
                             <button className="pop-item" role="menuitemcheckbox" aria-checked={prefs.look === "blob"}
                                 onClick={() => { onPrefs({ look: prefs.look === "blob" ? "orb" : "blob" }); close(); }}>
                                 {prefs.look === "blob" ? "Show the orb" : "Show the classic blob"}
+                            </button>
+                            <button className="pop-item" role="menuitemcheckbox" aria-checked={opensPages} onClick={() => { setOpensPages(!opensPages); close(); }}>
+                                {opensPages ? "Only offer pages" : "Open pages for me"}
                             </button>
                             <button className="pop-item" role="menuitem" onClick={() => { close(); goToChat(); }}>
                                 Go to chat

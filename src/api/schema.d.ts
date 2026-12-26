@@ -28749,6 +28749,15 @@ export interface components {
         /** @enum {unknown} */
         ProtonPageTab: "overview" | "projects" | "clients" | "billing" | "costs" | "insights" | "utilization" | "people" | "money" | "entries" | "monthly" | "annual" | "content" | "audience" | "publishing" | "campaigns" | "paid" | "transactions" | "advances" | null;
         /** @enum {unknown} */
+        ProtonEvidence: {
+            links: components["schemas"]["ProtonEvidencePlace"][];
+            main: null | components["schemas"]["ProtonEvidencePlace"];
+        };
+        ProtonEvidencePlace: {
+            differs: null | string;
+            fit: components["schemas"]["ProtonShownFit"];
+            opens: components["schemas"]["ProtonUiCommand"];
+        };
         ProtonForm: "client" | "meeting" | "new_project" | "edit_project" | "report_bug" | "invite" | "message" | "log_work" | "requirement" | "work_entry_comment" | "report_options" | "team" | "profile" | "file_rename" | "file_comment" | "portal_intro" | "portal_message" | "website_project" | "website_service" | "website_location" | "website_social_link" | "company_details" | "company_expense" | "materials" | "invoice" | "payment" | "project_expense" | "labour_week" | "schedule" | "hour_excuse";
         ProtonFormFill: {
             client: null | components["schemas"]["ClientFill"];
@@ -28943,6 +28952,7 @@ export interface components {
             /** Format: uuid */
             conversationId: string;
             decided: components["schemas"]["ProtonDecidedAction"][];
+            evidence: null | components["schemas"]["ProtonEvidence"];
             limited: boolean;
             memory: components["schemas"]["ProtonMemoryChange"][];
             pendingAction: null | components["schemas"]["ProtonPendingAction"];
@@ -28985,6 +28995,8 @@ export interface components {
         };
         /** @enum {unknown} */
         ProtonSettingsSection: "general" | "time" | "finance" | "projects" | "notifications" | "teams" | "admins" | "data" | "labels" | "contact" | "types" | "media" | null;
+        /** @enum {string} */
+        ProtonShownFit: "exact" | "near" | "sources" | "nowhere";
         ProtonSourceResponse: {
             comparedWith: null | string;
             label: string;

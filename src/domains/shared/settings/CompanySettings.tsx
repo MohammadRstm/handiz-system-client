@@ -15,6 +15,7 @@ import { uploadFile } from "../../design/work/workApi";
 import { companyToday, DAYS_LONG } from "@/shared/format/time";
 import { useCurrentUser } from "@/app/session/useSession";
 import FilledNote from "@/domains/shared/proton/FilledNote";
+import { setOpensPages, useOpensPages } from "@/domains/shared/proton/guidance/guidance";
 import { fillChange, useProtonForm } from "@/domains/shared/proton/formFill";
 import { useSaveCompanySettings, useSetLogo, useSetMyProtonOffers, useSetMyProtonSuggestions, useSetProtonFiles, useSetProtonSuggestions, useSetVoiceTranscripts, useSetWorkingTime, useWorkingTime, type CompanySettings, type WorkingTime } from "./settingsApi";
 import CompanyLook from "./CompanyLook";
@@ -236,6 +237,7 @@ function MyProtonSuggestions({ companyAllows }: { companyAllows: boolean }) {
     const me = useCurrentUser();
     const save = useSetMyProtonSuggestions();
     const offers = useSetMyProtonOffers();
+    const opensPages = useOpensPages();
     return (
         <div className="panel" style={{ marginBottom: 14 }}>
             <div className="panel-head">
@@ -259,6 +261,9 @@ function MyProtonSuggestions({ companyAllows }: { companyAllows: boolean }) {
                         <Toggle checked={me.protonSpeaksFirst} label="Let Proton offer to tell me things" disabled={offers.isPending}
                             onChange={(on) => offers.mutate(on, { onSuccess: saved(on ? "Proton will ask before it tells you things" : "Proton will only answer when you ask"), onError: notSaved })} />
                     } />
+                <SwitchRow title="Let Proton open the page it is explaining"
+                    description="When an answer rests on figures a page shows, Proton opens that page beside the chat and points at them, unless you are in the middle of something there. Off, it only offers the page as a button. Kept in this browser."
+                    control={<Toggle checked={opensPages} label="Let Proton open the page it is explaining" onChange={setOpensPages} />} />
             </div>
         </div>
     );

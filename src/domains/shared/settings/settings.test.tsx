@@ -146,6 +146,19 @@ describe("Settings", () => {
         await waitFor(() => expect(screen.getByRole("switch", { name: "Let Proton offer to tell me things" })).toHaveAttribute("aria-checked", "false"));
     });
 
+    it("lets anyone who uses Proton have it only offer the pages it explains, in this browser", async () => {
+        renderApp("/design/settings", rana, ...settingsHandlers);
+
+        const toggle = await screen.findByRole("switch", { name: "Let Proton open the page it is explaining" });
+        expect(toggle).toHaveAttribute("aria-checked", "true");
+        await userEvent.click(toggle);
+
+        expect(toggle).toHaveAttribute("aria-checked", "false");
+        expect(localStorage.getItem("proton:opens-pages")).toBe("no");
+        await userEvent.click(toggle);
+        expect(localStorage.getItem("proton:opens-pages")).toBeNull();
+    });
+
     it("lets a super admin give the app a lead's colours, orb and pictures, saying at once when a file isn't a picture", async () => {
         const look = recorder("put", "/api/company/branding", { ...settings.company, branding: { ...settings.company.branding, theme: "monochrome" } });
         const picture = recorder("put", "/api/company/sign-in-picture", settings.company);

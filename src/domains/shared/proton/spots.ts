@@ -8,8 +8,10 @@
 export const WAIT_MS = 8_000;
 /** How long a list may take to show its rows once the part is there, before the record opens on its own page instead. */
 export const ROW_WAIT_MS = 3_000;
-/** How long the part stays lit. */
-export const LIT_MS = 2_000;
+/** How long the part stays lit (client.css, proton-spot-lit): long enough to look up from the answer and see it. */
+export const LIT_MS = 4_000;
+/** The scroll itself is over by then, and the part is where it will be read. */
+export const SCROLLED_MS = 600;
 /** After the scroll the part is followed, scrolled to again whenever what loads above it pushes it, until it has kept still this long. */
 export const FOLLOW_MS = 2_000;
 /** And never for longer than this in all, however much the page keeps moving. */
@@ -35,6 +37,9 @@ const SHUT_OPENER = '[data-proton-opener][aria-expanded="false"]';
 export type SpotAsk = { spot: string; row?: { kind: string; id: number } | null; figure?: string | null; label: string };
 
 export type SpotResult = "shown" | "row_shown" | "row_missing" | "missing" | "closed";
+
+/** `moved`: the page is changing. `shown`: told the lit part, once the scroll to it is over. */
+type ShowOptions = { moved: boolean; signal?: AbortSignal; shown?: (part: HTMLElement) => void };
 
 function find(selector: string, within: ParentNode = document): HTMLElement | null {
     return within.querySelector<HTMLElement>(selector);
@@ -126,9 +131,12 @@ function placeOf(element: HTMLElement, scroller: HTMLElement | null): number {
  * down after the scroll, so it is scrolled to again whenever it moves, until it has kept still for FOLLOW_MS (at most
  * FOLLOW_MAX_MS in all). When the page draws the part anew (a list reloaded, the new page after the old), the new one
  * is found by `look`, by its name. Following stops at once when the person scrolls, clicks or types themselves, or a
- * newer answer takes over.
+ * newer answer takes over. `shown` is told once where the part ended up.
  */
-function follow(look: () => HTMLElement | null, first: HTMLElement, block: ScrollLogicalPosition, signal?: AbortSignal): void {
+function follow(
+    look: () => HTMLElement | null, first: HTMLElement, block: ScrollLogicalPosition,
+    { signal, shown }: Pick<ShowOptions, "signal" | "shown">,
+): void {
     const started = Date.now();
     let element = first;
     let scroller = scrollerOf(element);
@@ -173,6 +181,7 @@ function follow(look: () => HTMLElement | null, first: HTMLElement, block: Scrol
     };
 
     reveal(element, block);
+    if (shown) setTimeout(() => { if (!signal?.aborted && element.isConnected) shown(element); }, SCROLLED_MS);
     nextFrame(check);
 }
 
@@ -201,7 +210,7 @@ async function shownPart(spot: string, signal?: AbortSignal): Promise<HTMLElemen
  * or its one figure when Proton named one, following it while the page settles. `moved`: the page is changing, so an old page's part of
  * the same name is left alone for a moment. Says what became of it; nothing is opened here but a folded part.
  */
-export async function showSpot(ask: SpotAsk, options: { moved: boolean; signal?: AbortSignal }): Promise<SpotResult> {
+export async function showSpot(ask: SpotAsk, options: ShowOptions): Promise<SpotResult> {
     if (!NAME.test(ask.spot)) return "missing";
     if (options.moved) await pause(MOVE_MS);
     const start = Date.now();
@@ -220,7 +229,7 @@ export async function showSpot(ask: SpotAsk, options: { moved: boolean; signal?:
         };
         const found = await waitFor(look, Math.min(start + WAIT_MS, Date.now() + ROW_WAIT_MS) - Date.now(), options.signal);
         if (!found) return "row_missing";
-        if (!options.signal?.aborted) follow(look, found, "center", options.signal);
+        if (!options.signal?.aborted) follow(look, found, "center", options);
         return "row_shown";
     }
 
@@ -230,7 +239,7 @@ export async function showSpot(ask: SpotAsk, options: { moved: boolean; signal?:
         const within = find(spot);
         return (within && figure ? find(figure, within) : null) ?? within;
     };
-    if (!options.signal?.aborted) follow(look, look() ?? part, "start", options.signal);
+    if (!options.signal?.aborted) follow(look, look() ?? part, "start", options);
     return "shown";
 }
 
@@ -240,7 +249,7 @@ export async function showSpot(ask: SpotAsk, options: { moved: boolean; signal?:
  */
 export async function scrollToSpot(
     ask: SpotAsk, opens: { path: string; label: string } | null,
-    options: { moved: boolean; signal?: AbortSignal; report?: (message: string) => void; go: (path: string) => void },
+    options: ShowOptions & { report?: (message: string) => void; go: (path: string) => void },
 ): Promise<SpotResult> {
     const result = await showSpot(ask, options);
     if (options.signal?.aborted) return result;

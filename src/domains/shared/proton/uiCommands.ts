@@ -17,6 +17,7 @@ import { placeOf } from "./formPlaces";
 import { AREA_TARGETS, RECORDS } from "./records";
 import type { SurfaceTarget } from "./surfaces";
 import { SURFACES } from "./surfaces";
+import { keepInView } from "./guidance/stepAside";
 import { scrollToSpot, type SpotAsk } from "./spots";
 import { inService, isServiceArea, type PageAsk, type PageQueryFn, type ProtonPageName } from "./targets/kit";
 
@@ -416,7 +417,9 @@ export function useRunProtonCommands() {
             const controller = new AbortController();
             scrolling.current = controller;
             const opens = spot.opens?.kind === "go" ? spot.opens : null;
-            void scrollToSpot(spot.ask, opens, { moved: afterMove, signal: controller.signal, report, go: (path) => { markAssistantOpening(); navigate(path); } });
+            void scrollToSpot(spot.ask, opens, {
+                moved: afterMove, signal: controller.signal, report, shown: keepInView, go: (path) => { markAssistantOpening(); navigate(path); },
+            });
         };
         // the API sends at most one place, a fill, then the display choices (theme, sounds): run them in that order
         const done: string[] = [];
