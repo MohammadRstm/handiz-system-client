@@ -1,6 +1,7 @@
 import { useLocation } from "react-router";
 import type { Schemas } from "@/api/types";
 import { useOpenSurface } from "@/shared/components/Overlays/assistantLayer";
+import { useScreen, type OnScreen } from "@/shared/utils/protonScreen";
 import { SURFACES } from "./surfaces";
 
 export type ProtonPageContext = Schemas["ProtonPageContext"];
@@ -57,10 +58,10 @@ const SITE_PARTS: readonly Part[] = ["overview", "payments", "accounts", "boqs",
 const isId = (v: string | null | undefined): v is string => v != null && /^\d+$/.test(v);
 
 /**
- * Where a path is, by meaning: area, page, the record and tab it shows, and the known window open on it. Nothing else
- * of the page is sent: no field, no value.
+ * Where a path is, by meaning: area, page, the record and tab it shows, the known window open on it, and what the page
+ * reports of itself (its tab, and the days its figures cover). Nothing else of the page is sent: no field, no value.
  */
-export function pageContextOf(pathname: string, search: string, surface: string | null = null): ProtonPageContext | null {
+export function pageContextOf(pathname: string, search: string, surface: string | null = null, screen: OnScreen = {}): ProtonPageContext | null {
     const [area, page, id] = pathname.split("/").filter(Boolean);
     if (area !== "design" && area !== "execution" && area !== "company" && area !== "website" && area !== "social" && area !== "leads" && area !== "talent") return null;
     const pages = area === "company" ? COMPANY_PAGES : area === "website" ? WEBSITE_PAGES : area === "social" ? SOCIAL_PAGES : area === "leads" ? LEADS_PAGES : area === "talent" ? TALENT_PAGES : DOMAIN_PAGES;
@@ -87,11 +88,15 @@ export function pageContextOf(pathname: string, search: string, surface: string 
         section,
         part,
         surface: surface != null && Object.hasOwn(SURFACES, surface) ? (surface as keyof typeof SURFACES) : null,
+        tab: screen.tab ?? null,
+        companyTab: screen.companyTab ?? null,
+        from: screen.from ?? null,
+        to: screen.to ?? null,
     };
 }
 
 /** The page the person is on now, sent with each question so "it" and "this project" make sense to Proton. */
 export function useProtonPageContext(): ProtonPageContext | null {
     const { pathname, search } = useLocation();
-    return pageContextOf(pathname, search, useOpenSurface());
+    return pageContextOf(pathname, search, useOpenSurface(), useScreen());
 }

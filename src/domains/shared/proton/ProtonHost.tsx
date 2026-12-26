@@ -99,7 +99,7 @@ function ProtonDock() {
         happyUntil: proton.happyUntil,
         cardOpen,
         // in a voice conversation the blob listens, and talks while the voice speaks
-        composing: composing || voiceActive(voice.status),
+        composing: composing || proton.recording || voiceActive(voice.status),
     }, now);
     const still = reduced || prefs.calm;
     // the note waits its turn: never over a reply's preview, a card to answer, a question being typed or answered, or a voice conversation

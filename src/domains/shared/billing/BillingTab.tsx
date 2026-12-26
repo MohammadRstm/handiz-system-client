@@ -73,19 +73,19 @@ export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: M
                 </div>
             </div>
 
-            <KpiStrip loading={!p} items={[
-                { key: "value", label: "Project value", value: <Money short value={p?.value ?? 0} />, sub: <span>across {b?.byClient.length ?? 0} clients</span> },
-                { key: "invoiced", label: "Invoiced", value: <Money short value={p?.invoiced ?? 0} />, sub: <span>{p?.issuedCount ?? 0} issued {p?.issuedCount === 1 ? "invoice" : "invoices"}</span> },
-                { key: "collected", label: "Collected", value: <Money short value={p?.received ?? 0} />, sub: <span>{collectedPct}% of what was invoiced</span> },
+            <KpiStrip spot="financials_billing_figures" loading={!p} items={[
+                { key: "value", figure: "project_value", label: "Project value", value: <Money short value={p?.value ?? 0} />, sub: <span>across {b?.byClient.length ?? 0} clients</span> },
+                { key: "invoiced", figure: "invoiced", label: "Invoiced", value: <Money short value={p?.invoiced ?? 0} />, sub: <span>{p?.issuedCount ?? 0} issued {p?.issuedCount === 1 ? "invoice" : "invoices"}</span> },
+                { key: "collected", figure: "collected", label: "Collected", value: <Money short value={p?.received ?? 0} />, sub: <span>{collectedPct}% of what was invoiced</span> },
                 {
-                    key: "outstanding", value: <Money short value={p?.outstanding ?? 0} />, sub: <span className={p?.overdue ? "down" : ""}><Money short value={p?.overdue ?? 0} /> of it overdue</span>,
+                    key: "outstanding", figure: "outstanding", value: <Money short value={p?.outstanding ?? 0} />, sub: <span className={p?.overdue ? "down" : ""}><Money short value={p?.overdue ?? 0} /> of it overdue</span>,
                     label: <>Outstanding<HelpHint article="billing-terms" label="outstanding">What clients still have to pay on invoices already sent. Money paid on account doesn't reduce it until it's applied to an invoice.</HelpHint></>,
                 },
                 {
-                    key: "uninvoiced", value: <Money short value={p?.notYetInvoiced ?? 0} />, sub: <span>{p?.drafts ? `${money.short(p.drafts)} sitting in draft` : "work still to bill"}</span>,
+                    key: "uninvoiced", figure: "uninvoiced", value: <Money short value={p?.notYetInvoiced ?? 0} />, sub: <span>{p?.drafts ? `${money.short(p.drafts)} sitting in draft` : "work still to bill"}</span>,
                     label: <>Not yet invoiced<HelpHint article="billing-terms" label="not yet invoiced">What was agreed, less what was invoiced and what is held on account.</HelpHint></>,
                 },
-                { key: "overdue", label: "Overdue invoices", value: p?.overdueCount ?? 0, sub: <span>{p?.oldestOverdueDays ? `oldest ${p.oldestOverdueDays} days` : "nothing late"}</span> },
+                { key: "overdue", figure: "overdue", label: "Overdue invoices", value: p?.overdueCount ?? 0, sub: <span>{p?.oldestOverdueDays ? `oldest ${p.oldestOverdueDays} days` : "nothing late"}</span> },
             ]} />
 
             <div className="grid g-8-4 mt" {...spotProps("financials_billing_trend")}>

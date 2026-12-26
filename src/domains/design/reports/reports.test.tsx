@@ -72,6 +72,39 @@ describe("Reports", () => {
         expect(screen.getByText(`Company-wide analysis · Q3 2026 · ${project.title} · Yara Mansour`)).toBeInTheDocument();
     });
 
+    it("opens on the days, the project and the person in its link, until others are picked", async () => {
+        const asked: URLSearchParams[] = [];
+        const project = fixtures.projects.items[0];
+        renderApp(`/design/reports?tab=projects&project=${project.id}&person=9&from=2026-08-01&to=2026-08-31`, nadia, recordReport(asked),
+            http.get("/api/projects", () => HttpResponse.json(fixtures.projects)),
+            ...reportHandlers);
+        await screen.findByText("1,037");
+        expect(range(asked[0])).toBe("2026-08-01 to 2026-08-31");
+        expect([asked[0].get("projectId"), asked[0].get("userId")]).toEqual([String(project.id), "9"]);
+        expect(screen.getByRole("tab", { name: "Custom" })).toHaveAttribute("aria-selected", "true");
+
+        // another period leaves the project and the person as they were
+        await userEvent.click(screen.getByRole("tab", { name: "Year" }));
+        await waitFor(() => expect(range(asked.at(-1))).toBe("2026-01-01 to 2026-09-30"));
+        expect([asked.at(-1)?.get("projectId"), asked.at(-1)?.get("userId")]).toEqual([String(project.id), "9"]);
+    });
+
+    it("shows the days in its link as the quarter they are", async () => {
+        const asked: URLSearchParams[] = [];
+        renderApp("/design/reports?from=2026-04-01&to=2026-06-30", nadia, recordReport(asked), ...reportHandlers);
+        await screen.findByText("1,037");
+        expect(range(asked[0])).toBe("2026-04-01 to 2026-06-30");
+        expect(screen.getByRole("tab", { name: "Quarter" })).toHaveAttribute("aria-selected", "true");
+        expect(screen.getByText("Company-wide analysis · Q2 2026")).toBeInTheDocument();
+    });
+
+    it("leaves the person out of the link for someone who doesn't see everyone's work", async () => {
+        const asked: URLSearchParams[] = [];
+        renderApp("/design/reports?person=9", withPermissions(nadia, { revoke: [P.WORK_ENTRY_VIEW_ALL] }), recordReport(asked), ...reportHandlers);
+        await waitFor(() => expect(asked.length).toBeGreaterThan(0));
+        expect(asked.every((q) => q.get("userId") == null)).toBe(true);
+    });
+
     it("shows the money to people with financial:view", async () => {
         renderApp("/design/reports", nadia, ...reportHandlers);
         await userEvent.click(await screen.findByRole("tab", { name: "Money" }));
@@ -187,6 +220,22 @@ describe("Reports' utilization", () => {
         // hours only, even for someone who sees the money
         expect(people.textContent).not.toMatch(/\$|USD|LBP/);
         expect(screen.getByRole("table", { name: "Utilization by department" }).textContent).not.toMatch(/\$|USD|LBP/);
+    });
+
+    it("opens on the month in its link, never a future one", async () => {
+        const asked: (string | null)[] = [];
+        const record = http.get("/api/reports/utilization", ({ request }) => {
+            asked.push(new URL(request.url).searchParams.get("month"));
+            return HttpResponse.json(reports.utilizationAugust);
+        });
+        const { unmount } = renderApp("/design/reports?tab=utilization&month=2026-08", nadia, record, ...reportHandlers);
+        await screen.findByRole("table", { name: "Utilization by person" });
+        expect(asked[0]).toBe("2026-08-01");
+        unmount();
+
+        asked.length = 0;
+        renderApp("/design/reports?tab=utilization&month=2027-01", nadia, record, ...reportHandlers);
+        await waitFor(() => expect(asked[0]).toBe("2026-09-01"));
     });
 
     it("asks for the month picked, and never a future one", async () => {

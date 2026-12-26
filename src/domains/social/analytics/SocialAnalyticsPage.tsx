@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
@@ -13,7 +12,9 @@ import Skeleton from "@/shared/components/Feedback/Skeleton";
 import DateInput from "@/shared/components/Forms/DateInput";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import { companyToday, daysBetween, relTime } from "@/shared/format/time";
-import { customRange, FIRST_DAY, rangeLabel } from "@/domains/website/analytics/analyticsRange";
+import { DAYS, linkedDays, sameDays, useLinkedChoice, type Days } from "@/shared/hooks/useLinkedChoice";
+import { useOnScreen } from "@/shared/utils/protonScreen";
+import { customRange, FIRST_DAY, MAX_DAYS, rangeLabel } from "@/domains/website/analytics/analyticsRange";
 import type { PlatformFilter } from "../posts/postRules";
 import PlatformChips from "../PlatformChips";
 import { useLinksExpire } from "../useLinksExpire";
@@ -47,15 +48,24 @@ const TABS: TabItem<Tab>[] = [
 export default function SocialAnalyticsPage() {
     const today = companyToday();
     const navigate = useNavigate();
+    // the days and the platform the link names stay from one tab to the next
+    const { search } = useLocation();
     const asked = useParams().tab;
     // the money is for those who run the ads: nobody else is shown the tab, and its address opens the Overview
     const tabs = usePermissions().has(P.SOCIAL_ADS_MANAGE) ? TABS : TABS.filter((t) => t.key !== "paid");
     const tab: Tab = tabs.find((t) => t.key === asked)?.key ?? "overview";
-    const [rangeKey, setRangeKey] = useState<RangeKey>("28d");
-    const [custom, setCustom] = useState(() => presetRange(28, today));
-    const [platform, setPlatform] = useState<PlatformFilter>("all");
+    const [{ key: rangeKey, custom }, choose] = useLinkedChoice<{ key: RangeKey; custom: Days }>(DAYS, (link) => {
+        const linked = linkedDays(link, { maxDays: MAX_DAYS });
+        return linked && { key: PRESETS.find((p) => sameDays(presetRange(p.days, today), linked))?.value ?? "custom", custom: linked };
+    }, { key: "28d", custom: presetRange(28, today) });
+    const setCustom = (picked: Days) => choose({ key: "custom", custom: picked });
+    const [platform, setPlatform] = useLinkedChoice<PlatformFilter>(["platform"], (link) => {
+        const asked = link.get("platform");
+        return asked === "facebook" || asked === "instagram" ? asked : null;
+    }, "all");
     const preset = PRESETS.find((p) => p.value === rangeKey);
     const range = preset ? presetRange(preset.days, today) : custom;
+    useOnScreen({ tab, ...range });
 
     const overview = useSocialOverview(range, platform, tab === "overview");
     // asked beside the Overview, never before it: a slow or failed finding doesn't hold the figures back
@@ -73,11 +83,8 @@ export default function SocialAnalyticsPage() {
     const imageFailed = useLinksExpire(tab === "overview" || tab === "content" || tab === "campaigns" ? pictures.data?.linksExpireAt : undefined, pictures.refetch);
     const neverRead = data?.configured === true && data.lastReadAt == null;
 
-    const chooseRange = (key: RangeKey) => {
-        // a custom period starts from the one being looked at
-        if (key === "custom") setCustom(range);
-        setRangeKey(key);
-    };
+    // a custom period starts from the one being looked at
+    const chooseRange = (key: RangeKey) => choose({ key, custom: key === "custom" ? range : custom });
 
     const actions = (
         <>
@@ -105,7 +112,7 @@ export default function SocialAnalyticsPage() {
             <PageHead title="Analytics" actions={actions}
                 sub="How the company's posts and accounts do. The figures are Facebook's and Instagram's own, read once a day." />
 
-            <Tabs items={tabs} value={tab} onChange={(next) => navigate(next === "overview" ? "/social/analytics" : `/social/analytics/${next}`)} />
+            <Tabs items={tabs} value={tab} onChange={(next) => navigate({ pathname: next === "overview" ? "/social/analytics" : `/social/analytics/${next}`, search })} />
 
             {tab === "paid" && <PaidTab query={paid} />}
 

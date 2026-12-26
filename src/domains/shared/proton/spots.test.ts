@@ -241,6 +241,68 @@ describe("Proton scrolling to a part of the page", () => {
         expect(scrolled).toHaveBeenCalledTimes(1);
     });
 
+    /** A strip of figures, each marked by its name. */
+    function strip(spot: string, ...figures: string[]) {
+        const element = part(spot);
+        return figures.map((name) => {
+            const figure = document.createElement("div");
+            figure.setAttribute("data-proton-figure", name);
+            element.appendChild(figure);
+            return figure;
+        });
+    }
+
+    it("scrolls to the one figure it means, leaving the others and the strip unlit", async () => {
+        const [revenue, profit] = strip("financials_figures", "revenue", "profit");
+
+        const result = showSpot({ spot: "financials_figures", figure: "profit", label: "the figures" }, { moved: false });
+        await vi.advanceTimersByTimeAsync(1_000);
+
+        expect(await result).toBe("shown");
+        expect(scrolled.mock.contexts[0]).toBe(profit);
+        expect(profit).toHaveClass("proton-spot-lit");
+        expect(revenue).not.toHaveClass("proton-spot-lit");
+        expect(profit.parentElement).not.toHaveClass("proton-spot-lit");
+    });
+
+    it("lights a figure on every platform that shows it", async () => {
+        const [facebook, , instagram] = strip("social_figures", "reach", "views", "reach");
+
+        void showSpot({ spot: "social_figures", figure: "reach", label: "the figures" }, { moved: false });
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(facebook).toHaveClass("proton-spot-lit");
+        expect(instagram).toHaveClass("proton-spot-lit");
+
+        await vi.advanceTimersByTimeAsync(LIT_MS);
+        expect(document.querySelectorAll(".proton-spot-lit")).toHaveLength(0);
+    });
+
+    it("lights the whole strip when it doesn't show the figure here", async () => {
+        const [revenue] = strip("financials_figures", "revenue");
+
+        void showSpot({ spot: "financials_figures", figure: "labour", label: "the figures" }, { moved: false });
+        await vi.advanceTimersByTimeAsync(1_000);
+
+        expect(revenue.parentElement).toHaveClass("proton-spot-lit");
+    });
+
+    it("presses the tab a strip is kept behind, then scrolls to it", async () => {
+        const tab = document.createElement("button");
+        tab.setAttribute("data-proton-shows", "dashboard_activity");
+        tab.setAttribute("aria-selected", "false");
+        tab.addEventListener("click", () => {
+            tab.setAttribute("aria-selected", "true");
+            part("dashboard_activity");
+        });
+        document.body.appendChild(tab);
+
+        const result = showSpot(ask("dashboard_activity"), { moved: false });
+        await vi.advanceTimersByTimeAsync(1_000);
+
+        expect(await result).toBe("shown");
+        expect(scrolled.mock.contexts[0]).toBe(document.querySelector('[data-proton-spot="dashboard_activity"]'));
+    });
+
     it("opens a folded part as the person would, then scrolls to it", async () => {
         const { element, button } = folded("hours_balance");
 

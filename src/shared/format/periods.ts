@@ -1,4 +1,4 @@
-import { addDays, addMonths, companyToday, daysBetween, fmtDate, fmtMonthY } from "./time";
+import { addDays, addMonths, companyToday, daysBetween, fmtDate, fmtDateY, fmtMonthY } from "./time";
 
 /*
  * The ranges pages pick from (this quarter, this month, the last 30 days, a year), as the API's "yyyy-MM-dd"
@@ -32,14 +32,33 @@ export function quarterEnd(year: number, quarter: number): string {
     return addDays(next, -1);
 }
 
+/** The last day of a "yyyy-MM" month. */
+export const monthEnd = (month: string) => addDays(`${addMonths(month, 1)}-01`, -1);
+
 export const quarterLabel = (year: number, quarter: number) => `Q${quarter} ${year}`;
+
+/** "Nov 1 – Nov 30", or one day: with the year when it isn't this one. */
+export function daysLabel(from: string, to: string, today = companyToday()): string {
+    const year = (day: string) => day.slice(0, 4);
+    const last = year(to) === year(today) ? fmtDate(to) : fmtDateY(to);
+    if (from === to) return last;
+    return `${year(from) === year(to) ? fmtDate(from) : fmtDateY(from)} – ${year(from) === year(to) ? last : fmtDateY(to)}`;
+}
+
+/** Which of these periods some days are exactly, today being their last: null for days that are none of them. */
+export function kindOf<K extends PeriodKind>(kinds: readonly K[], days: { from: string; to: string }, today = companyToday()): K | null {
+    return kinds.find((kind) => {
+        const range = periodRange(kind, today);
+        return range.from === days.from && range.to === days.to;
+    }) ?? null;
+}
 
 /** Days someone picked, against as many days just before them. */
 export function customRange(from: string, to: string): Period {
     const length = daysBetween(from, to) + 1;
     return {
         kind: "custom", from, to,
-        label: from === to ? fmtDate(from) : `${fmtDate(from)} – ${fmtDate(to)}`,
+        label: daysLabel(from, to),
         prevFrom: addDays(from, -length), prevTo: addDays(from, -1),
         prevLabel: `the ${length === 1 ? "day" : `${length} days`} before`,
     };

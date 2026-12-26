@@ -8,6 +8,7 @@ import { Segmented } from "@/shared/components/Forms/Filters";
 import { fmtDate, fmtDayDate, fmtNumber } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
+import { spotProps } from "@/shared/utils/protonSpot";
 import type { AnalyticsTotals, WebsiteAnalytics } from "./analyticsApi";
 import { fmtRate, fmtSeconds, pointsChange } from "./analyticsFormat";
 
@@ -36,17 +37,17 @@ export function AnalyticsKpis({ data, loading, compareLabel }: Figures) {
         now && before ? <Delta value={pick(now)} prev={pick(before)} label={compareLabel} /> : undefined;
 
     const headline: (KpiProps & { key: string })[] = [
-        { key: "visitors", label: "Visitors", value: fmtNumber(now?.visitors ?? 0), delta: delta((t) => t.visitors),
+        { key: "visitors", figure: "visitors", label: "Visitors", value: fmtNumber(now?.visitors ?? 0), delta: delta((t) => t.visitors),
             hint: "People who used the website in the period, each counted once however often they came." },
-        { key: "sessions", label: "Sessions", value: fmtNumber(now?.sessions ?? 0), delta: delta((t) => t.sessions),
+        { key: "sessions", figure: "sessions", label: "Sessions", value: fmtNumber(now?.sessions ?? 0), delta: delta((t) => t.sessions),
             hint: "Visits to the website. A visit ends after 30 minutes without anything happening." },
-        { key: "views", label: "Page views", value: fmtNumber(now?.views ?? 0), delta: delta((t) => t.views),
+        { key: "views", figure: "page_views", label: "Page views", value: fmtNumber(now?.views ?? 0), delta: delta((t) => t.views),
             hint: "Pages opened, each time one was opened." },
-        { key: "contact", label: "Contact requests", value: fmtNumber(now?.contactRequests ?? 0), delta: delta((t) => t.contactRequests),
+        { key: "contact", figure: "contact_requests", label: "Contact requests", value: fmtNumber(now?.contactRequests ?? 0), delta: delta((t) => t.contactRequests),
             hint: "Messages sent from the website's contact form." },
     ];
     const finer: (KpiProps & { key: string })[] = [
-        { key: "engagement", label: "Engagement rate", value: fmtRate(now?.engagementRate ?? 0),
+        { key: "engagement", figure: "engagement_rate", label: "Engagement rate", value: fmtRate(now?.engagementRate ?? 0),
             delta: now && before ? <PointsDelta value={now.engagementRate} previous={before.engagementRate} label={compareLabel} /> : undefined,
             hint: "The share of sessions that lasted more than 10 seconds, opened two pages or more, or led to a contact." },
         { key: "time", label: "Average engagement time", value: fmtSeconds(now?.averageEngagementSeconds ?? 0),
@@ -58,7 +59,7 @@ export function AnalyticsKpis({ data, loading, compareLabel }: Figures) {
     ];
 
     return (
-        <section aria-label="The period at a glance">
+        <section aria-label="The period at a glance" {...spotProps("website_figures")}>
             <div className="analytics-headline"><KpiStrip items={headline} loading={loading} /></div>
             <div className="mt-s"><KpiStrip items={finer} loading={loading} /></div>
         </section>

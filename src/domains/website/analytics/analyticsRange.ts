@@ -1,4 +1,5 @@
-import { addDays, companyToday, daysBetween, fmtDate } from "@/shared/format/time";
+import { daysLabel } from "@/shared/format/periods";
+import { addDays, companyToday, daysBetween } from "@/shared/format/time";
 
 /** Company-calendar days ("yyyy-MM-dd"), both inclusive. */
 export type AnalyticsRange = { from: string; to: string };
@@ -40,9 +41,9 @@ export function customRange(range: AnalyticsRange, changed: "from" | "to", day: 
     return { from, to };
 }
 
-/** "Sep 23 – Oct 19", or one day. */
+/** "Sep 23 – Oct 19", or one day; with the year when it isn't this one. */
 export function rangeLabel(range: AnalyticsRange): string {
-    return range.from === range.to ? fmtDate(range.from) : `${fmtDate(range.from)} – ${fmtDate(range.to)}`;
+    return daysLabel(range.from, range.to);
 }
 
 export const rangeDays = (range: AnalyticsRange) => daysBetween(range.from, range.to) + 1;

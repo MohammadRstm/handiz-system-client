@@ -22,7 +22,7 @@ export default function OverviewTab({ data, findings, days, onImageFailed }: { d
         <div className="sa">
             {data.platforms.length === 0 && <Panel><p className="muted">No account is connected for this choice.</p></Panel>}
             {data.platforms.length > 0 && (
-                <div className={cx("sa-platforms", data.platforms.length > 1 && "two")}>
+                <div className={cx("sa-platforms", data.platforms.length > 1 && "two")} {...spotProps("social_figures")}>
                     {data.platforms.map((p) => <PlatformBlock key={p.accountId} platform={p} before={before} />)}
                 </div>
             )}
@@ -58,24 +58,24 @@ function PlatformBlock({ platform: p, before }: { platform: PlatformOverview; be
     const name = PLATFORM_NAME[p.platform];
     const period = p.reachKind === "period";
     const items: (KpiProps & { key: string })[] = [
-        { key: "followers", label: "Followers", value: fmtFigure(p.followers.value), delta: <Moved kpi={p.followers} before={before} absolute /> },
+        { key: "followers", figure: "followers", label: "Followers", value: fmtFigure(p.followers.value), delta: <Moved kpi={p.followers} before={before} absolute /> },
         {
-            key: "reach", label: period ? "Reach" : "Average daily reach", value: fmtFigure(p.reach.value), delta: <Moved kpi={p.reach} before={before} />,
+            key: "reach", figure: "reach", label: period ? "Reach" : "Average daily reach", value: fmtFigure(p.reach.value), delta: <Moved kpi={p.reach} before={before} />,
             hint: period
                 ? `${name}'s own count of the different people reached over this period.`
                 : "The average of the days read. People overlap from one day to the next, so days are never added up.",
         },
-        { key: "views", label: "Views", value: fmtFigure(p.views.value), delta: <Moved kpi={p.views} before={before} />, hint: "How many times the account's content was shown or played, added up over the days read." },
+        { key: "views", figure: "views", label: "Views", value: fmtFigure(p.views.value), delta: <Moved kpi={p.views} before={before} />, hint: "How many times the account's content was shown or played, added up over the days read." },
         {
-            key: "interactions", label: "Interactions", value: fmtFigure(p.interactions.value), delta: <Moved kpi={p.interactions} before={before} />,
+            key: "interactions", figure: "interactions", label: "Interactions", value: fmtFigure(p.interactions.value), delta: <Moved kpi={p.interactions} before={before} />,
             hint: "Likes, comments, shares and saves on the posts that went out in this period.",
         },
         {
-            key: "rate", label: "Interaction rate", value: fmtRate(p.interactionRate.value), delta: <Moved kpi={p.interactionRate} before={before} />,
+            key: "rate", figure: "interaction_rate", label: "Interaction rate", value: fmtRate(p.interactionRate.value), delta: <Moved kpi={p.interactionRate} before={before} />,
             sub: p.rateSample > 0 ? <span title={CONFIDENCE[p.rateConfidence].hint}>From {posts(p.rateSample)} · {CONFIDENCE[p.rateConfidence].label}</span> : undefined,
             hint: "Interactions for every hundred people a post reached: the middle post of this period. Hourline's own figure.",
         },
-        { key: "posts", label: "Posts out", value: fmtFigure(p.posts.value), delta: <Moved kpi={p.posts} before={before} absolute /> },
+        { key: "posts", figure: "posts", label: "Posts out", value: fmtFigure(p.posts.value), delta: <Moved kpi={p.posts} before={before} absolute /> },
     ];
     const read = p.days.filter((d) => d.followers != null);
     return (

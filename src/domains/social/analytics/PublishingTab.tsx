@@ -60,7 +60,7 @@ function AccountBlock({ account: a, hours }: { account: AccountPublishing; hours
                 </Panel>
             </div>
             <Panel spot="social_consistency" title="Consistency" sub="This period's posts, week by week. Posts and followers are set side by side: one isn't the cause of the other.">
-                <KpiStrip items={[
+                <KpiStrip spot="social_publishing_figures" items={[
                     { key: "posts", label: "Posts out", value: fmtNumber(c.posts) },
                     { key: "week", label: "Posts a week", value: c.postsPerWeek.toFixed(1) },
                     { key: "gap", label: "Longest gap", value: c.longestGapDays == null ? "–" : c.longestGapDays === 1 ? "1 day" : `${c.longestGapDays} days`, hint: "The most days between one posting day and the next in this period." },

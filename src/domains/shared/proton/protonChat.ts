@@ -26,7 +26,8 @@ export type ActionState =
     | { kind: "expired" };
 
 export type ProtonTurn =
-    | { from: "you"; text: string }
+    /** `said`: written out from the person's voice, so a word in it may be misheard. */
+    | { from: "you"; text: string; said?: boolean }
     | {
         from: "proton";
         text: string;
@@ -118,7 +119,7 @@ export function endedLine(title: string, state: ActionState): string | null {
 export function chatOf(saved: ProtonSavedChat): ProtonChat {
     const actions: Record<string, ActionState> = {};
     const turns = saved.messages.map((m): ProtonTurn => {
-        if (m.role === "user") return { from: "you", text: m.text };
+        if (m.role === "user") return { from: "you", text: m.text, said: m.origin === "spoken" };
         for (const { card, status, outcome, message } of m.cards) {
             actions[card.id] = status === "pending" && !saved.canContinue ? { kind: "closed" } : cardState({ status, outcome, message });
         }

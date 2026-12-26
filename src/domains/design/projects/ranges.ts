@@ -4,6 +4,8 @@ import type { Project } from "../../shared/projects/projectsApi";
 import type { WorkRange } from "./ContributorDrawer";
 
 export type RangeKey = "all" | "quarter" | "d30" | "d7";
+/** What the range picker shows: one of its own, or the days the link names. */
+export type ShownRange = RangeKey | "linked";
 
 /** The stretches a project's work can be looked at over: all of it, this quarter, the last 30 or 7 days. */
 export function rangeOptions(project: Project, today: string): Record<RangeKey, WorkRange> {
