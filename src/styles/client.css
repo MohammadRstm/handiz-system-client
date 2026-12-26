@@ -338,6 +338,8 @@ table { line-height: normal; font-weight: normal; }
 .proton-thread { display: flex; flex-direction: column; gap: 6px; }
 .proton-turn { display: flex; flex-direction: column; }
 .proton-turn .msg-bubble { max-width: 88%; white-space: pre-wrap; }
+.proton-said { display: inline-block; vertical-align: -2px; margin-inline-end: 5px; opacity: .65; }
+.proton-said .ic { width: 14px; height: 14px; }
 .proton-turn.error .msg-bubble { background: var(--now-soft); color: var(--now); }
 /* an answer drawn from its markdown: paragraphs, lists, bold; the bubble's pre-wrap would double its line breaks */
 .proton-md { white-space: normal; }
@@ -378,11 +380,12 @@ table { line-height: normal; font-weight: normal; }
 .proton-briefing-more { margin-top: 6px; font-size: 12px; white-space: normal; }
 .proton-filled { margin-bottom: 12px; padding: 8px 10px; border-radius: var(--r2); background: var(--accent-soft); color: var(--accent-ink); font-size: 12.5px; }
 .proton-foot { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-.proton-composer { display: flex; gap: 8px; align-items: flex-end; }
+.proton-composer { display: flex; gap: 6px; align-items: flex-end; }
 .proton-composer textarea { flex: 1; resize: none; }
 /* the question box grows to five lines (AutoGrowTextarea): one line is as tall as the buttons, which stay by its last line */
 .proton-composer .autogrow { padding-top: 6px; padding-bottom: 6px; }
-.proton-composer > .btn { margin-bottom: 1px; }
+.proton-composer > .btn { margin-bottom: 1px; padding-inline: 10px; }
+.proton-writing-out { font-size: 11.5px; }
 .proton-meta { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; min-height: 24px; }
 .proton-action { margin: 4px 0 6px; max-width: 100%; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--r2); background: var(--surface); padding: 10px 12px; }
 .proton-action.strong { border-left-color: var(--now); }
