@@ -48,6 +48,7 @@ import { fmtArea } from "../projectTypes/projectTypesApi";
 import ProjectPhoto from "./ProjectPhoto";
 import CompleteProjectModal from "./CompleteProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
+import { DAYS } from "@/shared/hooks/useLinkedChoice";
 import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 import EditProjectModal from "./EditProjectModal";
 import ProgressModal from "./ProgressModal";
@@ -230,12 +231,8 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
     function switchTab(k: TabKey) {
         if (k === firstTab) params.delete("tab");
         else params.set("tab", k);
-        // a tab's own part, and the file whose comments are open, belong to that tab
-        if (k !== tab) {
-            params.delete("part");
-            params.delete("view");
-            params.delete("comments");
-        }
+        // a tab's own part and days, and the file whose comments are open, belong to that tab
+        if (k !== tab) ["part", "view", "comments", ...DAYS].forEach((name) => params.delete(name));
         setParams(params);
     }
     function run(action: StatusAction, text: string) {

@@ -50,13 +50,13 @@ export default function UtilizationTab({ month, thisMonth, onMonth, tabs, people
             </div>
 
             {failed ? <div className="panel"><div className="panel-body"><LoadError error={query.error} retry={() => query.refetch()} what="the utilization" /></div></div> : (
-                <KpiStrip loading={!u} items={[
-                    { key: "logged", label: "Hours logged", value: u ? fmtH(u.total.loggedMinutes) : "-" },
-                    { key: "expected", label: "Expected hours", value: u ? fmtH(u.total.expectedMinutes) : "-" },
+                <KpiStrip spot="reports_utilization_figures" loading={!u} items={[
+                    { key: "logged", figure: "hours", label: "Hours logged", value: u ? fmtH(u.total.loggedMinutes) : "-" },
+                    { key: "expected", figure: "expected_hours", label: "Expected hours", value: u ? fmtH(u.total.expectedMinutes) : "-" },
                     { key: "excused", label: "Excused", value: u ? hoursOr(u.total.excusedMinutes) : "-" },
                     { key: "available", label: "Available", value: u ? hoursOr(u.total.availableMinutes) : "-", hint: "Expected hours less excused hours: what there was to log." },
-                    { key: "overtime", label: "Overtime", value: u ? hoursOr(u.total.overtimeMinutes) : "-" },
-                    { key: "utilization", label: "Utilization", value: u ? utilizationOf(u.total) : "-", hint: "Hours logged ÷ available hours. Overtime can take it past 100%." },
+                    { key: "overtime", figure: "overtime", label: "Overtime", value: u ? hoursOr(u.total.overtimeMinutes) : "-" },
+                    { key: "utilization", figure: "utilization", label: "Utilization", value: u ? utilizationOf(u.total) : "-", hint: "Hours logged ÷ available hours. Overtime can take it past 100%." },
                 ]} />
             )}
 

@@ -243,7 +243,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
 
     return (
         <>
-            <KpiStrip loading={!s} items={[
+            <KpiStrip spot={self ? "profile_figures" : "person_figures"} loading={!s} items={[
                 { key: "total", label: "Total hours", value: fmtH(s?.totalMinutes ?? 0), sub: <span>{s?.firstEntryDay ? `since ${fmtDateY(s.firstEntryDay)}` : "no work yet"}</span> },
                 {
                     key: "overtime", label: "Overtime", value: <span className={s?.totalOvertimeMinutes ? "ot-text" : undefined}>{fmtH(s?.totalOvertimeMinutes ?? 0)}</span>,

@@ -78,7 +78,7 @@ function Figures({ data }: { data: Paid }) {
                 </div>
             </div>
             {!data.connected && <Banner tone="hold" icon="alert">The ad account isn't connected now, so these are the figures as last read.</Banner>}
-            <KpiStrip items={items} />
+            <KpiStrip spot="social_ad_figures" items={items} />
             {data.campaigns.length === 0 ? <Panel><p className="muted">No ad ran in this period.</p></Panel> : (
                 <>
                     <section aria-label="By goal" {...spotProps("social_ad_goals")}>

@@ -21,14 +21,18 @@ const MOVE_MS = 200;
 /** What the person does themselves: Proton stops following at once, so it never fights them. */
 const THEIR_OWN = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
 /** What a part's or a row's appearing changes on the page; an opener's opening too. */
-const WATCHED = ["data-proton-spot", "data-proton-row", "aria-expanded"];
+const WATCHED = ["data-proton-spot", "data-proton-row", "data-proton-figure", "aria-expanded"];
 
 const LIT = "proton-spot-lit";
 const NAME = /^[a-z][a-z0-9_]*$/;
+/** One figure of a strip, marked by its name. */
+const figureSelector = (figure: string) => `[data-proton-figure="${figure}"]`;
+/** The tab that shows a strip kept behind it, while another tab is on. */
+const tabSelector = (spot: string) => `[data-proton-shows="${spot}"][aria-selected="false"]`;
 /** A folded part's button that opens it, while it is shut (shared/utils/protonSpot.ts, openerProps). */
 const SHUT_OPENER = '[data-proton-opener][aria-expanded="false"]';
 
-export type SpotAsk = { spot: string; row?: { kind: string; id: number } | null; label: string };
+export type SpotAsk = { spot: string; row?: { kind: string; id: number } | null; figure?: string | null; label: string };
 
 export type SpotResult = "shown" | "row_shown" | "row_missing" | "missing" | "closed";
 
@@ -87,11 +91,19 @@ function scrollTo(element: HTMLElement, block: ScrollLogicalPosition): void {
  */
 export function reveal(element: HTMLElement, block: ScrollLogicalPosition = "start"): void {
     scrollTo(element, block);
-    element.classList.remove(LIT);
+    const lit = alike(element);
+    lit.forEach((e) => e.classList.remove(LIT));
     // restart the light when the same part is asked for twice in a row
     void element.offsetWidth;
-    element.classList.add(LIT);
-    setTimeout(() => element.classList.remove(LIT), LIT_MS);
+    lit.forEach((e) => e.classList.add(LIT));
+    setTimeout(() => lit.forEach((e) => e.classList.remove(LIT)), LIT_MS);
+}
+
+/** What lights up with an element: a figure the part shows once for each platform lights up on every one of them. */
+function alike(element: HTMLElement): HTMLElement[] {
+    const figure = element.dataset.protonFigure;
+    const part = figure ? element.closest("[data-proton-spot]") : null;
+    return part && figure ? [...part.querySelectorAll<HTMLElement>(figureSelector(figure))] : [element];
 }
 
 /** The nearest box the element scrolls in, when that isn't the page itself (Proton's own page scrolls in its body). */
@@ -175,9 +187,18 @@ async function unfolded(part: HTMLElement, signal?: AbortSignal): Promise<boolea
     return (await waitFor(() => (find(SHUT_OPENER, part) ? null : part), OPEN_MS, signal)) !== null;
 }
 
+/** The part once the page shows it; one kept behind a tab (the figures on the money and on the work) by pressing that tab first. */
+async function shownPart(spot: string, signal?: AbortSignal): Promise<HTMLElement | null> {
+    const part = () => find(spotSelector(spot));
+    const found = await waitFor(() => part() ?? find(tabSelector(spot)), WAIT_MS, signal);
+    if (!found || found === part()) return found;
+    found.click();
+    return waitFor(part, OPEN_MS, signal);
+}
+
 /**
  * Finds the part Proton named on the page, once it shows, opens it when it is folded, and scrolls to it, or to its row
- * when Proton named one, following it while the page settles. `moved`: the page is changing, so an old page's part of
+ * or its one figure when Proton named one, following it while the page settles. `moved`: the page is changing, so an old page's part of
  * the same name is left alone for a moment. Says what became of it; nothing is opened here but a folded part.
  */
 export async function showSpot(ask: SpotAsk, options: { moved: boolean; signal?: AbortSignal }): Promise<SpotResult> {
@@ -185,7 +206,7 @@ export async function showSpot(ask: SpotAsk, options: { moved: boolean; signal?:
     if (options.moved) await pause(MOVE_MS);
     const start = Date.now();
     const spot = spotSelector(ask.spot);
-    const part = await waitFor(() => find(spot), WAIT_MS, options.signal);
+    const part = await shownPart(ask.spot, options.signal);
     if (!part || options.signal?.aborted) return "missing";
     if (!(await unfolded(part, options.signal))) return options.signal?.aborted ? "missing" : "closed";
 
@@ -203,7 +224,13 @@ export async function showSpot(ask: SpotAsk, options: { moved: boolean; signal?:
         return "row_shown";
     }
 
-    if (!options.signal?.aborted) follow(() => find(spot), part, "start", options.signal);
+    // a figure the strip doesn't show here (a site has no labour hours) leaves the whole strip lit
+    const figure = ask.figure && NAME.test(ask.figure) ? figureSelector(ask.figure) : null;
+    const look = () => {
+        const within = find(spot);
+        return (within && figure ? find(figure, within) : null) ?? within;
+    };
+    if (!options.signal?.aborted) follow(look, look() ?? part, "start", options.signal);
     return "shown";
 }
 

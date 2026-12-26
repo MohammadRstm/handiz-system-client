@@ -97,7 +97,7 @@ function PeopleWork() {
 
             {loadFailed(query) ? <div className="panel"><div className="panel-body"><LoadError error={query.error} retry={() => query.refetch()} what="the employees" /></div></div> : (
                 <>
-                    <KpiStrip loading={!query.data} items={[
+                    <KpiStrip spot="people_figures" loading={!query.data} items={[
                         { key: "people", label: "Employees", value: active.length, sub: <span>{rows.filter((r) => r.status === "invited").length} invited · {teams.length} departments</span> },
                         {
                             key: "online", label: "Online now", value: online.length,

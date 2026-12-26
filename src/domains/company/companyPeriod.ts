@@ -37,6 +37,17 @@ export function companyPeriod(choice: PeriodChoice, today: string): CompanyPerio
     return { from: `${today.slice(0, 7)}-01`, to: today, label: `${MONTHS_LONG[t.month]} ${t.year} to date` };
 }
 
+/** Some days as the picker's own window: a preset, a quarter or year it lists, else the days themselves. */
+export function choiceOf(days: { from: string; to: string }, today: string): PeriodChoice {
+    const year = partsOf(today).year;
+    const listed = Array.from({ length: YEARS_BACK + 1 }, (_, i) => [1, 2, 3, 4, 0].map((q) => ({ mode: "pick" as const, year: year - i, q }))).flat();
+    const known: PeriodChoice[] = [{ mode: "month" }, { mode: "quarter" }, { mode: "year" }, ...listed];
+    return known.find((choice) => {
+        const period = companyPeriod(choice, today);
+        return period.from === days.from && period.to === days.to;
+    }) ?? { mode: "custom", ...days };
+}
+
 // the window chosen survives moving to Expenses or Salaries and back, as in the prototype
 let last: PeriodChoice = { mode: "month" };
 export const lastChoice = () => last;

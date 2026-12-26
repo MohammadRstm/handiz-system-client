@@ -92,7 +92,7 @@ export default function MyWorkPage() {
             {canLog && <ReopenedMonthsBanner />}
 
             {loadFailed(all) ? <div className="panel"><div className="panel-body"><LoadError error={all.error} retry={() => all.refetch()} what="your totals" /></div></div> : (
-                <KpiStrip loading={!s} items={[
+                <KpiStrip spot="my_work_figures" loading={!s} items={[
                     { key: "week", label: "This week", value: fmtH(s?.thisWeekMinutes ?? 0), sub: <span>{fmtDate(startOfWeek(today))} – {fmtDate(today)}</span> },
                     { key: "month", label: "This month", value: fmtH(s?.thisMonthMinutes ?? 0) },
                     {

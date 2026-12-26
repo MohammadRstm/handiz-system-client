@@ -23,6 +23,7 @@ import { fmtDateY } from "@/shared/format/time";
 import useDebounce from "@/shared/hooks/useDebounce";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
+import { useOnScreen } from "@/shared/utils/protonScreen";
 import { spotProps } from "@/shared/utils/protonSpot";
 import { projectLabel } from "../../shared/projects/projectCodes";
 import { useProjects } from "../../shared/projects/projectsApi";
@@ -285,6 +286,7 @@ export default function PocketPage() {
     const pocket = usePocket();
     const [params, setParams] = useSearchParams();
     const tab: PocketTab = params.get("tab") === "transactions" ? "transactions" : "pocket";
+    useOnScreen({ tab: tab === "transactions" ? "transactions" : "overview" });
     const p = pocket.data;
     function pick(next: PocketTab) {
         if (next === "pocket") params.delete("tab");

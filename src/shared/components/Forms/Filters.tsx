@@ -2,6 +2,7 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import Icon from "@/shared/icons/Icon";
 import type { IconName } from "@/shared/icons/icons";
 import { cx } from "@/shared/utils/cx";
+import { showsProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
 /*
  * The pieces of the prototype's filter bars: a search box, chips with counts, a segmented control and the
@@ -95,7 +96,8 @@ export function ChoiceList({ value, options, onChange, findLabel, ...rest }: Cho
 
 type SegmentedProps<V extends string> = {
     value: V;
-    options: { value: V; label: ReactNode }[];
+    /** `shows`: the part of the page a choice brings up, when Proton opens it by name. */
+    options: { value: V; label: ReactNode; shows?: ProtonSpot }[];
     onChange: (value: V) => void;
     className?: string;
     style?: CSSProperties;
@@ -112,7 +114,7 @@ export function Segmented<V extends string>({ value, options, onChange, classNam
             {options.map((o) => (
                 <button key={o.value} type="button" role="tab" aria-selected={value === o.value}
                     className={cx("seg-btn", value === o.value && "on")} style={stretch ? { flex: 1 } : undefined} disabled={disabled}
-                    onClick={() => onChange(o.value)}>
+                    onClick={() => onChange(o.value)} {...showsProps(o.shows)}>
                     {o.label}
                 </button>
             ))}

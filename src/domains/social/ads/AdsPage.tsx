@@ -9,7 +9,9 @@ import DateInput from "@/shared/components/Forms/DateInput";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import { companyToday, fmtNumber, relTime } from "@/shared/format/time";
 import useDebounce from "@/shared/hooks/useDebounce";
-import { customRange, FIRST_DAY, rangeLabel } from "@/domains/website/analytics/analyticsRange";
+import { DAYS, linkedDays, sameDays, useLinkedChoice, type Days } from "@/shared/hooks/useLinkedChoice";
+import { useOnScreen } from "@/shared/utils/protonScreen";
+import { customRange, FIRST_DAY, MAX_DAYS, rangeLabel } from "@/domains/website/analytics/analyticsRange";
 import { PRESETS, presetRange, type RangeKey } from "../analytics/figures";
 import AdsRefreshButton from "./AdsRefreshButton";
 import AdsTable from "./AdsTable";
@@ -23,13 +25,17 @@ import WorthBoosting from "./WorthBoosting";
  */
 export default function AdsPage() {
     const today = companyToday();
-    const [rangeKey, setRangeKey] = useState<RangeKey>("30d");
-    const [custom, setCustom] = useState(() => presetRange(30, today));
+    const [{ key: rangeKey, custom }, choose] = useLinkedChoice<{ key: RangeKey; custom: Days }>(DAYS, (link) => {
+        const linked = linkedDays(link, { maxDays: MAX_DAYS });
+        return linked && { key: PRESETS.find((p) => sameDays(presetRange(p.days, today), linked))?.value ?? "custom", custom: linked };
+    }, { key: "30d", custom: presetRange(30, today) });
+    const setCustom = (picked: Days) => choose({ key: "custom", custom: picked });
     const [goal, setGoal] = useState<AdGoal | "all">("all");
     const [status, setStatus] = useState<AdStatus | "all">("all");
     const [search, setSearch] = useState("");
     const preset = PRESETS.find((p) => p.value === rangeKey);
     const range = preset ? presetRange(preset.days, today) : custom;
+    useOnScreen(range);
     const searched = useDebounce({ value: search.trim(), debounceTimeMs: 300 });
 
     const query = useSocialAds({
@@ -41,10 +47,8 @@ export default function AdsPage() {
     const data = query.data;
     const t = data?.totals;
 
-    const chooseRange = (key: RangeKey) => {
-        if (key === "custom") setCustom(range);
-        setRangeKey(key);
-    };
+    // a custom period starts from the one being looked at
+    const chooseRange = (key: RangeKey) => choose({ key, custom: key === "custom" ? range : custom });
 
     const actions = (
         <>
@@ -86,11 +90,11 @@ export default function AdsPage() {
                             {!data.connected && (
                                 <Banner tone="hold" icon="info">Ads aren't connected yet: the company's Meta ad account isn't set. Figures already read still show.</Banner>
                             )}
-                            <KpiStrip items={[
-                                { key: "spend", label: "Spend", value: fmtAdMoney(t.spend, t.currency), hint: "What every campaign spent in the period, as Meta charged it." },
-                                { key: "messages", label: "Messages", value: fmtNumber(t.messages), hint: "Chats people started with the company from an ad." },
-                                { key: "leads", label: "Leads", value: fmtNumber(t.leads), hint: "Instant forms people filled in from an ad." },
-                                { key: "reach", label: "Daily reach, added up", value: fmtNumber(t.reach), hint: "Each day's reach added up, so someone shown an ad on two days counts twice." },
+                            <KpiStrip spot="ads_figures" items={[
+                                { key: "spend", figure: "spend", label: "Spend", value: fmtAdMoney(t.spend, t.currency), hint: "What every campaign spent in the period, as Meta charged it." },
+                                { key: "messages", figure: "messages", label: "Messages", value: fmtNumber(t.messages), hint: "Chats people started with the company from an ad." },
+                                { key: "leads", figure: "leads", label: "Leads", value: fmtNumber(t.leads), hint: "Instant forms people filled in from an ad." },
+                                { key: "reach", figure: "reach", label: "Daily reach, added up", value: fmtNumber(t.reach), hint: "Each day's reach added up, so someone shown an ad on two days counts twice." },
                                 { key: "per-message", label: "Cost per message", value: fmtAdMoney(t.costPerMessage, t.currency) },
                                 { key: "per-lead", label: "Cost per lead", value: fmtAdMoney(t.costPerLead, t.currency) },
                             ]} />

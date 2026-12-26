@@ -97,7 +97,7 @@ export default function HandedOutPage() {
                 sub="Requirements you added on projects and gave to someone, late first." />
 
             {loadFailed(query) ? <div className="panel"><div className="panel-body"><LoadError error={query.error} retry={() => query.refetch()} what="the work you handed out" /></div></div> : (
-                <KpiStrip loading={!w} items={[
+                <KpiStrip spot="handed_out_figures" loading={!w} items={[
                     { key: "overdue", label: "Late", value: w?.overdue ?? "-", hint: "Past its deadline and not done." },
                     { key: "soon", label: "Due soon", value: w?.dueSoon ?? "-", hint: "Due within the next 7 days." },
                     { key: "open", label: "Open", value: w?.open ?? "-", hint: "Everything not done yet, late and due soon included." },

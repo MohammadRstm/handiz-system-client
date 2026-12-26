@@ -1,4 +1,5 @@
 import { waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { RequestHandler } from "msw";
 import { describe, expect, it } from "vitest";
 import table from "@/api/protonSpots.json";
@@ -31,12 +32,12 @@ import { stepOf } from "./uiCommands";
  * Every part Proton scrolls to is where the API opens it (22 Dec 2026). The API's spots table (ProtonSpots.cs, written to
  * src/api/protonSpots.json by `npm run api:types`) gives the command that opens each spot's page; this opens it as
  * Proton would, through the app's own routes, and looks for the spot's marker there. A part moved to another page,
- * tab or part fails here until its row in ProtonSpots.cs moves with it. protonSpots.test.ts checks that every spot is
- * marked somewhere at all.
+ * tab or part fails here until its row in ProtonSpots.cs moves with it. A strip of figures must show each figure the
+ * API lists for it. protonSpots.test.ts checks that every spot is marked somewhere at all.
  */
 
 type Command = { type: string; domain?: string; id?: number; spot: string; [key: string]: unknown };
-const SPOTS = table as Record<string, { open: Command; rows?: string }>;
+const SPOTS = table as Record<string, { open: Command; rows?: string; figures?: string[] }>;
 
 /**
  * The spots these tests can't draw: their page shows them only with data no fixture serves yet (a service area's
@@ -54,7 +55,8 @@ const UNDRAWN: Record<string, string> = {
     ...undrawn(NO_FIXTURES, "posts_list", "campaigns_list", "campaign_brief", "campaign_posts", "post_preview", "post_checks", "post_outcome",
         "post_figures", "post_boosts", "ads_worth_boosting", "ads_campaigns", "ads_caps", "social_platform_data"),
     ...undrawn(NO_FIXTURES, "social_findings", "social_best_and_weakest", "social_post_results", "social_discovery", "social_consistency",
-        "social_campaign_posts", "social_outcomes", "social_ad_goals", "social_ad_campaigns", "social_ad_splits", "social_boosted_posts"),
+        "social_campaign_posts", "social_outcomes", "social_ad_goals", "social_ad_campaigns", "social_ad_splits", "social_boosted_posts",
+        "social_figures", "social_publishing_figures", "social_ad_figures", "ads_figures", "searches_figures"),
     ...undrawn(NO_FIXTURES, "website_strip", "website_social_links", "website_favicon", "website_picture_check"),
     ...undrawn("they show only with a Google Analytics report, which no fixture serves", "website_sources", "website_top_pages", "website_regions",
         "website_audience", "website_key_actions"),
@@ -115,10 +117,28 @@ describe("Proton's spots are on the pages the API opens them on", () => {
 
         renderApp(path, user, ...setup.first ?? [], ...(open.domain === "execution" ? [...EXECUTION_FIXTURES, ...DESIGN_FIXTURES] : DESIGN_FIXTURES));
 
-        await waitFor(() => {
-            const missing = spots.filter((spot) => !document.querySelector(`[data-proton-spot="${spot}"]`));
-            expect(missing, `Not on ${path}, where ProtonSpots.cs opens them: ${missing.map(member).join(", ")}. If a part moved, move its `
-                + "row in ID-Indetails.api/Proton/Ui/ProtonSpots.cs with it and run npm run api:types.").toEqual([]);
-        }, { timeout: 8_000 });
+        await allShown(spots.filter((spot) => !BEHIND_A_TAB.includes(spot)), path);
+        // a strip kept behind a tab of its own is shown as Proton shows it: by pressing that tab
+        for (const spot of spots.filter((s) => BEHIND_A_TAB.includes(s))) {
+            await userEvent.click(await waitFor(() => {
+                const tab = document.querySelector(`[data-proton-shows="${spot}"]`);
+                expect(tab, `No tab on ${path} shows ${spot}`).not.toBeNull();
+                return tab!;
+            }));
+            await allShown([spot], path);
+        }
     }, 20_000);
 });
+
+/** The strips that share their place with another, one shown at a time (KpiTabs). */
+const BEHIND_A_TAB = ["dashboard_activity", "client_activity"];
+
+/** Waits for the page to show these spots, each strip with every figure the API lists for it. */
+const allShown = (spots: string[], path: string) => waitFor(() => {
+    const missing = spots.filter((spot) => !document.querySelector(`[data-proton-spot="${spot}"]`));
+    expect(missing, `Not on ${path}, where ProtonSpots.cs opens them: ${missing.map(member).join(", ")}. If a part moved, move its `
+        + "row in ID-Indetails.api/Proton/Ui/ProtonSpots.cs with it and run npm run api:types.").toEqual([]);
+    const unmarked = spots.flatMap((spot) => (SPOTS[spot].figures ?? [])
+        .filter((figure) => !document.querySelector(`[data-proton-spot="${spot}"] [data-proton-figure="${figure}"]`)).map((figure) => `${spot}: ${figure}`));
+    expect(unmarked, "Figures the API lists on a strip that doesn't show them").toEqual([]);
+}, { timeout: 8_000 });

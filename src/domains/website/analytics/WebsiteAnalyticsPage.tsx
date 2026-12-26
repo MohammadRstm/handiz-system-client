@@ -11,7 +11,9 @@ import AnalyticsLive from "./AnalyticsLive";
 import { AnalyticsKpis, TrafficPanel } from "./AnalyticsOverview";
 import { AcquisitionPanels, ActionsPanel, AudiencePanels, TopPagesPanel } from "./AnalyticsSections";
 import { analyticsNotConnected, useWebsiteAnalytics } from "./analyticsApi";
-import { customRange, FIRST_DAY, presetRange, PRESETS, rangeDays, rangeLabel, type AnalyticsRange, type RangeKey } from "./analyticsRange";
+import { DAYS, linkedDays, sameDays, useLinkedChoice } from "@/shared/hooks/useLinkedChoice";
+import { useOnScreen } from "@/shared/utils/protonScreen";
+import { customRange, FIRST_DAY, MAX_DAYS, presetRange, PRESETS, rangeDays, rangeLabel, type AnalyticsRange, type RangeKey } from "./analyticsRange";
 
 /**
  * The Website area's Analytics page (website_analytics:view): the company website's visitors, read by the API from
@@ -19,21 +21,22 @@ import { customRange, FIRST_DAY, presetRange, PRESETS, rangeDays, rangeLabel, ty
  */
 export default function WebsiteAnalyticsPage() {
     const today = companyToday();
-    const [rangeKey, setRangeKey] = useState<RangeKey>("28d");
-    const [custom, setCustom] = useState<AnalyticsRange>(() => presetRange(28, today));
+    const [{ key: rangeKey, custom }, choose] = useLinkedChoice<{ key: RangeKey; custom: AnalyticsRange }>(DAYS, (link) => {
+        const linked = linkedDays(link, { first: FIRST_DAY, maxDays: MAX_DAYS });
+        return linked && { key: PRESETS.find((p) => sameDays(presetRange(p.days, today), linked))?.value ?? "custom", custom: linked };
+    }, { key: "28d", custom: presetRange(28, today) });
+    const setCustom = (picked: AnalyticsRange) => choose({ key: "custom", custom: picked });
     const [compare, setCompare] = useState(true);
     const preset = PRESETS.find((p) => p.value === rangeKey);
     const range = preset ? presetRange(preset.days, today) : custom;
+    useOnScreen(range);
 
     const query = useWebsiteAnalytics(range, compare);
     const data = query.data;
     const compareLabel = `vs the ${rangeDays(range)} days before`;
 
-    const chooseRange = (key: RangeKey) => {
-        // a custom period starts from the one being looked at
-        if (key === "custom") setCustom(range);
-        setRangeKey(key);
-    };
+    // a custom period starts from the one being looked at
+    const chooseRange = (key: RangeKey) => choose({ key, custom: key === "custom" ? range : custom });
 
     const actions = (
         <>

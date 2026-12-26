@@ -13,11 +13,13 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { money } from "@/shared/format/money";
 import { companyToday, daysBetween, fmtNumber } from "@/shared/format/time";
+import { DAYS, linkedDays, useLinkedChoice } from "@/shared/hooks/useLinkedChoice";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
+import { useOnScreen } from "@/shared/utils/protonScreen";
 import TeamsSettings from "../shared/settings/TeamsSettings";
 import { useCompanyOverview, type CompanyOverview } from "./companyApi";
-import { companyPeriod, lastChoice, rememberChoice, type PeriodChoice } from "./companyPeriod";
+import { choiceOf, companyPeriod, lastChoice, rememberChoice, type PeriodChoice } from "./companyPeriod";
 import PeriodBar from "./PeriodBar";
 import CompanyForecast from "./forecast/CompanyForecast";
 import CompanyPipeline from "./pipeline/CompanyPipeline";
@@ -70,6 +72,7 @@ export default function CompanyOverviewPage() {
     ];
     const requested = params.get("tab");
     const tab = tabs.find((t) => t.key === requested)?.key ?? "overview";
+    useOnScreen({ companyTab: tab });
     const open = (next: Tab) => {
         if (next === "overview") params.delete("tab");
         else params.set("tab", next);
@@ -103,12 +106,17 @@ export default function CompanyOverviewPage() {
 function Figures({ tabs }: { tabs: ReactNode }) {
     const navigate = useNavigate();
     const permissions = usePermissions();
-    const [choice, setChoice] = useState<PeriodChoice>(lastChoice);
     const [editing, setEditing] = useState(false);
     // the expenses' parts are folded away every time the page opens, and aren't remembered
     const [expensesOpen, setExpensesOpen] = useState(false);
     const today = companyToday();
+    // a window the link names (?from=&to=) isn't remembered: only what is picked here is
+    const [choice, setChoice] = useLinkedChoice<PeriodChoice>(DAYS, (link) => {
+        const linked = linkedDays(link);
+        return linked && choiceOf(linked, today);
+    }, lastChoice);
     const period = companyPeriod(choice, today);
+    useOnScreen({ from: period.from, to: period.to });
     const overview = useCompanyOverview({ from: period.from, to: period.to });
     const t = overview.data;
     const days = Math.max(1, daysBetween(period.from, period.to) + 1);

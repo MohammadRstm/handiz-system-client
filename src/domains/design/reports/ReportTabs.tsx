@@ -216,11 +216,11 @@ export function MoneyTab({ report, people }: TabProps) {
     if (!m) return null;
     return (
         <div>
-            <div className="kpis">
-                <Kpi label="Labour cost" value={<Money short value={m.labour.usd} />} sub={<span>{fmtH(report.totalMinutes)} in range</span>} />
-                <Kpi label="Project expenses" value={<Money short value={m.expensesUsd} />} />
-                <Kpi label="Total cost" value={<Money short value={m.totalCostUsd} />} />
-                <Kpi label="Client profit (all time)" value={<Money short value={m.clientProfit} />} />
+            <div className="kpis" {...spotProps("reports_money_figures")}>
+                <Kpi figure="labour" label="Labour cost" value={<Money short value={m.labour.usd} />} sub={<span>{fmtH(report.totalMinutes)} in range</span>} />
+                <Kpi figure="expenses" label="Project expenses" value={<Money short value={m.expensesUsd} />} />
+                <Kpi figure="cost" label="Total cost" value={<Money short value={m.totalCostUsd} />} />
+                <Kpi figure="profit" label="Client profit (all time)" value={<Money short value={m.clientProfit} />} />
             </div>
             <div className="grid g-8-4 mt" {...spotProps("reports_money_charts")}>
                 <Figure title="Revenue against cost" sub="Revenue received from clients, month by month.">

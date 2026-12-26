@@ -241,15 +241,15 @@ function ProjectTable() {
                 <div style={{ marginBottom: 12 }}>
                     <KpiStrip spot="projects_totals" loading={!t} items={[
                         {
-                            key: "revenue", value: <Money short value={t?.revenue ?? 0} />, sub: <span>{t?.clientProjects ?? 0} client projects</span>,
+                            key: "revenue", figure: "revenue", value: <Money short value={t?.revenue ?? 0} />, sub: <span>{t?.clientProjects ?? 0} client projects</span>,
                             label: <>Revenue<HelpHint article="revenue" label="revenue">What was agreed with the clients of these projects, whether paid yet or not.</HelpHint></>,
                         },
                         {
-                            key: "cost", value: <Money short value={t?.cost ?? 0} />, sub: <span>labour and project expenses</span>,
+                            key: "cost", figure: "cost", value: <Money short value={t?.cost ?? 0} />, sub: <span>labour and project expenses</span>,
                             label: <>Cost<HelpHint article="project-cost" label="cost">The hours logged at each person's rate, a share of paid breaks, and the projects' expenses.</HelpHint></>,
                         },
-                        { key: "profit", label: "Profit", value: <Money short value={t?.profit ?? 0} />, sub: <span>client work only</span> },
-                        { key: "internal", label: "Internal cost", value: <Money short value={t?.internalCost ?? 0} />, sub: <span>{t?.internalProjects ?? 0} internal projects</span> },
+                        { key: "profit", figure: "profit", label: "Profit", value: <Money short value={t?.profit ?? 0} />, sub: <span>client work only</span> },
+                        { key: "internal", figure: "internal_cost", label: "Internal cost", value: <Money short value={t?.internalCost ?? 0} />, sub: <span>{t?.internalProjects ?? 0} internal projects</span> },
                     ]} />
                 </div>
             )}

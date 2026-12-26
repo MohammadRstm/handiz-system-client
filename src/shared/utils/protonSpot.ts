@@ -8,10 +8,22 @@ import type { Schemas } from "@/api/types";
  */
 export type ProtonSpot = NonNullable<Schemas["ProtonSpot"]>;
 export type ProtonRowKind = NonNullable<Schemas["ProtonRefType"]>;
+/** One headline figure of a strip, by its meaning (the API's ProtonSpotFigure, 26 Dec 2026): "margin" is the margin on every page. */
+export type ProtonSpotFigure = NonNullable<Schemas["ProtonSpotFigure"]>;
 
 /** The attribute that marks a part of a page as a spot; nothing when the part has none. */
 export function spotProps(spot: ProtonSpot | null | undefined): { "data-proton-spot"?: ProtonSpot } {
     return spot ? { "data-proton-spot": spot } : {};
+}
+
+/** The attribute that marks one figure of a strip; nothing for a figure Proton has no name for. */
+export function figureProps(figure: ProtonSpotFigure | undefined): { "data-proton-figure"?: ProtonSpotFigure } {
+    return figure ? { "data-proton-figure": figure } : {};
+}
+
+/** The attribute of the tab that shows a strip kept behind it: Proton presses it before scrolling, as the person would. */
+export function showsProps(spot: ProtonSpot | undefined): { "data-proton-shows"?: ProtonSpot } {
+    return spot ? { "data-proton-shows": spot } : {};
 }
 
 /** The attribute that marks one row of a spot's list as the record it shows. */

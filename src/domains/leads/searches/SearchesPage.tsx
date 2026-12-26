@@ -59,7 +59,7 @@ export default function SearchesPage() {
 
             {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the searches" /> : (
                 <>
-                    <KpiStrip loading={!data} items={data ? [
+                    <KpiStrip spot="searches_figures" loading={!data} items={data ? [
                         { key: "spent", label: "Spent this month", value: usd(data.month.spentUsd) },
                         { key: "cap", label: "Month's cap", value: usd(data.month.capUsd) },
                         { key: "left", label: "Left this month", value: usd(data.month.leftUsd) },

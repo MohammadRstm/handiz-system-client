@@ -9,9 +9,11 @@ import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { toast } from "@/shared/components/Feedback/toast";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import { money } from "@/shared/format/money";
+import { monthEnd } from "@/shared/format/periods";
 import { companyToday, MONTHS_LONG, partsOf } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
+import { useOnScreen } from "@/shared/utils/protonScreen";
 import { useCompanyYear } from "../companyApi";
 
 /** The first year a report can be made for (MonthlyReportService.MinYear). */
@@ -92,6 +94,7 @@ export default function CompanyReportsPage() {
 function Monthly({ year, thisMonth, asked, onMonth }: { year: number; thisMonth: string; asked: string | null; onMonth: (month: string) => void }) {
     const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`).filter((m) => m <= thisMonth).reverse();
     const month = asked && months.includes(asked) ? asked : months.find((m) => m < thisMonth) ?? months[0];
+    useOnScreen({ tab: "monthly", from: firstDay(month), to: month === thisMonth ? companyToday() : monthEnd(month) });
     const figures = useCompanyYear(year);
     const byMonth = new Map((figures.data ?? []).map((m) => [m.month.slice(0, 7), m]));
     return (
@@ -123,6 +126,7 @@ function Monthly({ year, thisMonth, asked, onMonth }: { year: number; thisMonth:
 
 function Annual({ thisYear, year, onYear }: { thisYear: number; year: number; onYear: (year: number) => void }) {
     const years = Array.from({ length: YEARS_LISTED }, (_, i) => thisYear - i).filter((y) => y >= FIRST_YEAR);
+    useOnScreen({ tab: "annual", from: `${year}-01-01`, to: year === thisYear ? companyToday() : `${year}-12-31` });
     const name = year === thisYear ? `${year} to date` : String(year);
     return (
         <div className="rp-layout">

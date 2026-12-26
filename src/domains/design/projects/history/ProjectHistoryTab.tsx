@@ -11,7 +11,9 @@ import { Segmented } from "@/shared/components/Forms/Filters";
 import { Avatars } from "@/shared/components/Identity/People";
 import { quarterLabel, quarterOf } from "@/shared/format/periods";
 import { addDays, dayKey, daysBetween, fmtDate, fmtDateY, fmtDayDateY, fmtH, fmtMonthY, fmtNumber, partsOf } from "@/shared/format/time";
+import { DAYS, linkedDays, useLinkedChoice, type Days } from "@/shared/hooks/useLinkedChoice";
 import Icon from "@/shared/icons/Icon";
+import { useOnScreen } from "@/shared/utils/protonScreen";
 import { useRequirements } from "../../../shared/requirements/requirementsApi";
 import type { Project } from "../../../shared/projects/projectsApi";
 import { companyNow } from "../../work/day";
@@ -62,8 +64,13 @@ function HistoryView({ project, history: h }: { project: Project; history: Histo
     const now = h.now;
     const today = dayKey(now);
     const [anchor, setAnchor] = useState(today);
-    const [range, setRange] = useState<Range | "custom">("week");
-    const [custom, setCustom] = useState({ from: addDays(today, -13), to: today });
+    // the days a link names (?from=&to=) show as a custom range
+    const [{ range, custom }, choose] = useLinkedChoice<{ range: Range | "custom"; custom: Days }>(DAYS, (link) => {
+        const linked = linkedDays(link, {}, today);
+        return linked && { range: "custom", custom: linked };
+    }, { range: "week", custom: { from: addDays(today, -13), to: today } });
+    const setRange = (next: Range | "custom") => choose({ range: next, custom });
+    const setCustom = (picked: Days) => choose({ range: "custom", custom: picked });
     const [person, setPerson] = useState("");
     const [jump, setJump] = useState("");
     const [jumpMsg, setJumpMsg] = useState<{ bad: boolean; text: string } | null>(null);
@@ -75,6 +82,7 @@ function HistoryView({ project, history: h }: { project: Project; history: Histo
     const filter = { person: person ? +person : null, q: "" };
     const customOk = !!custom.from && !!custom.to && custom.from <= custom.to;
     const win = range === "custom" ? (customOk ? custom : { from: today, to: today }) : windowFor(anchor, range);
+    useOnScreen({ from: win.from, to: win.to < today ? win.to : today });
     const winFrom = dayStart(win.from), winTo = dayEnd(win.to);
     const worked = daysIn(h, win.from, win.to, filter);
     // recorded changes only: the calendar itself shows the work

@@ -132,16 +132,16 @@ export default function ClientsPage() {
             {figuresFailed ? (
                 <div className="panel"><div className="panel-body"><LoadError error={figuresFailed.error} retry={() => figuresFailed.refetch()} what="the client figures" /></div></div>
             ) : <KpiStrip spot="clients_figures" loading={!o || (seesMoney && !s)} items={[
-                { key: "clients", label: "Clients", value: o?.clients ?? 0, sub: <span>{o?.withActiveWork ?? 0} with active work · {o?.withoutProjects ?? 0} without projects</span> },
+                { key: "clients", figure: "clients", label: "Clients", value: o?.clients ?? 0, sub: <span>{o?.withActiveWork ?? 0} with active work · {o?.withoutProjects ?? 0} without projects</span> },
                 { key: "added", label: "Added this month", value: o?.addedThisMonth ?? 0, sub: <span>newest {o?.newest?.name ?? "-"}</span> },
                 ...(seesMoney ? [
                     {
-                        key: "revenue", value: <Money short value={revenue} />, sub: <span>contracted, all time</span>,
+                        key: "revenue", figure: "revenue" as const, value: <Money short value={revenue} />, sub: <span>contracted, all time</span>,
                         label: <>Client revenue<HelpHint article="revenue" label="client revenue">What was agreed with clients for all their projects, all time. It isn't what they have paid.</HelpHint></>,
                     },
-                    { key: "profit", label: "Client profit", value: <Money short value={s?.allTimeClientProfit ?? 0} />, sub: <span>{money.pct(revenue ? (s?.allTimeClientProfit ?? 0) / revenue : null)} margin</span> },
+                    { key: "profit", figure: "profit" as const, label: "Client profit", value: <Money short value={s?.allTimeClientProfit ?? 0} />, sub: <span>{money.pct(revenue ? (s?.allTimeClientProfit ?? 0) / revenue : null)} margin</span> },
                     {
-                        key: "outstanding", value: <Money short value={s?.billing.outstanding ?? 0} />,
+                        key: "outstanding", figure: "outstanding" as const, value: <Money short value={s?.billing.outstanding ?? 0} />,
                         label: <>Outstanding<HelpHint article="billing-terms" label="outstanding">What clients still have to pay on invoices already sent.</HelpHint></>,
                         sub: <span className="link" {...clickable(() => navigate(`/${domain}/financials?tab=billing`), "link")}>cash owed, not revenue</span>,
                     },
