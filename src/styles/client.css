@@ -862,6 +862,8 @@ button.cc-proj-title:hover, button.cc-proj-title:focus-visible { color: var(--ac
 
 /* Figures on one line that scroll sideways (fewer than eight): arrows at the ends instead of a scroll bar */
 .kpis-scroll { position: relative; }
+/* tabs right under the figures sit as far from them as from their own content */
+.kpis-scroll + .tabs-scroll { margin-top: 14px; }
 .kpis-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
 .kpis-row::-webkit-scrollbar { display: none; }
 .kpis-row > .kpi { flex: 1 0 190px; }
