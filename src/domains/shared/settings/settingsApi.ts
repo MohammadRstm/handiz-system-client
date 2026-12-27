@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { http } from "@/api/http";
 import { keys, useInvalidate } from "@/api/keys";
 import type { Paged, Schemas } from "@/api/types";
+import { shownPermissions } from "@/app/permissions/shownDomains";
 import { ME_KEY } from "@/app/session/sessionContext";
 import { OVERTIME_HOURS } from "@/domains/design/pay/payRules";
 import { companyToday } from "@/shared/format/time";
@@ -232,7 +233,7 @@ export function useDeleteTeam() {
 export function usePermissionCatalog(enabled: boolean) {
     return useQuery({
         queryKey: ["permissions", "catalog"],
-        queryFn: async () => (await http.get<PermissionDefinition[]>("/permissions")).data,
+        queryFn: async () => shownPermissions((await http.get<PermissionDefinition[]>("/permissions")).data),
         enabled,
         staleTime: 30 * 60_000,
     });
@@ -242,7 +243,7 @@ export function usePermissionCatalog(enabled: boolean) {
 export function useMyPermissions() {
     return useQuery({
         queryKey: [...ME_KEY, "permissions"],
-        queryFn: async () => (await http.get<MyPermission[]>("/me/permissions")).data,
+        queryFn: async () => shownPermissions((await http.get<MyPermission[]>("/me/permissions")).data),
     });
 }
 

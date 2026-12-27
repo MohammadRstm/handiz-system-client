@@ -1,6 +1,6 @@
 import type { CurrentUser } from "@/api/types";
 import { P, type PermissionCode } from "./codes";
-import { SHOWN_DOMAINS } from "./shownDomains";
+import { HIDDEN_PERMISSIONS, SHOWN_DOMAINS } from "./shownDomains";
 
 /** The two businesses: they have projects, clients and money. */
 export type Domain = "design" | "execution";
@@ -41,6 +41,8 @@ export type Permissions = {
     /** Talent staff: the area is their home, and they belong to no business. */
     isTalentStaff: boolean;
     has(code: PermissionCode): boolean;
+    /** How many permissions they hold, of those this demo shows. */
+    count: number;
     hasAny(...codes: PermissionCode[]): boolean;
     hasAll(...codes: PermissionCode[]): boolean;
     canSeeDomain(domain: string | null | undefined): domain is Domain;
@@ -53,6 +55,7 @@ export type Permissions = {
 
 export function permissionsOf(user: Pick<CurrentUser, "role" | "domain" | "visibleDomains" | "permissions">): Permissions {
     const held = new Set(user.permissions);
+    HIDDEN_PERMISSIONS.forEach((code) => held.delete(code));
     const visible = DOMAINS.filter((d) => SHOWN_DOMAINS.includes(d) && user.visibleDomains.includes(d));
     const role = (["super_admin", "admin", "employee"].includes(user.role) ? user.role : "employee") as Role;
     const has = (code: PermissionCode) => held.has(code);
@@ -62,6 +65,7 @@ export function permissionsOf(user: Pick<CurrentUser, "role" | "domain" | "visib
         homeDomain: user.domain === "design" || user.domain === "execution" ? user.domain : null,
         visibleDomains: visible,
         has,
+        count: held.size,
         hasAny: (...codes) => codes.some(has),
         hasAll: (...codes) => codes.every(has),
         canSeeDomain: (domain): domain is Domain => visible.includes(domain as Domain),
