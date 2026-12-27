@@ -51,7 +51,7 @@ export default function HiggsfieldBudgetPage() {
             {loadFailed(budget) ? <div className="panel"><div className="panel-body"><LoadError error={budget.error} retry={() => budget.refetch()} what="Higgsfield's spending" /></div></div> : (
                 <>
                     {b && !b.available && (
-                        <div className="panel"><div className="panel-body muted">Higgsfield isn't set up on this server: nothing can be made until it is. The cap can still be set.</div></div>
+                        <div className="panel" style={{ marginBottom: 14 }}><div className="panel-body muted">Higgsfield isn't set up on this server: nothing can be made until it is. The cap can still be set.</div></div>
                     )}
                     <KpiStrip loading={!b} items={[
                         { key: "cap", label: "Cap this month", value: b ? usd(b.capUsd) : "", sub: b && <span>{b.cap ? `set by ${b.cap.setBy} on ${fmtDateY(b.cap.setAt)}` : "the server's own cap"}</span> },
