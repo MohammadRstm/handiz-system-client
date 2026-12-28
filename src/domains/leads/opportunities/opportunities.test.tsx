@@ -188,6 +188,21 @@ describe("an opportunity's page", () => {
         await waitFor(() => expect(live.box.won).toEqual([77]));
     });
 
+    // the board is in no business of its own, and a client in the list once needed one around it
+    it("is won with a client the company has already", async () => {
+        const live = liveOpportunities();
+        const hala = { ...fixtures.client, id: 77, name: "Hala Nassar", displayName: "Hala Nassar" };
+        renderApp("/leads/opportunities/1", boss, ...live.handlers,
+            http.get("/api/clients", () => HttpResponse.json({ items: [hala], page: 1, pageSize: 25, total: 1, totalCount: 1 })),
+            http.get("/api/clients/77", () => HttpResponse.json(hala)));
+        await userEvent.click(await screen.findByRole("button", { name: "Won" }));
+        const dialog = await screen.findByRole("dialog", { name: "Mark it as won" });
+        await userEvent.click(within(dialog).getByRole("button", { name: /Search clients/ }));
+        await userEvent.click(await screen.findByRole("button", { name: /Hala Nassar/ }));
+        await userEvent.click(within(dialog).getByRole("button", { name: "Mark as won" }));
+        await waitFor(() => expect(live.box.won).toEqual([77]));
+    });
+
     it("offers winning only to someone who can see the clients of a business", async () => {
         const live = liveOpportunities();
         await open(live, withPermissions(boss, { revoke: [P.CLIENT_VIEW] }));
