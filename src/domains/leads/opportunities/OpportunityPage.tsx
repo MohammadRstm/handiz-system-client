@@ -78,7 +78,7 @@ function OpportunityView({ opportunity }: { opportunity: Opportunity }) {
                 </div>
                 <div className="post-side">
                     <Panel title="The work">
-                        <dl className="stack" style={{ gap: 8 }}>
+                        <dl className="ad-facts">
                             <Fact label="Company or person"><span dir="auto">{o.organisation}</span></Fact>
                             <Fact label="Service">{o.service ? LEAD_SERVICE[o.service] : "–"}</Fact>
                             <Fact label="Where">{[o.city, o.market && countryName(o.market)].filter(Boolean).join(", ") || "–"}</Fact>
@@ -98,7 +98,7 @@ function OpportunityView({ opportunity }: { opportunity: Opportunity }) {
 }
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
-    return <div><dt className="muted">{label}</dt><dd>{children}</dd></div>;
+    return <div><dt>{label}</dt><dd>{children}</dd></div>;
 }
 
 /** Won, the other stages, and the form; deleting is behind the last menu, since it takes the history with it. */
@@ -208,15 +208,19 @@ function Contact({ opportunity, canManage }: { opportunity: Opportunity; canMana
     const c = opportunity.contact;
     return (
         <Panel title="Who to talk to"
-            tools={canManage && (opportunity.canKeepContact || c) && <button type="button" className="btn btn-sm" onClick={() => setEditing(true)}><Icon name="edit" />{c ? "Edit" : "Add"}</button>}>
+            tools={canManage && (opportunity.canKeepContact || c) && <button type="button" className="btn btn-sm" onClick={() => setEditing(true)}><Icon name={c ? "edit" : "plus"} />{c ? "Edit" : "Add"}</button>}>
             {c ? (
-                <dl className="stack" style={{ gap: 8 }}>
+                <dl className="ad-facts">
                     {(c.name || c.role) && <Fact label="Name"><span dir="auto">{c.name ?? "–"}</span>{c.role && <div className="muted" dir="auto">{c.role}</div>}</Fact>}
                     {c.email && <Fact label="Email"><a className="link" href={`mailto:${c.email}`}>{c.email}</a></Fact>}
                     {c.phone && <Fact label="Phone"><a className="link" href={`tel:${c.phone}`}>{c.phone}</a></Fact>}
                 </dl>
             ) : (
-                <p className="muted">{opportunity.canKeepContact ? "Nobody yet." : "Someone's details are kept once the company has been in touch with them: move it to Contacted first."}</p>
+                <p className="muted">
+                    {opportunity.canKeepContact ? "Nobody yet."
+                        : isOpenStage(opportunity.summary.stage) ? "Someone's details are kept once the company has been in touch with them: move it to Contacted first."
+                            : "Nobody was in touch with them, so nobody's details are kept."}
+                </p>
             )}
             {editing && <ContactWindow opportunity={opportunity} onClose={() => setEditing(false)} />}
         </Panel>

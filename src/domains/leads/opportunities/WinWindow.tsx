@@ -25,6 +25,8 @@ export default function WinWindow({ opportunity, onClose }: { opportunity: Oppor
     const [making, setMaking] = useState(false);
     const o = opportunity.summary;
     const contact = opportunity.contact;
+    // a private person's work is under their own name, which isn't an organisation
+    const organisation = contact?.name && contact.name !== o.organisation ? o.organisation : undefined;
 
     const save = (client: number) => win.mutate(client, { onSuccess: () => { toast({ text: "Won", icon: "checkCircle" }); onClose(); } });
 
@@ -50,7 +52,7 @@ export default function WinWindow({ opportunity, onClose }: { opportunity: Oppor
                 </div>
             </Modal>
             {making && (
-                <ClientModal domain={business} prefillName={contact?.name ?? o.organisation} prefillOrganisation={contact?.name ? o.organisation : undefined}
+                <ClientModal domain={business} prefillName={contact?.name ?? o.organisation} prefillOrganisation={organisation}
                     prefillCountry={o.market} prefillContacts={{ email: contact?.email, phone: contact?.phone }}
                     onClose={(saved) => {
                         setMaking(false);
