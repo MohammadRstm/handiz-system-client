@@ -83,6 +83,8 @@ export const P = {
     HIGGSFIELD_BUDGET_MANAGE: "higgsfield_budget:manage",
     LEAD_SEARCH_VIEW: "lead_search:view",
     LEAD_SEARCH_RUN: "lead_search:run",
+    OPPORTUNITY_VIEW: "opportunity:view",
+    OPPORTUNITY_MANAGE: "opportunity:manage",
     TALENT_VIEW: "talent:view",
     TALENT_MANAGE: "talent:manage",
 } as const;

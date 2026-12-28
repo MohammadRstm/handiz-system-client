@@ -34,7 +34,7 @@ const SOCIAL_PAGES: Record<string, Page> = {
     ads: "social_ads", leads: "social_leads", enquiries: "social_enquiries", assistant: "assistant", advances: "my_advances",
 };
 const LEADS_PAGES: Record<string, Page> = {
-    leads: "lead_search_leads", searches: "lead_search_searches", setup: "lead_search_setup", profile: "company_profile",
+    opportunities: "opportunities", leads: "lead_search_leads", searches: "lead_search_searches", setup: "lead_search_setup", profile: "company_profile",
     notifications: "notifications", messages: "messages", help: "help",
 };
 const TALENT_PAGES: Record<string, Page> = {
@@ -45,7 +45,7 @@ const RECORDS: Record<string, Schemas["ProtonRefType"]> = { projects: "project",
 /** One record of a service area's, by its page: Proton scrolls to the parts of these pages too (22 Dec 2026). */
 const AREA_RECORDS: Partial<Record<string, Record<string, Schemas["ProtonRefType"]>>> = {
     social: { posts: "social_post", campaigns: "social_campaign" },
-    leads: { leads: "lead_search_lead" },
+    leads: { leads: "lead_search_lead", opportunities: "opportunity" },
     talent: { jobs: "talent_job" },
 };
 const SECTIONS: readonly Section[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal", "boa"];

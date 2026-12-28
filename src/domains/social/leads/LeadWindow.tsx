@@ -5,6 +5,7 @@ import { usePermissions } from "@/app/permissions/usePermissions";
 import { canOpen } from "@/app/routing/routeTable";
 import ClientModal from "@/domains/shared/clients/ClientModal";
 import { useClient } from "@/domains/shared/clients/clientsApi";
+import MakeOpportunity from "@/domains/leads/opportunities/MakeOpportunity";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
@@ -73,6 +74,7 @@ function LeadDetail({ lead, onClose }: { lead: Lead; onClose: () => void }) {
                 foot={
                     <>
                         <div className="grow">{update.error ? <span className="err" role="alert"><Icon name="alert" /><ErrorMessage error={update.error} /></span> : null}</div>
+                        {lead.clientId == null && <MakeOpportunity record={{ socialLeadId: lead.id }} source="lead_ad" known={{ organisation: lead.fullName ?? "" }} />}
                         {canMakeClient && (
                             businesses.length === 1
                                 ? <button type="button" className="btn" disabled={update.isPending} onClick={() => setMaking(businesses[0])}><Icon name="userPlus" />Make a client</button>

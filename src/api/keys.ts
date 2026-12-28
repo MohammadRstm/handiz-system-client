@@ -259,6 +259,14 @@ export const keys = {
         settings: ["lead-search", "settings"] as const,
         objectives: ["lead-search", "objectives"] as const,
     },
+    /** The opportunity board: its cards, one opportunity with its history, the figures at the top, and who may own one. */
+    opportunities: {
+        all: ["opportunities"] as const,
+        list: (params: object) => ["opportunities", "list", params] as const,
+        one: (id: number) => ["opportunities", "one", id] as const,
+        summary: ["opportunities", "summary"] as const,
+        owners: ["opportunities", "owners"] as const,
+    },
     /** The Talent area: the jobs, and the people who applied with their CVs. */
     talent: {
         all: ["talent"] as const,

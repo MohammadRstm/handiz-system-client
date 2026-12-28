@@ -35,6 +35,7 @@ export const SERVICES_TARGETS = {
         talent_application: (a) => inService(a.p, "talent", `applicants?application=${a.id}`, a.p.hasAny(P.TALENT_VIEW, P.TALENT_MANAGE)),
         talent_job: (a) => inService(a.p, "talent", `jobs/${a.id}`),
         lead_search_lead: (a) => inService(a.p, "leads", `leads/${a.id}`),
+        opportunity: (a) => inService(a.p, "leads", `opportunities/${a.id}`),
         lead_search_run: (a) => inService(a.p, "leads", `searches?search=${a.id}`),
         lead_search_objective: (a) => inService(a.p, "leads", `setup?objective=${a.id}`),
     },

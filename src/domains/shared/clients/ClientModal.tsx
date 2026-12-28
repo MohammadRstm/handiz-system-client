@@ -38,6 +38,9 @@ type ClientModalProps = {
     /** Editing this client; adding a new one when absent. */
     client?: Client;
     prefillName?: string;
+    prefillOrganisation?: string;
+    /** The country a new client is in, as its two-letter code. */
+    prefillCountry?: string | null;
     /** Contact details to start a new client with, such as a social media lead's. */
     prefillContacts?: { email?: string | null; phone?: string | null };
     /** How a new client found the company, when it is known (a lead from an ad form). */
@@ -47,15 +50,15 @@ type ClientModalProps = {
 };
 
 /** Add or edit a client: name, organisation, label, contacts and a note (the prototype's P.ClientModal). */
-export default function ClientModal({ domain, client, prefillName, prefillContacts, prefillSource, onClose }: ClientModalProps) {
+export default function ClientModal({ domain, client, prefillName, prefillOrganisation, prefillCountry, prefillContacts, prefillSource, onClose }: ClientModalProps) {
     const navigate = useNavigate();
     const save = useSaveClient(client?.id);
     const [name, setName] = useState(client?.name ?? prefillName ?? "");
-    const [organisation, setOrganisation] = useState(client?.organisation ?? "");
+    const [organisation, setOrganisation] = useState(client?.organisation ?? prefillOrganisation ?? "");
     const [label, setLabel] = useState(client?.label ?? "Client");
     const [note, setNote] = useState(client?.note ?? "");
     // where they live and how they found the company, for the Ads page's mark
-    const [countryCode, setCountryCode] = useState(client?.countryCode ?? "");
+    const [countryCode, setCountryCode] = useState(client?.countryCode ?? prefillCountry ?? "");
     const [source, setSource] = useState<ClientSource | "">(client?.source ?? prefillSource ?? "");
     const [contacts, setContacts] = useState<ContactDraft[]>(
         client?.contacts.map((c) => ({ key: String(c.id), kind: c.kind, value: c.value, label: c.label ?? "", isWhatsapp: c.isWhatsapp }))

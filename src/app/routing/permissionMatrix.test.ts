@@ -177,26 +177,31 @@ describe("the permission matrix", () => {
         expect(permissionsOf(personas.superAdmin).has(P.SOCIAL_PUBLISH)).toBe(true);
     });
 
-    it("opens Lead Search to its two permissions only: super admins by default, anyone else given one by hand", () => {
+    it("opens Lead Search and the opportunity board to their own permissions only: super admins by default, anyone else given one by hand", () => {
         const leads = (name: PersonaName) =>
             Object.fromEntries(leadsRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
         const everyone = { profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
-        expect(leads("superAdmin")).toEqual({ ...everyone, leads: "open", "leads/:id": "open", searches: "open", setup: "open" });
+        expect(leads("superAdmin")).toEqual({
+            ...everyone, opportunities: "open", "opportunities/:id": "open", leads: "open", "leads/:id": "open", searches: "open", setup: "open",
+        });
         for (const name of ["designAdmin", "executionAdmin", "designEmployee", "executionEmployee", "websiteAdmin", "socialAdmin"] as const) {
-            expect(leads(name), name).toEqual({ ...everyone, leads: "denied", "leads/:id": "denied", searches: "denied", setup: "denied" });
+            expect(leads(name), name).toEqual({
+                ...everyone, opportunities: "denied", "opportunities/:id": "denied", leads: "denied", "leads/:id": "denied", searches: "denied", setup: "denied",
+            });
             // the area guard keeps them out of even the pages everyone in it has
             expect(permissionsOf(personas[name]).hasLeadsArea, name).toBe(false);
         }
         expect(permissionsOf(personas.superAdmin).hasLeadsArea).toBe(true);
-        // either permission, given by hand, opens every page and the area (as in the API, where both make "leads" visible)
-        for (const code of [P.LEAD_SEARCH_VIEW, P.LEAD_SEARCH_RUN]) {
+        // any of the four, given by hand, opens the area (as in the API, where each makes "leads" visible) and only its own pages
+        for (const code of [P.LEAD_SEARCH_VIEW, P.LEAD_SEARCH_RUN, P.OPPORTUNITY_VIEW, P.OPPORTUNITY_MANAGE]) {
             const holder = permissionsOf(withPermissions(personas.designAdmin, { grant: [code] }));
             expect(holder.hasLeadsArea, code).toBe(true);
             expect(leadsRoutes.find((r) => r.path === "leads")!.access(holder), code).toBe(code === P.LEAD_SEARCH_VIEW);
+            expect(leadsRoutes.find((r) => r.path === "opportunities")!.access(holder), code).toBe(code === P.OPPORTUNITY_VIEW);
         }
         // run alone enters the area but reads nothing: every page reads with view, as the API's reads do
         const both = permissionsOf(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_VIEW, P.LEAD_SEARCH_RUN] }));
-        expect(leadsRoutes.filter((r) => r.nav).map((r) => r.access(both))).toEqual([true, true, true]);
+        expect(leadsRoutes.filter((r) => r.nav).map((r) => r.access(both))).toEqual([false, true, true, true]);
     });
 
     it("opens the Talent area's pages to either of its permissions, and its staff to whoever may see people", () => {

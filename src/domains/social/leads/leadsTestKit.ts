@@ -1,4 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
+import { liveOpportunities } from "@/domains/leads/opportunities/opportunitiesTestKit";
 import type { Lead, LeadRow, Leads, LeadUpdate } from "./leadsApi";
 
 /** What the leads tests share: the API's shapes as small builders, and an API that answers what a test puts in it. */
@@ -40,6 +41,8 @@ export function liveLeads(items: LeadRow[] = [leadRowOf(1, { fullName: "Rana Saa
             box.lead = { ...box.lead, status: body.status, note: body.note ?? null, clientId: body.clientId ?? null, handledByName: "Rana" };
             return HttpResponse.json(box.lead);
         }),
+        // no opportunity was made of any, unless a test's own board says so
+        ...liveOpportunities().handlers,
     ];
     return { box, handlers };
 }
