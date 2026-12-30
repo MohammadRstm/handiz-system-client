@@ -572,6 +572,14 @@ export function describe(note: Notification, reader: Reader): NotificationView {
             };
         case "social_connection_problem":
             return { text: "The connection to Facebook and Instagram needs attention", sub: n(p.problems) > 0 ? plural(n(p.problems), "problem") : undefined, icon: "alert", route: "/social/accounts" };
+        // the reader's own opportunity: its next step is due today
+        case "opportunity_step_due":
+            return {
+                text: s(p.step) ? `Due today: ${s(p.step)}` : "An opportunity's next step is due today",
+                sub: [s(p.name), s(p.organisation)].filter(Boolean).join(", ") || undefined,
+                icon: "clock",
+                route: note.subjectId ? `/leads/opportunities/${note.subjectId}` : "/leads/opportunities",
+            };
         // Lead Search: a search or deeper look the reader started has ended; never a lead's own words
         case "lead_search_finished": {
             const ended = s(p.status);

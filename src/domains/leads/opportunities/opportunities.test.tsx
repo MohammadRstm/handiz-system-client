@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -271,6 +271,17 @@ describe("an opportunity's page", () => {
         for (const label of ["Name", "Role", "Email", "Phone"]) await userEvent.clear(within(dialog).getByLabelText(label));
         await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
         await waitFor(() => expect(live.box.contacts).toEqual([{ name: null, role: null, email: null, phone: null }]));
+    });
+
+    it("says when a lost one's contact will be deleted, and nothing while it is open", async () => {
+        const live = liveOpportunities();
+        await open(live);
+        expect(screen.queryByText("Deleted on")).toBeNull();
+        cleanup();
+
+        live.box.one = opportunityOf(1, { contact: { name: "Hala Nassar", role: null, email: null, phone: null, deletedOn: "2027-12-30" } }, { stage: "lost" });
+        await open(live);
+        expect(screen.getByText("12 months after it was lost").closest("dd")).toHaveTextContent("Dec 30, 2027");
     });
 
     it("deletes it only after asking, then goes back to the board", async () => {
