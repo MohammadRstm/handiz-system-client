@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
+import SampleData from "@/demo/SampleData";
 import Pager from "@/shared/components/Data-Tables/Pager";
 import { KpiStrip } from "@/shared/components/Data/Kpi";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
@@ -51,7 +52,7 @@ export default function SearchesPage() {
 
     return (
         <div className="page">
-            <PageHead title="Searches"
+            <PageHead title={<>Searches<SampleData /></>}
                 sub="A search runs every active objective, then checks the best pages it finds. Searches and deeper looks pay outside providers, within the caps."
                 actions={data?.canRun && (
                     <button type="button" className="btn btn-primary" onClick={() => setStarting(true)}><Icon name="search" />Start a search</button>

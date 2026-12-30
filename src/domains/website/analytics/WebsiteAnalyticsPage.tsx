@@ -1,5 +1,6 @@
 import { useState } from "react";
 import ProjectRegionsPanel from "./ProjectRegionsPanel";
+import SampleData from "@/demo/SampleData";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
 import { Banner } from "@/shared/components/Data/Bits";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
@@ -78,7 +79,7 @@ export default function WebsiteAnalyticsPage() {
 
     return (
         <div className="page">
-            <PageHead title="Analytics" actions={actions}
+            <PageHead title={<>Analytics<SampleData /></>} actions={actions}
                 sub="Visitors to the company website, from Google Analytics. Google takes up to two days to count a day fully, so the latest days can still go up." />
 
             <div className="muted analytics-status" aria-live="polite">
