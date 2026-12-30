@@ -862,6 +862,8 @@ button.cc-proj-title:hover, button.cc-proj-title:focus-visible { color: var(--ac
 
 /* Figures on one line that scroll sideways (fewer than eight): arrows at the ends instead of a scroll bar */
 .kpis-scroll { position: relative; }
+/* tabs right under the figures sit as far from them as from their own content */
+.kpis-scroll + .tabs-scroll { margin-top: 14px; }
 .kpis-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
 .kpis-row::-webkit-scrollbar { display: none; }
 .kpis-row > .kpi { flex: 1 0 190px; }
@@ -1865,7 +1867,7 @@ a.post-row:hover { background: var(--surface-2); }
 .sa-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
 .sa-bar .analytics-status { margin: 0; }
 .sa-note { margin: -4px 0 10px; font-size: 12.5px; }
-.sa-platform { display: grid; gap: 12px; }
+.sa-platform { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .sa-platform > .sa-card-head { margin-bottom: 0; }
 .sa-compared + .sa-compared { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
 .sa-compared-head { margin-bottom: 6px; font-weight: 600; }
@@ -2281,14 +2283,15 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 }
 
 /* The Overview's platforms side by side: Facebook beside Instagram, each with its six figures in two rows of three
-   and its growth chart under them. One platform, or a narrow screen, takes the whole width. */
-.sa-platforms { display: grid; gap: 16px; align-items: start; }
+   and its growth chart under them. One platform, or a narrow screen, takes the whole width.
+   minmax(0, …) lets a column get narrower than its chart, which is drawn as wide as it last measured. */
+.sa-platforms { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 .sa-platforms.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sa-platforms.two .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .sa-platforms.two .kpi { border-left: 1px solid var(--line); }
 .sa-platforms.two .kpi:nth-child(3n+1) { border-left: 0; }
 .sa-platforms.two .kpi:nth-child(n+4) { border-top: 1px solid var(--line); }
-@media (max-width: 1100px) { .sa-platforms.two { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .sa-platforms.two { grid-template-columns: minmax(0, 1fr); } }
 
 /* a meeting's notes, under it in the meeting lists */
 .mtg-notes { margin-top: 6px; }
