@@ -26587,6 +26587,8 @@ export interface components {
             role?: null | string;
         };
         OpportunityContactResponse: {
+            /** Format: date */
+            deletedOn: null | string;
             email: null | string;
             name: null | string;
             phone: null | string;
@@ -26755,6 +26757,22 @@ export interface components {
             deadlineSoon: number;
             top: components["schemas"]["PipelineLeadResponse"][];
         };
+        PipelineOpportunitiesResponse: {
+            /** Format: int32 */
+            contacted: number;
+            /** Format: int32 */
+            late: number;
+            /** Format: int32 */
+            meeting: number;
+            /** Format: int32 */
+            open: number;
+            /** Format: int32 */
+            proposal: number;
+            /** Format: int32 */
+            research: number;
+            /** Format: int32 */
+            withoutNextStep: number;
+        };
         PipelineProjectResponse: {
             /** Format: int64 */
             projectId: number;
@@ -26801,17 +26819,17 @@ export interface components {
             items: components["schemas"]["PipelineQuoteResponse"][];
         };
         PipelineResponse: {
-            /** Format: date */
-            today: string;
-            /** Format: int32 */
-            dueSoonDays: number;
+            basis: components["schemas"]["InsightBasisResponse"];
+            businesses: components["schemas"]["PipelineBusinessResponse"][];
             /** Format: int32 */
             chaseQuoteDays: number;
-            /** @description Only for holders of lead_search:view. */
+            /** Format: int32 */
+            dueSoonDays: number;
             leads: null | components["schemas"]["PipelineLeadsResponse"];
-            businesses: components["schemas"]["PipelineBusinessResponse"][];
+            opportunities: null | components["schemas"]["PipelineOpportunitiesResponse"];
+            /** Format: date */
+            today: string;
             totals: components["schemas"]["PipelineTotalsResponse"];
-            basis: components["schemas"]["InsightBasisResponse"];
         };
         PipelineTotalsResponse: {
             /** Format: double */
