@@ -70,6 +70,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
             { title: "Social media ads, leads & enquiries", codes: [P.SOCIAL_ADS_MANAGE, P.SOCIAL_LEADS_VIEW, P.SOCIAL_ENQUIRIES_VIEW] },
             { title: "Higgsfield (AI media)", codes: [P.HIGGSFIELD_BUDGET_MANAGE] },
             { title: "Lead Search", codes: [P.LEAD_SEARCH_VIEW, P.LEAD_SEARCH_RUN] },
+            { title: "Opportunities", codes: [P.OPPORTUNITY_VIEW, P.OPPORTUNITY_MANAGE] },
             { title: "Talent", codes: [P.TALENT_VIEW, P.TALENT_MANAGE] },
         ],
     },

@@ -8881,6 +8881,424 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Late?: boolean;
+                    LeadId?: number;
+                    OwnerId?: number;
+                    Page?: number;
+                    PageSize?: number;
+                    Search?: string;
+                    Show?: components["schemas"]["OpportunityShow"];
+                    SocialLeadId?: number;
+                    Source?: components["schemas"]["OpportunitySource"];
+                    Stage?: components["schemas"]["OpportunityStage"];
+                    WebsiteEnquiryId?: number;
+                    WithoutNextStep?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpportunitiesResponse"];
+                        "text/json": components["schemas"]["OpportunitiesResponse"];
+                        "text/plain": components["schemas"]["OpportunitiesResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CreateOpportunityRequest"];
+                    "application/json": components["schemas"]["CreateOpportunityRequest"];
+                    "text/json": components["schemas"]["CreateOpportunityRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpportunityResponse"];
+                        "text/json": components["schemas"]["OpportunityResponse"];
+                        "text/plain": components["schemas"]["OpportunityResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpportunityResponse"];
+                        "text/json": components["schemas"]["OpportunityResponse"];
+                        "text/plain": components["schemas"]["OpportunityResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateOpportunityRequest"];
+                    "application/json": components["schemas"]["UpdateOpportunityRequest"];
+                    "text/json": components["schemas"]["UpdateOpportunityRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpportunityResponse"];
+                        "text/json": components["schemas"]["OpportunityResponse"];
+                        "text/plain": components["schemas"]["OpportunityResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/opportunities/{id}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["OpportunityContactRequest"];
+                    "application/json": components["schemas"]["OpportunityContactRequest"];
+                    "text/json": components["schemas"]["OpportunityContactRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpportunityResponse"];
+                        "text/json": components["schemas"]["OpportunityResponse"];
+                        "text/plain": components["schemas"]["OpportunityResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/{id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["MoveOpportunityRequest"];
+                    "application/json": components["schemas"]["MoveOpportunityRequest"];
+                    "text/json": components["schemas"]["MoveOpportunityRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpportunityResponse"];
+                        "text/json": components["schemas"]["OpportunityResponse"];
+                        "text/plain": components["schemas"]["OpportunityResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AddOpportunityNoteRequest"];
+                    "application/json": components["schemas"]["AddOpportunityNoteRequest"];
+                    "text/json": components["schemas"]["AddOpportunityNoteRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpportunityResponse"];
+                        "text/json": components["schemas"]["OpportunityResponse"];
+                        "text/plain": components["schemas"]["OpportunityResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/{id}/win": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["WinOpportunityRequest"];
+                    "application/json": components["schemas"]["WinOpportunityRequest"];
+                    "text/json": components["schemas"]["WinOpportunityRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpportunityResponse"];
+                        "text/json": components["schemas"]["OpportunityResponse"];
+                        "text/plain": components["schemas"]["OpportunityResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/owners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpportunityOwnersResponse"];
+                        "text/json": components["schemas"]["OpportunityOwnersResponse"];
+                        "text/plain": components["schemas"]["OpportunityOwnersResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/opportunities/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OpportunitySummaryResponse"];
+                        "text/json": components["schemas"]["OpportunitySummaryResponse"];
+                        "text/plain": components["schemas"]["OpportunitySummaryResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/payments": {
         parameters: {
             query?: never;
@@ -23010,6 +23428,10 @@ export interface components {
             month?: string;
             note?: null | string;
         };
+        AddOpportunityNoteRequest: {
+            contactMade?: boolean;
+            text?: string;
+        };
         AddSiteExpensesRequest: {
             items?: components["schemas"]["NewSiteExpenseRequest"][];
         };
@@ -24180,6 +24602,19 @@ export interface components {
             role?: string;
             /** Format: int64 */
             teamId?: null | number;
+        };
+        CreateOpportunityRequest: {
+            details?: components["schemas"]["OpportunityDetailsRequest"];
+            /** Format: int64 */
+            leadId?: null | number;
+            nextStep?: null | components["schemas"]["OpportunityNextStepRequest"];
+            /** Format: int64 */
+            ownerId?: null | number;
+            /** Format: int64 */
+            socialLeadId?: null | number;
+            stage?: components["schemas"]["OpportunityStage"];
+            /** Format: int64 */
+            websiteEnquiryId?: null | number;
         };
         CreateOverheadRequest: {
             /** Format: double */
@@ -26124,6 +26559,145 @@ export interface components {
             notReceived: components["schemas"]["ReceiptPersonResponse"][];
             seen: components["schemas"]["ReceiptPersonResponse"][];
             summary: components["schemas"]["MessageReceiptResponse"];
+        };
+        MoveOpportunityRequest: {
+            lostReason?: null | components["schemas"]["OpportunityLostReason"];
+            nextStep?: null | components["schemas"]["OpportunityNextStepRequest"];
+            note?: null | string;
+            stage?: components["schemas"]["OpportunityStage"];
+        };
+        OpportunitiesResponse: {
+            items: components["schemas"]["OpportunityRowResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
+        OpportunityClientResponse: {
+            /** Format: int64 */
+            id: null | number;
+            name: null | string;
+        };
+        OpportunityContactRequest: {
+            email?: null | string;
+            name?: null | string;
+            phone?: null | string;
+            role?: null | string;
+        };
+        OpportunityContactResponse: {
+            email: null | string;
+            name: null | string;
+            phone: null | string;
+            role: null | string;
+        };
+        OpportunityDetailsRequest: {
+            city?: null | string;
+            introducedBy?: null | string;
+            market?: null | string;
+            name?: string;
+            organisation?: string;
+            service?: null | components["schemas"]["LeadService"];
+            source?: null | components["schemas"]["OpportunitySource"];
+        };
+        /** @enum {unknown} */
+        OpportunityEventKind: "created" | "moved" | "owner" | "next_step" | "contact_made" | "note";
+        OpportunityEventResponse: {
+            /** Format: date-time */
+            at: string;
+            by: components["schemas"]["PersonRefResponse"];
+            fromStage: null | components["schemas"]["OpportunityStage"];
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["OpportunityEventKind"];
+            text: null | string;
+            toStage: null | components["schemas"]["OpportunityStage"];
+        };
+        /** @enum {unknown} */
+        OpportunityLostReason: "architect_appointed" | "price" | "no_reply" | "not_a_fit" | "cancelled" | "other";
+        OpportunityNextStepRequest: {
+            /** Format: date */
+            on?: null | string;
+            text?: null | string;
+        };
+        OpportunityOriginResponse: {
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["OpportunitySource"];
+        };
+        OpportunityOwnersResponse: {
+            items: components["schemas"]["PersonRefResponse"][];
+        };
+        OpportunityRefResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            stage: components["schemas"]["OpportunityStage"];
+        };
+        OpportunityResponse: {
+            canKeepContact: boolean;
+            client: null | components["schemas"]["OpportunityClientResponse"];
+            contact: null | components["schemas"]["OpportunityContactResponse"];
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: components["schemas"]["PersonRefResponse"];
+            history: components["schemas"]["OpportunityEventResponse"][];
+            introducedBy: null | string;
+            madeFrom: null | components["schemas"]["OpportunityOriginResponse"];
+            sameCompany: components["schemas"]["OpportunityRefResponse"][];
+            summary: components["schemas"]["OpportunityRowResponse"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        OpportunityRowResponse: {
+            city: null | string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: int64 */
+            id: number;
+            late: boolean;
+            lostReason: null | components["schemas"]["OpportunityLostReason"];
+            market: null | string;
+            name: string;
+            nextStep: null | string;
+            /** Format: date */
+            nextStepOn: null | string;
+            organisation: string;
+            owner: components["schemas"]["PersonRefResponse"];
+            service: null | components["schemas"]["LeadService"];
+            source: components["schemas"]["OpportunitySource"];
+            stage: components["schemas"]["OpportunityStage"];
+            /** Format: date-time */
+            stageSince: string;
+        };
+        /** @enum {unknown} */
+        OpportunityShow: "open" | "closed" | "all";
+        /** @enum {unknown} */
+        OpportunitySource: "lead_search" | "enquiry" | "lead_ad" | "referral" | "past_client" | "partner" | "event" | "other";
+        /** @enum {unknown} */
+        OpportunityStage: "research" | "contacted" | "meeting" | "proposal" | "won" | "lost";
+        OpportunityStageCountsResponse: {
+            /** Format: int32 */
+            contacted: number;
+            /** Format: int32 */
+            meeting: number;
+            /** Format: int32 */
+            proposal: number;
+            /** Format: int32 */
+            research: number;
+            /** Format: int32 */
+            won: number;
+        };
+        OpportunitySummaryResponse: {
+            /** Format: int32 */
+            late: number;
+            /** Format: date */
+            monthStart: string;
+            open: components["schemas"]["OpportunityStageCountsResponse"];
+            reachedThisMonth: components["schemas"]["OpportunityStageCountsResponse"];
+            /** Format: int32 */
+            withoutNextStep: number;
         };
         OvertimeBalanceResponse: {
             allTime: components["schemas"]["OvertimeFiguresResponse"];
@@ -28868,7 +29442,7 @@ export interface components {
             offer: null | components["schemas"]["ProtonOfferItem"];
         };
         /** @enum {unknown} */
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "handed_out" | "proton_changes" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | "social_staff" | "social_settings" | "log_hours" | "requirements" | "boq_sites" | "proton_follow_ups" | null;
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "opportunities" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "handed_out" | "proton_changes" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | "social_staff" | "social_settings" | "log_hours" | "requirements" | "boq_sites" | "proton_follow_ups" | null;
         ProtonPageContext: {
             area: string;
             companyTab: null | components["schemas"]["ProtonCompanyTab"];
@@ -28944,7 +29518,7 @@ export interface components {
             type: components["schemas"]["ProtonRefType"];
         };
         /** @enum {unknown} */
-        ProtonRefType: "project" | "client" | "person" | "team" | "website_project" | "social_post" | "social_campaign" | "social_ad" | "social_lead" | "social_enquiry" | "social_library_item" | "website_service" | "website_location" | "website_social_link" | "talent_job" | "talent_application" | "lead_search_lead" | "lead_search_run" | "lead_search_objective" | "work_entry" | "requirement" | "meeting" | "design_vo" | "boq" | "invoice" | "payment" | "blocked_change" | "company_expense" | "company_one_off_expense" | "time_off_request" | "holiday" | "schedule";
+        ProtonRefType: "project" | "client" | "person" | "team" | "website_project" | "social_post" | "social_campaign" | "social_ad" | "social_lead" | "social_enquiry" | "social_library_item" | "website_service" | "website_location" | "website_social_link" | "talent_job" | "talent_application" | "lead_search_lead" | "lead_search_run" | "lead_search_objective" | "opportunity" | "work_entry" | "requirement" | "meeting" | "design_vo" | "boq" | "invoice" | "payment" | "blocked_change" | "company_expense" | "company_one_off_expense" | "time_off_request" | "holiday" | "schedule";
         ProtonReplyResponse: {
             blocks: components["schemas"]["ProtonBlock"][];
             choices: components["schemas"]["ProtonChoice"][];
@@ -32406,6 +32980,12 @@ export interface components {
             lastName?: string;
             phone?: null | string;
         };
+        UpdateOpportunityRequest: {
+            details?: null | components["schemas"]["OpportunityDetailsRequest"];
+            nextStep?: null | components["schemas"]["OpportunityNextStepRequest"];
+            /** Format: int64 */
+            ownerId?: null | number;
+        };
         UpdateOverheadRequest: {
             /** Format: int64 */
             groupId?: number;
@@ -32997,6 +33577,10 @@ export interface components {
             minutes: number;
             /** Format: date */
             weekStart: string;
+        };
+        WinOpportunityRequest: {
+            /** Format: int64 */
+            clientId?: number;
         };
         WithdrawBoqAgreementRequest: {
             reason?: string;

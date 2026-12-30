@@ -76,6 +76,13 @@ describe("Proton opening Lead Search's records and windows", () => {
         expect(stepOf(record("lead_search_lead", 9, "leads"), designAdmin, "design")).toBeNull();
     });
 
+    it("opens an opportunity for those who see the board", () => {
+        const boardViewer = permissionsOf(withPermissions(personas.designAdmin, { grant: [P.OPPORTUNITY_VIEW] }));
+        expect(stepOf(record("opportunity", 7, "leads"), boardViewer, "design")).toEqual(go("/leads/opportunities/7"));
+        expect(stepOf(record("opportunity", 7, "leads"), leadsViewer, "design")).toBeNull();
+        expect(stepOf(record("opportunity", 7, "leads"), designAdmin, "design")).toBeNull();
+    });
+
     it("opens the windows that could spend only for those who may run searches, and only to show them", () => {
         expect(stepOf(surface("start_lead_search", "leads"), superAdmin, null)).toEqual(go("/leads/searches?start=1"));
         expect(stepOf(surface("lead_deeper_look", "leads", 9), superAdmin, null)).toEqual(go("/leads/leads/9?deeper=1"));

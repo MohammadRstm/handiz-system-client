@@ -1,4 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
+import { liveOpportunities } from "./opportunities/opportunitiesTestKit";
 import type {
     Estimate, Lead, LeadRow, Leads, LeadUpdate, Objective, ObjectiveRequest, Objectives, Profile, ProfileUpdate, Search, SearchDetail, Searches,
 } from "./leadSearchApi";
@@ -134,6 +135,8 @@ export function liveLeadSearch() {
             box.savedObjectives.push({ id: Number(params.id), body });
             return HttpResponse.json(objectiveOf(Number(params.id), body as Partial<Objective>));
         }),
+        // no opportunity was made of any, unless a test's own board says so
+        ...liveOpportunities().handlers,
     ];
     return { box, handlers };
 }

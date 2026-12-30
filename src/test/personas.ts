@@ -22,8 +22,8 @@ const SOCIAL: PermissionCode[] = [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLI
 const SOCIAL_ANALYTICS: PermissionCode[] = [P.SOCIAL_ANALYTICS_VIEW, P.SOCIAL_ENQUIRIES_VIEW];
 /** Ads spend the company's money and leads are people's details: super admins only. Either opens the Social media area when granted. */
 const SOCIAL_ADS: PermissionCode[] = [P.SOCIAL_ADS_MANAGE, P.SOCIAL_LEADS_VIEW];
-/** Lead Search pays outside providers: super admins only. Either opens the Lead Search area when granted. */
-const LEAD_SEARCH: PermissionCode[] = [P.LEAD_SEARCH_VIEW, P.LEAD_SEARCH_RUN];
+/** Lead Search pays outside providers, and the opportunity board is in its area: super admins only. Any of them opens the area when granted. */
+const LEAD_SEARCH: PermissionCode[] = [P.LEAD_SEARCH_VIEW, P.LEAD_SEARCH_RUN, P.OPPORTUNITY_VIEW, P.OPPORTUNITY_MANAGE];
 /** Hiring's own: its staff hold both, and anyone else only when granted (which opens the Talent area). */
 const TALENT: PermissionCode[] = [P.TALENT_VIEW, P.TALENT_MANAGE];
 const EXECUTION_ONLY: PermissionCode[] = [

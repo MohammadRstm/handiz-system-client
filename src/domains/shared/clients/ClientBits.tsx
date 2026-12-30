@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { useDomain } from "@/app/routing/domainContext";
 import { toast } from "@/shared/components/Feedback/toast";
@@ -23,8 +24,6 @@ type ClientBadgeProps = {
 
 /** A client's mark and name, opening the client; "Internal" for a project without one (the prototype's UI.ClientBadge). */
 export function ClientBadge({ client, sub = true, strong = true, link = true }: ClientBadgeProps) {
-    const navigate = useNavigate();
-    const domain = useDomain();
     if (!client) return <span className="badge" title="No client - internal project">Internal</span>;
     const inner = (
         <span className="pname" style={{ gap: 8 }}>
@@ -35,10 +34,16 @@ export function ClientBadge({ client, sub = true, strong = true, link = true }: 
             </span>
         </span>
     );
-    if (!link) return inner;
+    return link ? <OpensClient id={client.id}>{inner}</OpensClient> : inner;
+}
+
+/** Its own component: only a badge that opens the client needs a domain's page around it, and the picker is used outside one. */
+function OpensClient({ id, children }: { id: number; children: ReactNode }) {
+    const navigate = useNavigate();
+    const domain = useDomain();
     return (
-        <span className="client-link" {...clickable((e) => { e.stopPropagation(); navigate(`/${domain}/clients/${client.id}`); }, "link")}>
-            {inner}
+        <span className="client-link" {...clickable((e) => { e.stopPropagation(); navigate(`/${domain}/clients/${id}`); }, "link")}>
+            {children}
         </span>
     );
 }

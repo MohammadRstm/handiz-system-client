@@ -36,6 +36,8 @@ import {
     MyWorkRoute,
     NotLoggingPage,
     NotificationsPage,
+    OpportunitiesPage,
+    OpportunityPage,
     OverviewRoute,
     PeoplePage,
     PersonProfilePage,
@@ -415,14 +417,19 @@ export const socialRoutes: CompanyRoute[] = [
 ];
 
 const leadSearch = (p: Permissions) => p.has(P.LEAD_SEARCH_VIEW);
+const opportunities = (p: Permissions) => p.has(P.OPPORTUNITY_VIEW);
 
 /**
  * The Lead Search area: the leads it found on the web, each with the quotes and page behind it, the searches and what
  * they cost, and the company profile and objectives every search is given. Seeing it is lead_search:view; starting a
- * search or a deeper look, deciding a lead and changing the setup is lead_search:run, which the pages check. Super admins
- * only by default, and it has no staff of its own.
+ * search or a deeper look, deciding a lead and changing the setup is lead_search:run, which the pages check. The
+ * opportunity board, the work the company is trying to win, comes first and has its own permission: opportunity:view.
+ * Super admins only by default, and it has no staff of its own.
  */
 export const leadsRoutes: CompanyRoute[] = [
+    { path: "opportunities", nav: { label: "Opportunities", icon: "briefcase" }, element: <OpportunitiesPage />, access: opportunities },
+    // one opportunity, with its history
+    { path: "opportunities/:id", element: <OpportunityPage />, access: opportunities },
     { path: "leads", nav: { label: "Leads", icon: "target" }, element: <LeadSearchLeadsPage />, access: leadSearch },
     // one lead, with its quotes beside the fields they support
     { path: "leads/:id", element: <LeadSearchLeadPage />, access: leadSearch },

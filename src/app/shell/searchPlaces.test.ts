@@ -157,7 +157,8 @@ describe("finding Lead Search", () => {
     const leads: ShellArea = { kind: "leads", section: null };
 
     it.each([["lead search setup", "Open Lead Search's setup", "/leads/setup"], ["start a lead search", "Open lead searches", "/leads/searches"],
-        ["shortlisted leads", "Open Lead Search's leads", "/leads/leads"]])("takes a super admin from %j to %s", (query, label, path) => {
+        ["shortlisted leads", "Open Lead Search's leads", "/leads/leads"], ["opportunities", "Open the opportunity board", "/leads/opportunities"],
+        ["sales pipeline", "Open the opportunity board", "/leads/opportunities"]])("takes a super admin from %j to %s", (query, label, path) => {
         expect(top(personas.superAdmin, leads, query)).toMatchObject({ label, path });
     });
 
@@ -171,6 +172,7 @@ describe("finding Lead Search", () => {
         expect(found).not.toContain("Go to Lead Search");
         expect(found).not.toContain("Open Lead Search's leads");
         expect(labels(personas.socialAdmin, { kind: "social", section: null }, "lead search setup")).not.toContain("Open Lead Search's setup");
+        expect(labels(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_VIEW] }), design, "opportunities")).not.toContain("Open the opportunity board");
     });
 });
 

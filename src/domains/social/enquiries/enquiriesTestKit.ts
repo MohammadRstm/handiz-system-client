@@ -1,4 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
+import { liveOpportunities } from "@/domains/leads/opportunities/opportunitiesTestKit";
 import type { Enquiries, Enquiry, EnquiryRow, EnquiryUpdate } from "./enquiriesApi";
 
 /** What the enquiries tests share: the API's shapes as small builders, and an API that answers what a test puts in it. */
@@ -47,6 +48,8 @@ export function liveEnquiries(items: EnquiryRow[] = [
             };
             return HttpResponse.json(box.enquiry);
         }),
+        // no opportunity was made of any, unless a test's own board says so
+        ...liveOpportunities().handlers,
     ];
     return { box, handlers };
 }

@@ -15,6 +15,7 @@ import AutoGrowTextarea from "@/shared/components/Forms/AutoGrowTextarea";
 import Modal from "@/shared/components/Overlays/Modal";
 import { fmtDateY, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import MakeOpportunity from "../opportunities/MakeOpportunity";
 import {
     EVIDENCE_FIELDS, LEAD_INTENT, LEAD_LABEL, LEAD_SERVICE, LEAD_STAGE, LEAD_STATUS, SEARCH_STATUS, STOP_REASON,
     isRunning, languageName, siteOf, usd, useCancelSearch, useLead, useSearch, useStartDeeperLook, useUpdateLead, webLink,
@@ -29,6 +30,7 @@ const APPROACH = { exa_search: "Exa search", claude_search: "Claude's web search
  * One lead (lead_search:view): what its page says, each field beside the quotes that back it, the page itself, what
  * found it, whether it is an existing client and what a deeper look found. With lead_search:run it can be shortlisted,
  * dismissed or noted, and a deeper look started after reading its cost. The quotes are strangers' words and show only here.
+ * Whoever manages the opportunity board can make an opportunity of it, which shortlists it.
  */
 export default function LeadPage() {
     const { id } = useParams();
@@ -58,7 +60,13 @@ function LeadView({ lead }: { lead: Lead }) {
                         <span>{siteOf(lead.url)}</span>
                     </span>
                 }
-                actions={canRun ? <Decide lead={lead} /> : undefined} />
+                actions={
+                    <>
+                        <MakeOpportunity record={{ leadId: lead.id }} source="lead_search"
+                            known={{ name: lead.description ?? "", organisation: lead.organisation ?? "", service: lead.service, market: lead.market, city: lead.city }} />
+                        {canRun && <Decide lead={lead} />}
+                    </>
+                } />
 
             <div className="post-edit mt">
                 <div className="sa">

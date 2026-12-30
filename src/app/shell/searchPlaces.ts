@@ -576,6 +576,12 @@ export const PLACES: Place[] = [
         targets: (ctx) => leads(ctx, "leads"),
     },
     {
+        key: "opportunities", icon: "briefcase", label: "Open the opportunity board", starter: "leads",
+        words: ["opportunities", "opportunity board", "opportunity", "sales board", "sales pipeline", "work to win", "prospects", "next steps",
+            "late opportunities", "proposals sent", "new opportunity"],
+        targets: (ctx) => leads(ctx, "opportunities"),
+    },
+    {
         key: "lead-search-searches", icon: "search", label: "Open lead searches", starter: "leads",
         words: ["lead searches", "run a lead search", "start a lead search", "lead search cost", "search cost", "monthly cap", "deeper look",
             "deeper looks", "cancel a search"],

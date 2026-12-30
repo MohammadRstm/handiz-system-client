@@ -2341,3 +2341,13 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .day-hours-text > span:first-child { flex: 1 1 auto; }
 .day-hours-text .short-day-gap { min-width: 0; flex-direction: row; flex-wrap: wrap; gap: 2px 12px; }
 .day-hours-text > .ic { width: 14px; height: 14px; color: var(--ink-3); }
+
+/* The opportunity board: a column for each open stage, two by two on a narrower screen and one under the other on a phone (.g-4) */
+.opp-column { min-width: 0; padding: 10px; border-radius: var(--r2); background: var(--surface-2); }
+.opp-column > p { margin: 0; padding: 2px 2px 4px; }
+.opp-column > ul { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.opp-column-title { display: flex; justify-content: space-between; margin: 0 2px 8px; font-size: 12.5px; font-weight: 650; }
+.opp-card { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; font-size: 12.5px; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r1); }
+.opp-card:hover, .opp-card:focus-visible { border-color: var(--line-2); }
+.opp-card-company { font-size: 13px; font-weight: 600; }
+.opp-card-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 3px 0; padding-top: 6px; border-top: 1px solid var(--line); }

@@ -151,7 +151,8 @@ const PAGES: Record<ProtonPageName, { path: string; company?: true; website?: tr
     social_enquiries: { path: "enquiries", social: true },
     social_staff: { path: "staff", social: true },
     social_settings: { path: "settings", social: true },
-    // the Lead Search area: no business either; its leads page opens one lead when Proton gives its id
+    // the Lead Search area: no business either; its board opens one opportunity, and its leads page one lead, when Proton gives an id
+    opportunities: { path: "opportunities", leads: true },
     lead_search_leads: { path: "leads", leads: true },
     lead_search_searches: { path: "searches", leads: true },
     lead_search_setup: { path: "setup", leads: true },
@@ -306,7 +307,7 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
                 return p.hasSocialArea && socialRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/social/${path}${withQuery(platform, c.page, ask, c)}`, label } : null;
             }
             if (page.leads) {
-                const path = c.page === "lead_search_leads" && isId(c.id) ? `leads/${c.id}` : page.path;
+                const path = (c.page === "lead_search_leads" || c.page === "opportunities") && isId(c.id) ? `${page.path}/${c.id}` : page.path;
                 return p.hasLeadsArea && leadsRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/leads/${path}`, label } : null;
             }
             if (page.talent) {

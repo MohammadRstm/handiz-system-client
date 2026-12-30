@@ -217,6 +217,9 @@ describe("the page context", () => {
         expect(pageContextOf("/leads/searches", "")).toMatchObject({ area: "leads", page: "lead_search_searches" });
         expect(pageContextOf("/leads/setup", "")).toMatchObject({ area: "leads", page: "lead_search_setup" });
         expect(pageContextOf("/leads/profile", "")).toMatchObject({ area: "leads", page: "company_profile" });
+        // the opportunity board, and one opportunity on it
+        expect(pageContextOf("/leads/opportunities", "")).toMatchObject({ area: "leads", page: "opportunities", entityType: null, entityId: null });
+        expect(pageContextOf("/leads/opportunities/7", "")).toMatchObject({ area: "leads", page: "opportunities", entityType: "opportunity", entityId: 7 });
     });
 
     it("names an Execution site's part, ground labour included, and Execution's own pages", () => {
@@ -340,8 +343,8 @@ describe("Proton opening forms and windows", () => {
         expect(stepOf(command({ type: "open_page", page: "social_leads" }), maya, null)).toBeNull();
     });
 
-    it("opens Lead Search's pages, and one lead by its id, only for whoever may enter it", () => {
-        const pages = { lead_search_leads: "leads", lead_search_searches: "searches", lead_search_setup: "setup" };
+    it("opens Lead Search's pages, and one lead or opportunity by its id, only for whoever may enter it", () => {
+        const pages = { opportunities: "opportunities", lead_search_leads: "leads", lead_search_searches: "searches", lead_search_setup: "setup" };
         for (const [page, path] of Object.entries(pages)) {
             expect(stepOf(command({ type: "open_page", page }), superAdmin, "design"), page).toEqual({ kind: "go", path: `/leads/${path}`, label: "It" });
             // nobody else holds its permissions by default
@@ -349,11 +352,13 @@ describe("Proton opening forms and windows", () => {
             expect(stepOf(command({ type: "open_page", page }), permissionsOf(personas.socialAdmin), null), page).toBeNull();
         }
         expect(stepOf(command({ type: "open_page", page: "lead_search_leads", id: 12 }), superAdmin, null)).toMatchObject({ path: "/leads/leads/12" });
-        // an id means something only on the leads page
+        expect(stepOf(command({ type: "open_page", page: "opportunities", id: 7 }), superAdmin, null)).toMatchObject({ path: "/leads/opportunities/7" });
+        // an id means nothing on the others
         expect(stepOf(command({ type: "open_page", page: "lead_search_searches", id: 12 }), superAdmin, null)).toMatchObject({ path: "/leads/searches" });
         // someone given it by hand is taken there; run alone reads nothing
         const viewer = permissionsOf(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_VIEW] }));
         expect(stepOf(command({ type: "open_page", page: "lead_search_setup" }), viewer, "design")).toMatchObject({ path: "/leads/setup" });
+        expect(stepOf(command({ type: "open_page", page: "opportunities" }), viewer, "design")).toBeNull();
         const runner = permissionsOf(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_RUN] }));
         expect(stepOf(command({ type: "open_page", page: "lead_search_leads" }), runner, "design")).toBeNull();
     });

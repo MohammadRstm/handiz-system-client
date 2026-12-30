@@ -85,6 +85,8 @@ export const WebsiteStaffPage = named(website, "WebsiteStaffPage");
 export const WebsiteAnalyticsPage = page(() => import("@/domains/website/analytics/WebsiteAnalyticsPage"));
 export const LeadSearchLeadPage = page(() => import("@/domains/leads/leads/LeadPage"));
 export const LeadSearchLeadsPage = page(() => import("@/domains/leads/leads/LeadsPage"));
+export const OpportunitiesPage = page(() => import("@/domains/leads/opportunities/OpportunitiesPage"));
+export const OpportunityPage = page(() => import("@/domains/leads/opportunities/OpportunityPage"));
 export const LeadSearchSearchesPage = page(() => import("@/domains/leads/searches/SearchesPage"));
 export const LeadSearchSetupPage = page(() => import("@/domains/leads/setup/SetupPage"));
 export const SocialAccountsPage = page(() => import("@/domains/social/SocialAccountsPage"));
