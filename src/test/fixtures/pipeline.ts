@@ -4,7 +4,7 @@ import type { Schemas } from "@/api/types";
  * The company's pipeline in the API's shape, as of Tuesday 15 December 2026. Written by hand from docs/finance.md ("The
  * pipeline"), with the figures the API gave the eval studio: Faqra Chalet's client BOQ waiting 30 days (to chase),
  * Batroun Beach House's sent 5 days ago, Aley Villa agreed and not invoiced with a VO waiting, Dbayeh Offices unpriced,
- * and three leads from Lead Search.
+ * three leads from Lead Search, and nine open opportunities.
  */
 
 const basis: Schemas["InsightBasisResponse"] = {
@@ -29,6 +29,7 @@ export const pipeline: Schemas["PipelineResponse"] = {
             { id: 2, organisation: "Cedars Hotel Group", market: "LB", stage: "planning", label: "qualified_explicit", status: "new", deadline: null, score: 85, existingClient: true },
         ],
     },
+    opportunities: { open: 9, research: 3, contacted: 2, meeting: 3, proposal: 1, late: 2, withoutNextStep: 1 },
     businesses: [
         {
             domain: "design",
@@ -60,9 +61,10 @@ export const pipeline: Schemas["PipelineResponse"] = {
     basis,
 };
 
-/** The same for someone who can't see Lead Search: no leads, and the basis says so. */
+/** The same for someone who can't see Lead Search: no leads, no opportunities, and the basis says so. */
 export const pipelineWithoutLeads: Schemas["PipelineResponse"] = {
     ...pipeline,
     leads: null,
-    basis: { ...basis, leftOut: ["Leads: only people who can see Lead Search get them."] },
+    opportunities: null,
+    basis: { ...basis, leftOut: ["Leads: only people who can see Lead Search get them.", "Opportunities: only people who can see the opportunity board get them."] },
 };

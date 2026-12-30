@@ -50,12 +50,23 @@ describe("The company's pipeline", () => {
         expect(within(await row("Cedars Hotel Group")).getByText("An existing client")).toBeInTheDocument();
     });
 
-    it("has no leads for someone who can't see Lead Search", async () => {
+    it("counts the open opportunities by stage, with a way to the board", async () => {
+        renderApp("/company/overview?tab=pipeline", rana, http.get(pipelineAt, () => HttpResponse.json(pipeline)), ...companyHandlers);
+
+        expect(await screen.findByText("2 late, 1 with no next step")).toBeInTheDocument();
+        const board = panel("Opportunities");
+        expect(board).toHaveTextContent(/Research3.*Contacted2.*Meeting3.*Proposal1/);
+        expect(within(board).getByRole("link", { name: "Open the board" })).toHaveAttribute("href", "/leads/opportunities");
+    });
+
+    it("has no leads and no opportunities for someone who can't see Lead Search", async () => {
         renderApp("/company/overview?tab=pipeline", rana, http.get(pipelineAt, () => HttpResponse.json(pipelineWithoutLeads)), ...companyHandlers);
 
         expect(await screen.findByText("Faqra Chalet")).toBeInTheDocument();
         expect(screen.queryByRole("table", { name: "Leads" })).not.toBeInTheDocument();
         expect(screen.queryByText("Leads to answer")).not.toBeInTheDocument();
+        expect(screen.queryByText("Open opportunities")).not.toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Open the board" })).not.toBeInTheDocument();
     });
 
     it("is a tab only for those who see the money", async () => {
