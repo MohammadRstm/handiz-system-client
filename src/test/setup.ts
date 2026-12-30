@@ -19,8 +19,8 @@ configure({ asyncUtilTimeout: 5000 });
 
 // The live connection talks to a stand-in hub: tests send its signals with live.emit.
 vi.mock("@microsoft/signalr", () => import("./liveHub"));
-// the demo hides Execution (app/permissions/shownDomains.ts); the tests keep both businesses, so its code stays tested
-vi.mock("@/app/permissions/shownDomains", () => ({ SHOWN_DOMAINS: ["design", "execution"] }));
+// the demo hides Execution and the BOA (app/permissions/shownDomains.ts); the tests keep them, so their code stays tested
+vi.mock("@/app/permissions/shownDomains", () => ({ SHOWN_DOMAINS: ["design", "execution"], HIDDEN_PERMISSIONS: [], shownPermissions: (list: unknown[]) => list }));
 
 // jsdom doesn't scroll, or watch sizes.
 window.scrollTo = () => {};
