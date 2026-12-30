@@ -188,6 +188,20 @@ describe("an opportunity's page", () => {
         await waitFor(() => expect(live.box.won).toEqual([77]));
     });
 
+    it("doesn't repeat a private person's own name as their organisation", async () => {
+        const live = liveOpportunities();
+        live.box.one = opportunityOf(1, {}, { organisation: "Hala Nassar" });
+        renderApp("/leads/opportunities/1", boss, ...live.handlers,
+            http.get("/api/clients", () => HttpResponse.json({ items: [], page: 1, pageSize: 20, total: 0, totalCount: 0 })));
+        await userEvent.click(await screen.findByRole("button", { name: "Won" }));
+        const dialog = await screen.findByRole("dialog", { name: "Mark it as won" });
+        await userEvent.click(within(dialog).getByRole("button", { name: /Search clients/ }));
+        await userEvent.click(await screen.findByRole("button", { name: "Add new client" }));
+        const form = await screen.findByRole("dialog", { name: "Add client" });
+        expect(within(form).getByLabelText("Full name")).toHaveValue("Hala Nassar");
+        expect(within(form).getByLabelText("Organisation")).toHaveValue("");
+    });
+
     // the board is in no business of its own, and a client in the list once needed one around it
     it("is won with a client the company has already", async () => {
         const live = liveOpportunities();
