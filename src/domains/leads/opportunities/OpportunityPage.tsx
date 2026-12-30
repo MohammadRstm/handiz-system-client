@@ -214,7 +214,7 @@ function Contact({ opportunity, canManage }: { opportunity: Opportunity; canMana
                     {(c.name || c.role) && <Fact label="Name"><span dir="auto">{c.name ?? "–"}</span>{c.role && <div className="muted" dir="auto">{c.role}</div>}</Fact>}
                     {c.email && <Fact label="Email"><a className="link" href={`mailto:${c.email}`}>{c.email}</a></Fact>}
                     {c.phone && <Fact label="Phone"><a className="link" href={`tel:${c.phone}`}>{c.phone}</a></Fact>}
-                    {c.deletedOn && <Fact label="Deleted on">{fmtDateY(c.deletedOn)}<div className="muted">12 months after it was lost</div></Fact>}
+                    {c.deletedOn && <Fact label="Kept until">{fmtDateY(c.deletedOn)}<div className="muted">Then deleted, 12 months after it was lost</div></Fact>}
                 </dl>
             ) : (
                 <p className="muted">

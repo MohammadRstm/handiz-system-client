@@ -276,12 +276,12 @@ describe("an opportunity's page", () => {
     it("says when a lost one's contact will be deleted, and nothing while it is open", async () => {
         const live = liveOpportunities();
         await open(live);
-        expect(screen.queryByText("Deleted on")).toBeNull();
+        expect(screen.queryByText("Kept until")).toBeNull();
         cleanup();
 
         live.box.one = opportunityOf(1, { contact: { name: "Hala Nassar", role: null, email: null, phone: null, deletedOn: "2027-12-30" } }, { stage: "lost" });
         await open(live);
-        expect(screen.getByText("12 months after it was lost").closest("dd")).toHaveTextContent("Dec 30, 2027");
+        expect(screen.getByText("Then deleted, 12 months after it was lost").closest("dd")).toHaveTextContent("Dec 30, 2027");
     });
 
     it("deletes it only after asking, then goes back to the board", async () => {
