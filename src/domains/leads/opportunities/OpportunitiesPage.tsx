@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
+import SampleData from "@/demo/SampleData";
 import Pager from "@/shared/components/Data-Tables/Pager";
 import { KpiStrip } from "@/shared/components/Data/Kpi";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
@@ -62,7 +63,7 @@ export default function OpportunitiesPage() {
 
     return (
         <div className="page">
-            <PageHead title="Opportunities" sub="The work the company is trying to win: where each piece stands, who owns it, and what happens next."
+            <PageHead title={<>Opportunities<SampleData /></>} sub="The work the company is trying to win: where each piece stands, who owns it, and what happens next."
                 actions={canManage && <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}><Icon name="plus" />New opportunity</button>} />
             {loadFailed(summary) ? <LoadError error={summary.error} retry={() => summary.refetch()} what="the month's figures" /> : <Reached summary={counts} />}
 

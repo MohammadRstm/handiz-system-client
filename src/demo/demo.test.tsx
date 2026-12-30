@@ -13,6 +13,7 @@ import type { WebsiteAnalytics } from "@/domains/website/analytics/analyticsApi"
 import DemoGate from "./DemoGate";
 import DemoReset from "./DemoReset";
 import Presentation from "./presentation/Presentation";
+import SampleData from "./SampleData";
 import { useDemo } from "./useDemo";
 
 // The public demo server's parts of the client: off everywhere the API has no /api/demo (the test server's default).
@@ -51,6 +52,17 @@ describe("the demo server's parts", () => {
         onTheDemo();
         wrap(<Probe />);
         expect(await screen.findByText("on the demo")).toBeInTheDocument();
+    });
+
+    it("says a page's data is made up on the demo, and nowhere else", async () => {
+        const off = wrap(<><SampleData /><Probe /></>);
+        expect(await screen.findByText("not the demo")).toBeInTheDocument();
+        expect(screen.queryByText("Sample data")).not.toBeInTheDocument();
+        off.unmount();
+
+        onTheDemo();
+        wrap(<SampleData />);
+        expect(await screen.findByText("Sample data")).toBeInTheDocument();
     });
 
     it("plays the lead's own presentation on the demo", async () => {

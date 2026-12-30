@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
+import SampleData from "@/demo/SampleData";
 import { Banner } from "@/shared/components/Data/Bits";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import Tabs, { type TabItem } from "@/shared/components/Data/Tabs";
@@ -109,7 +110,7 @@ export default function SocialAnalyticsPage() {
 
     return (
         <div className="page">
-            <PageHead title="Analytics" actions={actions}
+            <PageHead title={<>Analytics<SampleData /></>} actions={actions}
                 sub="How the company's posts and accounts do. The figures are Facebook's and Instagram's own, read once a day." />
 
             <Tabs items={tabs} value={tab} onChange={(next) => navigate({ pathname: next === "overview" ? "/social/analytics" : `/social/analytics/${next}`, search })} />

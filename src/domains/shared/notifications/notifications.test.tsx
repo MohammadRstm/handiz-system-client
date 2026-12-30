@@ -490,6 +490,16 @@ group("Lead Search notifications", () => {
             .toMatchObject({ text: "A deeper look at a lead didn't finish", route: "/leads/leads/12" });
     });
 
+    it("say which opportunity's next step is due today, and open it", () => {
+        const due = (payload: Record<string, unknown>) =>
+            describe(note("opportunity_step_due", payload, { subjectType: "opportunity", subjectId: 7, actor: null }), rana2);
+        expect(due({ name: "Clinic renovation, Beirut", organisation: "Cedar Clinics", step: "Send the fee proposal" }))
+            .toMatchObject({ text: "Due today: Send the fee proposal", sub: "Clinic renovation, Beirut, Cedar Clinics", icon: "clock", route: "/leads/opportunities/7" });
+        expect(due({}).text).toBe("An opportunity's next step is due today");
+        expect(openable(permissionsOf(personas.superAdmin), "/leads/opportunities/7")).toBe(true);
+        expect(openable(permissionsOf(personas.designAdmin), "/leads/opportunities/7")).toBe(false);
+    });
+
     it("open only for someone who may enter Lead Search and read it", () => {
         expect(openable(permissionsOf(personas.superAdmin), "/leads/leads/12")).toBe(true);
         expect(openable(permissionsOf(personas.superAdmin), "/leads/searches")).toBe(true);

@@ -38,7 +38,7 @@ type Tab = "overview" | "forecast" | "pipeline" | "people" | "teams" | "meetings
 
 const SUBS: Record<Exclude<Tab, "overview">, string> = {
     forecast: "The company's cash this month and the months ahead, in three cases",
-    pipeline: "The work coming in: leads, prices sent, agreed work to invoice and money owed",
+    pipeline: "The work coming in: leads, opportunities, prices sent, agreed work to invoice and money owed",
     people: "Everyone in Design, Execution and above them",
     teams: "The departments of both businesses",
     meetings: "General meetings, and the meetings of both businesses' projects",

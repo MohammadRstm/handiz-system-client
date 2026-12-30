@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import { BasisNote, ProjectLink } from "@/domains/shared/finance/insights/InsightParts";
 import { LEAD_LABEL, LEAD_STATUS } from "@/domains/leads/leadSearchApi";
+import { OPEN_STAGES, STAGE } from "@/domains/leads/opportunities/opportunitiesApi";
 import { Kpi } from "@/shared/components/Data/Kpi";
 import { Money } from "@/shared/components/Data/Money";
 import LoadError from "@/shared/components/Feedback/LoadError";
@@ -43,6 +44,30 @@ function Leads({ p }: { p: Pipeline }) {
                                 ))}
                             </tbody>
                         </table>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+/** The open opportunities by stage, as the board counts them: no money, as the board has none. */
+function Opportunities({ p }: { p: Pipeline }) {
+    const board = p.opportunities;
+    if (!board) return null;
+    return (
+        <div className="panel">
+            <div className="panel-head">
+                <div className="grow">
+                    <div className="panel-title">Opportunities</div>
+                    <div className="panel-sub">The work the company is trying to win, by stage. One made from a lead can be among the leads too.</div>
+                </div>
+                <div className="panel-tools"><Link className="btn btn-sm" to="/leads/opportunities">Open the board</Link></div>
+            </div>
+            <div className="panel-body">
+                {board.open === 0 ? <p className="muted">No opportunity is open.</p> : (
+                    <div className="kpis">
+                        {OPEN_STAGES.map((stage) => <Kpi key={stage} label={STAGE[stage].label} value={board[stage]} />)}
                     </div>
                 )}
             </div>
@@ -179,6 +204,8 @@ export default function CompanyPipeline() {
                     <div className="kpis">
                         {p.leads && <Kpi label="Leads to answer" value={p.leads.shortlisted + p.leads.newQualified}
                             sub={`${p.leads.shortlisted} shortlisted, ${p.leads.deadlineSoon} closing within ${p.dueSoonDays} days`} />}
+                        {p.opportunities && <Kpi label="Open opportunities" value={p.opportunities.open}
+                            sub={`${p.opportunities.late} late, ${p.opportunities.withoutNextStep} with no next step`} />}
                         <Kpi label="Prices sent, not agreed" value={<Money short value={t.quotedRevenue} />} sub={`${t.quotesToChase} to chase. Before TVA`} />
                         <Kpi label="Agreed, not yet invoiced" value={<Money short value={t.toBill} />} sub="TVA included" />
                         <Kpi label="Invoiced, not yet paid" value={<Money short value={t.outstanding} />} sub={`overdue: ${money.fmt(t.overdue)}`} />
@@ -186,6 +213,7 @@ export default function CompanyPipeline() {
                 </div>
             </div>
             <Leads p={p} />
+            <Opportunities p={p} />
             {p.businesses.map((b) => <Business key={b.domain} b={b} p={p} />)}
             <BasisNote basis={p.basis} label="How the pipeline is worked out" />
         </div>

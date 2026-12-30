@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { loadFailed } from "@/api/queryState";
+import SampleData from "@/demo/SampleData";
 import Pager from "@/shared/components/Data-Tables/Pager";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import LoadError from "@/shared/components/Feedback/LoadError";
@@ -46,7 +47,7 @@ export default function LeadsPage() {
 
     return (
         <div className="page">
-            <PageHead title="Leads" sub="Work for the company found on the public web, each checked against its own page. Nothing is ever sent to anyone found." />
+            <PageHead title={<>Leads<SampleData /></>} sub="Work for the company found on the public web, each checked against its own page. Nothing is ever sent to anyone found." />
             <Panel>
                 <div ref={top} />
                 <div className="filters">

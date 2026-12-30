@@ -17,7 +17,7 @@ export const opportunityRowOf = (id: number, change: Partial<OpportunityRow> = {
 /** Cedar School's campus at Contacted, with a contact and two lines of history. */
 export const opportunityOf = (id: number, change: Partial<Opportunity> = {}, row: Partial<OpportunityRow> = {}): Opportunity => ({
     summary: opportunityRowOf(id, { name: "New campus", organisation: "Cedar School", ...row }),
-    introducedBy: null, madeFrom: null, contact: { name: "Hala Nassar", role: "Head of facilities", email: "hala@cedar.test", phone: "+961 1 555 100" },
+    introducedBy: null, madeFrom: null, contact: { name: "Hala Nassar", role: "Head of facilities", email: "hala@cedar.test", phone: "+961 1 555 100", deletedOn: null },
     canKeepContact: true, client: null, sameCompany: [],
     history: [
         { id: 2, kind: "moved", fromStage: "research", toStage: "contacted", text: "They want a proposal in January.", by: { id: 1, name: "Rana Test" }, at: "2026-12-10T09:00:00Z" },

@@ -9,7 +9,7 @@ export type PipelineLead = Schemas["PipelineLeadResponse"];
 
 /**
  * The company's pipeline (financial:view and company:view): the leads worth a look (only for those who see Lead Search),
- * prices sent and not agreed, sites with no price, and agreed work still to invoice or be paid.
+ * the open opportunities by stage (only for those who see the board), prices sent and not agreed, sites with no price, and agreed work still to invoice or be paid.
  */
 export function usePipeline(enabled = true) {
     return useQuery({
